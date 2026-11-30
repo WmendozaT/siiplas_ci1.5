@@ -149,6 +149,7 @@
             window.datosEvalACP = {
                 categorias: <?php echo $categorias_json; ?>,
                 valoresTrm: <?php echo $valores_trm_json; ?>,
+                dat_tp: <?php echo $dat_tp; ?>,
                 valoresGes: <?php echo $valores_ges_json; ?>,
                 gestion:    "<?php echo $gestion; ?>",
                 trimestre:  "<?php echo $desc_trimestre; ?>"

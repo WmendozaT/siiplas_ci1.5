@@ -973,6 +973,248 @@ function cargarCuadrosEvaluacion(elemento, Id,tp_nivel) {
 }
 
 
+// //// Cuadros de Evaluacion POA
+// var chartPastel = null;
+// var chartBarras = null;
+// var nombreUnidadGlobal = ""; 
+// var trimestre = "";
+// var calificacion = ""; 
+// /// tp_nivel 0 (componente), 1 (Uni Organizacional)
+
+// function cargarCuadrosEvaluacion(elemento, Id, tp_nivel) {
+//     // 1. Activar pantalla de carga opaca
+//     var loadingId = 'loading_screen_overlay_graficos';
+//     var loadingHtml = '<div id="' + loadingId + '" style="position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0, 0, 0, 0.4); z-index: 9999999; display: flex; align-items: center; justify-content: center; flex-direction: column; font-family: sans-serif;">' +
+//         '<div style="background: #ffffff; padding: 25px 45px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); text-align: center;">' +
+//             '<i class="fa fa-refresh fa-spin" style="font-size: 34px; color: #1e3a8a; margin-bottom: 12px; display: block;"></i>' +
+//             '<span style="font-size: 14px; font-weight: bold; color: #334155;">Procesando consolidados y generando gráficos...</span>' +
+//         '</div>' +
+//     '</div>';
+//     jQuery('body').append(loadingHtml);
+
+//     // 2. Ejecutar petición AJAX al servidor
+//     jQuery.ajax({
+//         type: "POST",
+//         url: base + "index.php/ejecucion/cevaluacion_form4/obtener_graficos_cumplimiento",
+//         data: { id: Id, tp_nivel: tp_nivel },
+//         dataType: 'json',
+//         success: function(response) {
+//             jQuery("#" + loadingId).remove();
+
+//             if (response.status === "success") {
+//                 nombreUnidadGlobal = response.datos.UnidadResponsable || "UNIDAD RESPONSABLE";
+//                 trimestre = response.datos.trimestre || "TRIMESTRE";
+
+//                 // Actualizar dinámicamente el título del modal
+//                 jQuery("#modal_graficos .modal-title").html(
+//                     '<i class="fa fa-bar-chart-o"></i> Cuadros y Gráficos de Evaluación POA - <small style="color:#cbd5e1; font-weight:bold;">' + response.datos.UnidadResponsable + '</small>' +
+//                     '<br><span style="font-size: 11px; font-weight: normal; color:#94a3b8; display:block; margin-top:2px;">Periodo: ' + response.datos.trimestre + '</span>'
+//                 );
+
+//                 // Aplicar semáforo de colores al porcentaje de cumplimiento global
+//                 if (response.datos.porcentaje_cumplimiento >= 75) {
+//                     jQuery("#porcentaje_cumplimiento").css("color", "#16a34a");
+//                 } else if (response.datos.porcentaje_cumplimiento >= 50) {
+//                     jQuery("#porcentaje_cumplimiento").css("color", "#ca8a04");
+//                 } else {
+//                     jQuery("#porcentaje_cumplimiento").css("color", "#dc2626");
+//                 }
+
+//                 // Desplegar el modal
+//                 jQuery("#modal_graficos").modal("show");
+
+//                 // 3. Dibujar los gráficos en Highcharts una vez que el modal termine de abrirse
+//                 jQuery('#modal_graficos').off('shown.bs.modal').on('shown.bs.modal', function () {
+//                     jQuery("#calificacion").html(response.datos.calificacion);
+//                     jQuery("#btn_reporte").html(response.datos.reporte);
+//                     jQuery("#detalles").html(response.datos.tabla_detalle);
+
+//                     // Limpiar instancias previas de Highcharts si existen
+//                     if (chartPastel) {
+//                         try { chartPastel.destroy(); } catch (e) {}
+//                         chartPastel = null;
+//                     }
+//                     if (chartBarras) {
+//                         try { chartBarras.destroy(); } catch (e) {}
+//                         chartBarras = null;
+//                     }
+
+//                     var elPastel = document.getElementById("grafico_pastel_cumplimiento");
+//                     var elBarras = document.getElementById("grafico_barras_temporalidad");
+
+//                     if (elPastel && elBarras) {
+//                         // Asegurar altura mínima para que Highcharts renderice nítido
+//                         elPastel.style.height = "280px";
+//                         elBarras.style.height = "280px";
+
+//                         var cumplidas   = parseFloat(response.datos.act_cumplidas) || 0;
+//                         var noCumplidas = parseFloat(response.datos.act_no_cumplidas) || 0;
+//                         var enProceso   = parseFloat(response.datos.act_en_proceso) || 0;
+
+//                         // =========================================================
+//                         // 1. GRÁFICO DONA / ANILLO EN HIGHCHARTS
+//                         // =========================================================
+//                         chartPastel = new Highcharts.Chart({
+//                             chart: {
+//                                 renderTo: 'grafico_pastel_cumplimiento',
+//                                 type: 'pie',
+//                                 backgroundColor: '#ffffff',
+//                                 style: { fontFamily: 'sans-serif' }
+//                             },
+//                             title: {
+//                                 text: '(%) CUMPLIMIENTO POA',
+//                                 style: { fontSize: '12px', fontWeight: 'bold', color: '#334155' }
+//                             },
+//                             credits: { enabled: false },
+//                             tooltip: {
+//                                 pointFormat: '<b>{point.y} act.</b> ({point.percentage:.1f}%)'
+//                             },
+//                             legend: {
+//                                 align: 'right',
+//                                 verticalAlign: 'middle',
+//                                 layout: 'vertical',
+//                                 itemStyle: { fontSize: '10px', fontWeight: '600', color: '#334155' },
+//                                 itemMarginBottom: 8,
+//                                 labelFormatter: function () {
+//                                     // Replica tu leyenda inteligente: CUMPLIDO (75.5% - 12 act.)
+//                                     var pct = this.percentage ? this.percentage.toFixed(1) : '0.0';
+//                                     return this.name + ' (' + pct + '% - ' + this.y + ' act.)';
+//                                 }
+//                             },
+//                             plotOptions: {
+//                                 pie: {
+//                                     innerSize: '58%',
+//                                     borderWidth: 2,
+//                                     borderColor: '#ffffff',
+//                                     dataLabels: {
+//                                         enabled: true,
+//                                         format: '{point.percentage:.1f}%',
+//                                         distance: -20,
+//                                         style: { fontSize: '10px', fontWeight: 'bold', color: '#ffffff', textOutline: 'none' }
+//                                     },
+//                                     showInLegend: true
+//                                 }
+//                             },
+//                             series: [{
+//                                 name: 'Actividades',
+//                                 data: [
+//                                     { name: 'CUMPLIDO',    y: cumplidas,   color: '#10b981' },
+//                                     { name: 'NO CUMPLIDO', y: noCumplidas, color: '#ef4444' },
+//                                     { name: 'EN PROCESO',  y: enProceso,   color: '#f59e0b' }
+//                                 ]
+//                             }]
+//                         });
+
+//                         // =========================================================
+//                         // 2. GRÁFICO DE TENDENCIA TRIMESTRAL EN HIGHCHARTS
+//                         // =========================================================
+//                         // Armar los arreglos [0, T1, T2, T3, T4] desde response.datos
+//                         var progAcum = [
+//                             0,
+//                             parseFloat(response.datos.prog_trm1 || response.datos.p_trm1 || 0),
+//                             parseFloat(response.datos.prog_trm2 || response.datos.p_trm2 || 0),
+//                             parseFloat(response.datos.prog_trm3 || response.datos.p_trm3 || 0),
+//                             parseFloat(response.datos.prog_trm4 || response.datos.p_trm4 || 0)
+//                         ];
+
+//                         var cumpAcum = [
+//                             0,
+//                             parseFloat(response.datos.cump_trm1 || response.datos.e_trm1 || 0),
+//                             parseFloat(response.datos.cump_trm2 || response.datos.e_trm2 || 0),
+//                             parseFloat(response.datos.cump_trm3 || response.datos.e_trm3 || 0),
+//                             parseFloat(response.datos.cump_trm4 || response.datos.e_trm4 || 0)
+//                         ];
+
+//                         chartBarras = new Highcharts.Chart({
+//                             chart: {
+//                                 renderTo: 'grafico_barras_temporalidad',
+//                                 type: 'line',
+//                                 backgroundColor: '#ffffff',
+//                                 style: { fontFamily: 'sans-serif' }
+//                             },
+//                             title: {
+//                                 text: 'CUMPLIMIENTO TRIMESTRAL (TENDENCIA)',
+//                                 style: { fontSize: '12px', fontWeight: 'bold', color: '#334155' }
+//                             },
+//                             credits: { enabled: false },
+//                             xAxis: {
+//                                 categories: ['0', 'I Trimestre', 'II Trimestre', 'III Trimestre', 'IV Trimestre'],
+//                                 gridLineWidth: 1,
+//                                 gridLineColor: '#f1f5f9',
+//                                 labels: { style: { fontSize: '10px', color: '#64748b' } }
+//                             },
+//                             yAxis: {
+//                                 min: 0,
+//                                 title: { text: '' },
+//                                                                 gridLineColor: '#f1f5f9',
+//                                 labels: { style: { fontSize: '10px', color: '#64748b' } }
+//                             },
+//                             yAxis: {
+//                                 min: 0,
+//                                 title: { text: '' },
+//                                 gridLineColor: '#f1f5f9',
+//                                 labels: { style: { fontSize: '10px', color: '#64748b' } }
+//                             },
+//                             legend: {
+//                                 align: 'center',
+//                                 verticalAlign: 'top',
+//                                 layout: 'horizontal',
+//                                 itemStyle: { fontSize: '10px', fontWeight: '600', color: '#475569' }
+//                             },
+//                             tooltip: {
+//                                 shared: true
+//                             },
+//                             plotOptions: {
+//                                 line: {
+//                                     lineWidth: 2.5,
+//                                     dataLabels: {
+//                                         enabled: true,
+//                                         style: { fontSize: '10px', fontWeight: 'bold', textOutline: 'none' }
+//                                     }
+//                                 }
+//                             },
+//                             series: [
+//                                 {
+//                                     name: 'PROG. ACUMULADO',
+//                                     data: progAcum,
+//                                     color: '#0284c7',
+//                                     marker: {
+//                                         symbol: 'circle',
+//                                         radius: 5,
+//                                         fillColor: '#ffffff',
+//                                         lineWidth: 2.5,
+//                                         lineColor: '#0284c7'
+//                                     }
+//                                 },
+//                                 {
+//                                     name: 'CUMPLIDO ACUMULADO',
+//                                     data: cumpAcum,
+//                                     color: '#10b981',
+//                                     marker: {
+//                                         symbol: 'circle',
+//                                         radius: 5,
+//                                         fillColor: '#10b981',
+//                                         lineWidth: 2,
+//                                         lineColor: '#10b981'
+//                                     }
+//                                 }
+//                             ]
+//                         });
+//                     }
+//                 });
+//             } else {
+//                 jQuery("#" + loadingId).remove();
+//                 alert(response.mensaje || "No se pudieron obtener los datos de evaluación.");
+//             }
+//         },
+//         error: function(xhr, status, error) {
+//             jQuery("#" + loadingId).remove();
+//             alert("Error de conexión con el servidor al cargar los gráficos.");
+//         }
+//     });
+// }
+
+
 
 
     ////// para listar las unidades responsable para evaluar

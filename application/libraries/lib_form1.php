@@ -60,7 +60,7 @@ class Lib_form1 extends CI_Controller{
       return $tabla;
     }
 
-    /*---------- LISTA MIS OBJETIVOS DE GESTION (ACCION DE CORTO PLAZO)------------*/
+    /*---------- LISTA MIS OBJETIVOS DE GESTION (ACCION DE CORTO PLAZO) 2027------------*/
     public function mis_ogestion_gral(){
       $ogestion = $this->model_objetivogestion->list_objetivosgestion_general(); /// OBJETIVOS DE GESTION GENERAL
 
@@ -154,8 +154,15 @@ class Lib_form1 extends CI_Controller{
     }
 
 
-    /// Cabecera Reporte ACP
-    public function cabecera_acp(){
+    /// Cabecera Reporte ACP 2027
+    public function cabecera_acp($tp_acp){
+      if($tp_acp==0){
+        $tit='';
+      }
+      else{
+        $tit='(priorizados)';
+      }
+
       $tabla='';
        $tabla.='
         <table border="0" cellpadding="0" cellspacing="0" class="tabla" style="width:100%;">
@@ -344,7 +351,7 @@ class Lib_form1 extends CI_Controller{
       return $tabla;
     }*/
 
-    /// FORM 1 ACP Distribucion Regional Vigente
+    /// FORM 1 ACP Distribucion Regional Vigente 2027
     public function reporte_form1(){
       $ogestion = $this->model_objetivogestion->list_objetivosgestion_general(); /// LISTA FORM 1 (ACP)
       $tabla='';

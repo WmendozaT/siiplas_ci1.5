@@ -1,6 +1,6 @@
 <?php if (!defined('BASEPATH')) exit('No se permite el acceso directo al script');
 
-///// EVALUACION POA REGIONAL, DISTRITAL 
+///// EVALUACION POA REGIONAL, DISTRITAL  a borrar 
 class Evaluacionpoa extends CI_Controller{
     public function __construct (){
         parent::__construct();

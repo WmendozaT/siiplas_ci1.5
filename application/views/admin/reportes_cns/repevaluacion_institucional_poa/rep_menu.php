@@ -1,3 +1,4 @@
+<!-- a borrar -->
 <!DOCTYPE html>
 <html lang="en-us">
     <head>
@@ -97,7 +98,7 @@
                 </span>
                 <!-- breadcrumb -->
                 <ol class="breadcrumb">
-                   <li>Reportes POA</li><li>Evaluaci&oacute;n poa</li><li>Consolidado Form N° 5</li>
+                   <li>Reportes POA</li><li>Evaluaci&oacute;n poa</li><li>Consolidado Form N° 4</li>
                 </ol>
             </div>
             <!-- MAIN CONTENT -->
@@ -171,9 +172,12 @@
             }
         </script>
         <!-- IMPORTANT: APP CONFIG -->
-        <script src="<?php echo base_url(); ?>assets/dashboard_seguimiento/reporte_evaluacionpoa.js"></script> 
+        
         <script src="<?php echo base_url(); ?>assets/js/session_time/jquery-idletimer.js"></script>
         <script src="<?php echo base_url(); ?>assets/js/app.config.js"></script>
+        <script src="<?php echo base_url(); ?>assets/highcharts/js/highcharts.js"></script>
+        <script src="<?php echo base_url(); ?>assets/highcharts/js/highcharts-3d.js"></script>
+        <script src="<?php echo base_url(); ?>assets/highcharts/js/modules/exporting.js">
         <!-- JS TOUCH : include this plugin for mobile drag / drop touch events-->
         <script src="<?php echo base_url(); ?>assets/js/plugin/jquery-touch/jquery.ui.touch-punch.min.js"></script> 
         <!-- BOOTSTRAP JS -->
@@ -202,5 +206,8 @@
         <script src="<?php echo base_url(); ?>assets/js/demo.min.js"></script>
         <!-- MAIN APP JS FILE -->
         <script src="<?php echo base_url(); ?>assets/js/app.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script> 
+        <script src="<?php echo base_url(); ?>mis_js/Js_repform4/Js_rep_form4.js"></script> 
+        <!-- <script src="<?php echo base_url(); ?>assets/mis_js/Js_repform4/Js_rep_form4.js"></script>  -->
     </body>
 </html>

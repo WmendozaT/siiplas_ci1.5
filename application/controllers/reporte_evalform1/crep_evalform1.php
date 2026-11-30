@@ -172,6 +172,8 @@ class Crep_evalform1 extends CI_Controller {
           }
       $tabla='';
       $tabla .= '
+        <input name="base" type="hidden" value="'.base_url().'">
+        <input name="gestion" type="hidden" value="'.$this->gestion.'">
         <div class="jarviswidget well" id="wid-id-3" data-widget-colorbutton="false" data-widget-editbutton="false" data-widget-togglebutton="false" data-widget-deletebutton="false" data-widget-fullscreenbutton="false" data-widget-custombutton="false" data-widget-sortable="false">
             <header>
                 <div id="cabecera" style="display: none">cabecera</div>
@@ -194,13 +196,13 @@ class Crep_evalform1 extends CI_Controller {
                           </span>
 
                           <!-- Botón 1: Gráfico Trimestral -->
-                          <button type="button" class="btn btn-info btn-sm" onclick="imprimirGraficoIndividual(\'grafico_trimestral\', \'calificacion_trimestral\', \'Trimestral\');" style="background-color: #0284c7; border: none; font-weight: bold; padding: 6px 12px;">
-                              <i class="fa fa-bar-chart"></i> EXPORTAR GRÁF. TRIMESTRAL.Pdf
+                          <button type="button" class="btn btn-info btn-sm" onclick="imprimirGraficoIndividual(\'container1\', \'banner_calificacion_acp_trm\', \'Trimestral\','.$tp_acp.');" style="background-color: #0284c7; border: none; font-weight: bold; padding: 6px 12px;">
+                              <i class="fa fa-bar-chart"></i> EXPORTAR GRÁF. TRIMESTRAL PDF
                           </button>
 
-                          <!-- Botón 2: Gráfico Anual / Gestión -->
-                          <button type="button" class="btn btn-success btn-sm" onclick="imprimirGraficoIndividual(\'grafico1\', \'calificacion\', \'Gestion\');" style="background-color: #1c7368; border: none; font-weight: bold; padding: 6px 12px;">
-                              <i class="fa fa-bar-chart"></i> EXPORTAR GRÁF. GESTIÓN.Pdf
+                          <!-- Botón para Gráfico Gestión (container2 + banner_calificacion_acp) -->
+                          <button type="button" class="btn btn-success btn-sm" onclick="imprimirGraficoIndividual(\'container2\', \'banner_calificacion_acp\', \'Gestion\','.$tp_acp.');" style="background-color: #1c7368; border: none; font-weight: bold; padding: 6px 12px;">
+                              <i class="fa fa-bar-chart"></i> EXPORTAR GRÁF. GESTIÓN PDF
                           </button>
 
                           <!-- Botón 3: Reporte Consolidado -->
@@ -210,8 +212,8 @@ class Crep_evalform1 extends CI_Controller {
 
                           if($this->tp_adm==1){
                             $tabla.='<!-- Botón 4: Reporte Consolidado -->
-                          <button type="button" id="btn_exportar_excel" class="btn btn-primary btn-sm" onclick="exportarExcelInstitucional_form1();" style="background-color: #15803d; border: none; font-weight: bold; padding: 7px 15px;">
-                            <i class="fa fa-file-excel-o"></i> EXPORTAR EXCEL
+                          <button type="button" id="btn_exportar_excel" class="btn btn-primary btn-sm" onclick="exportarExcelInstitucional_form1(this);" style="background-color: #15803d; border: none; font-weight: bold; padding: 7px 15px;">
+                              <i class="fa fa-file-excel-o"></i> EXPORTAR EXCEL
                           </button>';
                           } 
                       $tabla.='    
@@ -263,6 +265,7 @@ class Crep_evalform1 extends CI_Controller {
         $data['tabla']             = $tabla;
         $data['gestion']           = $this->gestion;
         $data['desc_trimestre']    = $desc_trimestre;
+        $data['dat_tp']    = $tp_acp;
         $data['categorias_json']   = json_encode($categorias);
         $data['valores_trm_json']  = json_encode($valores_trimestre);
         $data['valores_ges_json']  = json_encode($valores_gestion);
@@ -271,33 +274,8 @@ class Crep_evalform1 extends CI_Controller {
   }
 
 
-  ////// Reporte de Evaluacion Formulario N° 1
-  // public function reporte_evaluacion_form1($tp_acp){
-  //   //$matriz_trimestral=$this->matriz_cumplimiento_form1_institucional(0); /// trimestral
-  //   //$matriz_gestion=$this->matriz_cumplimiento_form1_institucional(1); /// acumulado Gestion
-  //   $data['cabecera']=$this->lib_form1->cabecera_acp();
-  //   $data['detalle']=$this->detalle_cumplimiento_form1_institucional($tp_acp);
-  //   $data['pie']='
-  //   <hr>
-  //   <table border="0" cellpadding="0" cellspacing="0" class="tabla" style="width:100%; font-size:8px;" align="center">
-  //     <tr>
-  //       <td style="width: 33%; height:18px;text-align: left">
-  //         POA - '.$this->session->userdata('gestion').". ".$this->session->userdata('rd_poa').'
-  //       </td>
-  //       <td style="width: 33%; text-align: center">
-  //         '.$this->session->userdata('sistema').'
-  //       </td>
-  //       <td style="width: 33%; text-align: right">
-  //         '.$this->session->userdata('funcionario').' - pag. [[page_cu]]/[[page_nb]]
-  //       </td>
-  //     </tr>
-  //   </table>';
 
-  //  // $this->load->view('admin/reportes_cns/repevaluacion_form1/reporte_eval_form1', $data);
-  // }
-
-
-
+    /// Reporte formulario N° 1
     public function reporte_evaluacion_form1($tp_acp){
       // 1. Ampliación y control de recursos de hardware en el servidor
       ini_set('memory_limit', '2048M'); 
@@ -306,8 +284,8 @@ class Crep_evalform1 extends CI_Controller {
       // Limpieza preliminar del búfer de salida para proteger el binario del PDF
       if (ob_get_length()) ob_clean();
             $pie_report='EVALUACION_FORM1_INSTITUCIONAL_'.$this->gestion;
-            $listado=$this->detalle_cumplimiento_form1_institucional($tp_acp);;
-            $cabecera=$this->lib_form1->cabecera_acp();
+            $listado=$this->detalle_cumplimiento_form1_institucional($tp_acp);
+            $cabecera=$this->lib_form1->cabecera_acp($tp_acp);
 
             $pie='
             <hr>
@@ -364,7 +342,7 @@ class Crep_evalform1 extends CI_Controller {
           exit;
     }
 
-  // //// Detalle Ejecucion form 1 
+  // //// Detalle Ejecucion form 1 PARA REPORTE PDF
   public function detalle_cumplimiento_form1_institucional($tp_acp){
       if($tp_acp==0){
         $tit='';
@@ -380,7 +358,7 @@ class Crep_evalform1 extends CI_Controller {
     <table cellpadding="0" cellspacing="0" class="tabla" border="0" style="width:100%;" align=center>
           <tr>
             <td style="width:96%; font-size:12px;">
-              <b>CUMPLIMIENTO DE ACCIONES DE CORTO PLAZO AL '.$this->trimestre[0]['trm_descripcion'].'</b>
+              <b>CUMPLIMIENTO DE ACCIONES DE CORTO PLAZO AL '.$this->trimestre[0]['trm_descripcion'].' '.$tit.'</b>
             </td>
           </tr>
         </table>
@@ -390,8 +368,8 @@ class Crep_evalform1 extends CI_Controller {
             <tr style="font-size: 6.7px;" bgcolor="#eceaea">
               <th style="width:2%; text-align:center;height:20px;">#</th>
               <th style="width:5%; text-align:center;">COD. ACP.</th>
-              <th style="width:33%; text-align:center;">DETALLE A.C.P. INSTITUCIONAL</th>
-              <th style="width:33%; text-align:center;">PRODUCTO</th>
+              <th style="width:32%; text-align:center;">DETALLE A.C.P. INSTITUCIONAL</th>
+              <th style="width:32%; text-align:center;">PRODUCTO</th>
               <th style="width:8%; text-align:center;">(%) CUMP. TRIM.</th>
               <th style="width:5%; text-align:center;"></th>
               <th style="width:8%; text-align:center;">(%) CUMP. GESTION</th>
@@ -420,8 +398,8 @@ class Crep_evalform1 extends CI_Controller {
             <tr>
               <td style="width:2%; font-size:8px; text-align:center;">'.$nro.'</td>
               <td style="width:5%; font-size:10px; text-align:center;"><b>ACP. - '.$row['og_codigo'].'</b></td>
-              <td style="width:33%; font-size:9px;">'.$row['og_objetivo'].'</td>
-              <td style="width:33%; font-size:9px;">'.$row['og_producto'].'</td>
+              <td style="width:32%; font-size:9px;">'.$row['og_objetivo'].'</td>
+              <td style="width:32%; font-size:9px;">'.$row['og_producto'].'</td>
               <td style="width:8%; font-size:13px; text-align:right;"><b>'.round($row['cump_trm'.$this->tmes],2).'%</b></td>
               <td style="width:5%; font-size:10px; text-align:center;">'.$semaforo_trm.'</td>
               <td style="width:8%; font-size:13px; text-align:right;"><b>'.round($row['cump_anual'.$this->tmes],2).'%</b></td>
@@ -471,23 +449,15 @@ class Crep_evalform1 extends CI_Controller {
 
  //// Exportar Detalle Formulario N° 1 Nacional/Distrital
   public function exportar_form1() {
-      // 1. Limpieza de parámetro y ampliación de recursos
-      $dep_id = intval($this->security->xss_clean($dep_id));
+      // 1. Ampliación de recursos del servidor
       @set_time_limit(1200);
       ini_set('memory_limit', '2048M');
 
-      // 2. Extracción de datos según ámbito (0 = Institucional, >0 = Regional)
-      // if ($dep_id == 0) {
-      //     $form2 = $this->model_objetivoregion->list_form2_regional_nacional();
-      //     $tit   = 'Institucional';
-      // } else {
-      //     $form2    = $this->model_objetivoregion->list_form2_regional_x_regional($dep_id);
-      //     $regional = $this->model_proyecto->get_departamento($dep_id);
-      //     $tit      = !empty($regional) ? str_replace(' ', '_', strtoupper($regional['dep_departamento'])) : 'Regional_' . $dep_id;
-      // }
+      // 2. Extracción de datos
+      $form1 = $this->model_objetivoregion->list_form2_regional_nacional();
 
-      if (!empty($form2)) {
-          $nombre_archivo = "Consolidado_Formulario_N1_" . $this->gestion . "_" . $tit . ".xls";
+      if (!empty($form1)) {
+          $nombre_archivo = "Consolidado_Formulario_N1_" . $this->gestion . ".xls";
 
           // 3. Limpieza de buffers
           while (ob_get_level() > 0) {
@@ -502,18 +472,157 @@ class Crep_evalform1 extends CI_Controller {
           header("Pragma: public");
           header("Expires: 0");
 
-          // 5. BOM UTF-8 y despacho de la tabla corregida
+          // 5. BOM UTF-8 y despacho de la sábana de datos
           echo "\xEF\xBB\xBF";
-          //echo $this->stream_lista_excel_operaciones($form2);
+          echo $this->stream_lista_excel_operaciones_institucional($form1);
           
           ob_end_flush();
           exit;
       } else {
-          echo "<center><br><h3>🚨 Error de Consistencia: No se registran datos disponibles del Formulario N° 2 (" . $tit . ") para la gestión " . $this->gestion . ".</h3></center>";
+          // Devolver código 404 para que el fetch() en JavaScript detecte que no hubo datos y no descargue un Excel corrupto
+          http_response_code(404);
+          echo "No se registran datos disponibles del Formulario N° 1 para la gestión " . $this->gestion . ".";
+          exit;
       }
   }
 
-    /*------ NOMBRE MES -------*/
+
+
+  //// matriz formulario para exportar N| 2 2027
+    private function stream_lista_excel_operaciones_institucional($form1) {
+      $tabla = '
+      <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+      <table border="" cellpadding="4" cellspacing="0">
+          <thead>
+              <tr style="background-color: #1a237e; color: #ffffff; font-weight: bold; height: 35px; font-family: Arial, sans-serif; font-size: 9px; text-transform: uppercase;">
+                  <th style="background-color: #1a237e; color: #ffffff;">REG.</th>
+                  <th style="background-color: #1a237e; color: #ffffff;">REGIONAL</th>
+                  
+                  <th style="background-color: #1a237e; color: #ffffff;">COD. ACP. (FORM N° 1)</th>
+                  <th style="background-color: #1a237e; color: #ffffff;">OBJETIVO GESTIÓN (FORM N° 1)</th>
+
+                  <th style="background-color: #1a237e; color: #ffffff;">COD. OPE. (FORM N° 2)</th>
+                  <th style="background-color: #1a237e; color: #ffffff;">PRIORI.</th>
+                  <th style="background-color: #1a237e; color: #ffffff;">OBJETIVO REGIONAL (FORM N° 2)</th>
+                  <th style="background-color: #1a237e; color: #ffffff;">RESULTADO</th>
+                  <th style="background-color: #1a237e; color: #ffffff;">INDICADOR</th>
+                  <th style="background-color: #1a237e; color: #ffffff;">MEDIO DE VERIFICACION</th>
+                  <th style="background-color: #1a237e; color: #ffffff;">UNIDADES ALINEADAS</th>
+                  <th style="background-color: #1a237e; color: #ffffff;">META</th>
+                  <th style="background-color: #1a237e; color: #ffffff;">TIPO INDICADOR</th>
+                  <th style="background-color: #1a237e; color: #ffffff;">TIPO OPERACIÓN</th>
+                  <th style="background-color: #1a237e; color: #ffffff;">NRO. ALI.</th>
+
+                  <th style="background-color: #1a237e; color: #ffffff;">PROG. 1</th>
+                  <th style="background-color: #1a237e; color: #ffffff;">PROG. 2</th>
+                  <th style="background-color: #1a237e; color: #ffffff;">PROG. 3</th>
+                  <th style="background-color: #1a237e; color: #ffffff;">PROG. 4</th>
+
+                  <th style="background-color: #1a237e; color: #ffffff;">EJEC. 1</th>
+                  <th style="background-color: #1a237e; color: #ffffff;">EJEC. 2</th>
+                  <th style="background-color: #1a237e; color: #ffffff;">EJEC. 3</th>
+                  <th style="background-color: #1a237e; color: #ffffff;">EJEC. 4</th>
+
+                  <th style="background-color: #1a237e; color: #ffffff;">(%) TRM. 1</th>
+                  <th style="background-color: #1a237e; color: #ffffff;">(%) TRM. 2</th>
+                  <th style="background-color: #1a237e; color: #ffffff;">(%) TRM. 3</th>
+                  <th style="background-color: #1a237e; color: #ffffff;">(%) TRM. 4</th>
+
+                  <th style="background-color: #0284c7; color: #ffffff;">(%) PROG. ANUAL 1</th>
+                  <th style="background-color: #0284c7; color: #ffffff;">(%) PROG. ANUAL 2</th>
+                  <th style="background-color: #0284c7; color: #ffffff;">(%) PROG. ANUAL 3</th>
+                  <th style="background-color: #0284c7; color: #ffffff;">(%) PROG. ANUAL 4</th>
+
+                  <th style="background-color: #1c7368; color: #ffffff;">(%) CUMP. ANUAL 1</th>
+                  <th style="background-color: #1c7368; color: #ffffff;">(%) CUMP. ANUAL 2</th>
+                  <th style="background-color: #1c7368; color: #ffffff;">(%) CUMP. ANUAL 3</th>
+                  <th style="background-color: #1c7368; color: #ffffff;">(%) CUMP. ANUAL 4</th>
+              </tr>
+          </thead>
+          <tbody style="font-family: Arial, sans-serif; font-size: 8.5px;">';
+
+      foreach ($form1 as $row) {
+          $uresponsables = $this->model_objetivoregion->get_urep_oregional($row['or_id']);
+          
+          $priori = (isset($row['or_priorizado']) && intval($row['or_priorizado']) === 1) ? 'SÍ' : 'NO';
+          $tp_ope = (intval($row['or_tp']) === 1) ? 'INVERSIÓN' : 'GASTO CORRIENTE';
+
+          $color='';
+          if($row['nro']==0){
+            $color='red';
+          }
+
+          // Respaldo de nombres de columna según el modelo/función SQL que alimente $form2
+          $indicador = !empty($row['or_indicador']) ? $row['or_indicador'] : (!empty($row['prod_indicador']) ? $row['prod_indicador'] : 'S/R');
+          $tp_indi   = !empty($row['indi_descripcion']) ? $row['indi_descripcion'] : (!empty($row['indi_abreviacion']) ? $row['indi_abreviacion'] : 'S/R');
+
+          // Concatenación limpia de unidades responsables
+          $lista_ue = array();
+          if (!empty($uresponsables)) {
+              foreach ($uresponsables as $row_ue) {
+                  $lista_ue[] = trim($row_ue['tipo'] . ' ' . $row_ue['proy_nombre'] . ' ' . $row_ue['abrev']);
+              }
+          }
+          $uresp_txt = !empty($lista_ue) ? implode(' - ', $lista_ue) : 'S/R';
+
+          $tabla .= '<tr>';
+          $tabla .= '<td style="vnd.ms-excel.numberformat:@; text-align: center;">' . str_pad($row['dep_id'], 2, '0', STR_PAD_LEFT) . '</td>';
+          $tabla .= '<td><b>' . strtoupper(htmlspecialchars(!empty($row['dep_departamento']) ? $row['dep_departamento'] : 'S/R', ENT_QUOTES, 'UTF-8')) . '</b></td>';
+          $tabla .= '<td style="vnd.ms-excel.numberformat:@; text-align: center;"><b>' . (!empty($row['og_codigo']) ? $row['og_codigo'] : '0') . '</b></td>';
+          $tabla .= '<td>' . strtoupper(htmlspecialchars(!empty($row['og_objetivo']) ? $row['og_objetivo'] : 'S/R', ENT_QUOTES, 'UTF-8')) . '</td>';
+          // Códigos ACP y OPE corregidos (antes apuntaban a dist_cod)
+          
+          $tabla .= '<td style="vnd.ms-excel.numberformat:@; text-align: center;"><b>' . (!empty($row['or_codigo']) ? $row['or_codigo'] : '0') . '</b></td>';
+          $tabla .= '<td style="text-align: center; font-weight: bold;">' . $priori . '</td>';
+          $tabla .= '<td>' . strtoupper(htmlspecialchars(!empty($row['or_objetivo']) ? $row['or_objetivo'] : 'S/R', ENT_QUOTES, 'UTF-8')) . '</td>';
+          $tabla .= '<td>' . strtoupper(htmlspecialchars(!empty($row['or_resultado']) ? $row['or_resultado'] : 'S/R', ENT_QUOTES, 'UTF-8')) . '</td>';
+          $tabla .= '<td>' . strtoupper(htmlspecialchars($indicador, ENT_QUOTES, 'UTF-8')) . '</td>';
+          $tabla .= '<td>' . strtoupper(htmlspecialchars(!empty($row['or_verificacion']) ? $row['or_verificacion'] : 'S/R', ENT_QUOTES, 'UTF-8')) . '</td>';
+          $tabla .= '<td style="text-align: justify;">' . strtoupper(htmlspecialchars($uresp_txt, ENT_QUOTES, 'UTF-8')) . '</td>';
+
+          $tabla .= '<td style="vnd.ms-excel.numberformat:0.00; text-align: right;">' . round((isset($row['or_meta']) ? floatval($row['or_meta']) : 0),2) . '</td>';
+          $tabla .= '<td>' . strtoupper(htmlspecialchars($tp_indi, ENT_QUOTES, 'UTF-8')) . '</td>';
+          $tabla .= '<td style="text-align: center; font-weight: bold;">' . $tp_ope . '</td>';
+          $tabla .= '<td style="vnd.ms-excel.numberformat:0; text-align: center;">' . round((isset($row['nro']) ? intval($row['nro']) : 0),2) . '</td>';
+
+          // PROG. 1 a 4
+          for ($i = 1; $i <= 4; $i++) { 
+              $tabla .= '<td style="vnd.ms-excel.numberformat:0.00; text-align: right; background-color:'.$color.'">' . round((isset($row['trm'.$i]) ? floatval($row['trm'.$i]) : 0),2) . '</td>';
+          }
+
+          // EJEC. 1 a 4
+          for ($i = 1; $i <= 4; $i++) { 
+              $tabla .= '<td style="vnd.ms-excel.numberformat:0.00; text-align: right; background-color:'.$color.'">' . round((isset($row['e_trm'.$i]) ? floatval($row['e_trm'.$i]) : 0),2) . '</td>';
+          }
+
+          // (%) TRM. 1 a 4
+          for ($i = 1; $i <= 4; $i++) { 
+              $tabla .= '<td style="vnd.ms-excel.numberformat:0.00; text-align: right; background-color:'.$color.'"><b>' . round((isset($row['porc_cump_'.$i]) ? floatval($row['porc_cump_'.$i]) : 0),2) . '</b></td>';
+          }
+
+          // (%) PROG. ANUAL 1 a 4 (Alineación exacta con las cabeceras)
+          for ($i = 1; $i <= 4; $i++) { 
+              $tabla .= '<td style="vnd.ms-excel.numberformat:0.00; text-align: right; background-color: #f0f9ff;">' . round((isset($row['trm_porc'.$i]) ? floatval($row['trm_porc'.$i]) : 0),2) . '</td>';
+          }
+
+          // (%) CUMP. ANUAL 1 a 4
+          for ($i = 1; $i <= 4; $i++) { 
+              $tabla .= '<td style="vnd.ms-excel.numberformat:0.00; text-align: right; background-color: #f0fdf4;"><b>' . round((isset($row['trm_porc_ejec'.$i]) ? floatval($row['trm_porc_ejec'.$i]) : 0),2) . '</b></td>';
+          }
+
+          $tabla .= '</tr>';
+      }
+
+      $tabla .= '
+          </tbody>
+      </table>';
+
+      return $tabla;
+  }
+
+
+
+  /*------ NOMBRE MES -------*/
   public function mes_nombre(){
     $mes[1] = 'ENE.';
     $mes[2] = 'FEB.';

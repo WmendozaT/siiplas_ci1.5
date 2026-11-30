@@ -67,27 +67,27 @@ class Cevaluacion_form4 extends CI_Controller {
                         <div>
                             <div class="widget-body no-padding" style="background: #ffffff; padding: 15px !important; border: 1px solid #cbd5e1; border-top: none; border-radius: 0 0 4px 4px;">
                                 <div class="table-responsive" style="overflow-x: auto; width: 100%; border: 1px solid #cbd5e1; border-radius: 4px;">
-                                    <table id="dt_basic3" class="table table-bordered table-striped table-hover" style="width:100%; margin-bottom: 0; min-width: 1500px; font-size: 11px; border-collapse: collapse;">
-                                        <thead>
-                                            <tr style="height: 42px; background: #475569; color: #ffffff; text-transform: uppercase; font-size: 9.5px; letter-spacing: 0.3px;">
-                                              <th style="width:1%; text-align: center; vertical-align: middle;">#</th>
-                                              <th style="width:5%; text-align: center; vertical-align: middle;"></th>
-                                              <th style="width:5%; text-align: center; vertical-align: middle;">FORMULARIO EVALUACIÓN</th>
-                                              <th style="width:5%; text-align: center; vertical-align: middle;">GENERAR CUADRO EVALUACIÓN POA</th>
-                                              <th style="width:5%; text-align: center; vertical-align: middle;">FORMULARIO EVALUACIÓN .PDF</th>
-                                              <th style="width:10%; text-align: center; vertical-align: middle;">CATEGORIA PROGRAMÁTICA '.$this->gestion.'</th>
-                                              <th style="width:20%; text-align: center; vertical-align: middle;">GASTO CORRIENTE DESCRIPCIÓN</th>
-                                              <th style="width:8%; text-align: center; vertical-align: middle;">DISTRITAL</th>
-                                              <th style="width:9%; text-align: center; vertical-align: middle; background-color: #1e3a8a;">PPTO. ASIGNADO</th>
-                                              <th style="width:9%; text-align: center; vertical-align: middle; background-color: #d97706;">PPTO. POA</th>
-                                              <th style="width:9%; text-align: center; vertical-align: middle;">SALDO REMANENTE</th>
-                                              <th style="width:4%; text-align: center; vertical-align: middle;">ESTADO</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            '.$this->list_unidades_es(4).'
-                                        </tbody>
-                                    </table>
+                                  <table id="dt_basic3" class="table table-bordered table-striped table-hover" style="width:100%; margin-bottom: 0; min-width: 1500px; font-size: 11px; border-collapse: collapse;">
+                                    <thead>
+                                      <tr style="height: 42px; background: #475569; color: #ffffff; text-transform: uppercase; font-size: 9.5px; letter-spacing: 0.3px;">
+                                        <th style="width:1%; text-align: center; vertical-align: middle;">#</th>
+                                        <th style="width:5%; text-align: center; vertical-align: middle;"></th>
+                                        <th style="width:5%; text-align: center; vertical-align: middle;">FORMULARIO EVALUACIÓN</th>
+                                        <th style="width:5%; text-align: center; vertical-align: middle;">GENERAR CUADRO EVALUACIÓN POA</th>
+                                        <th style="width:5%; text-align: center; vertical-align: middle;">FORMULARIO EVALUACIÓN .PDF</th>
+                                        <th style="width:10%; text-align: center; vertical-align: middle;">CATEGORIA PROGRAMÁTICA '.$this->gestion.'</th>
+                                        <th style="width:20%; text-align: center; vertical-align: middle;">GASTO CORRIENTE DESCRIPCIÓN</th>
+                                        <th style="width:8%; text-align: center; vertical-align: middle;">DISTRITAL</th>
+                                        <th style="width:9%; text-align: center; vertical-align: middle; background-color: #1e3a8a;">PPTO. ASIGNADO</th>
+                                        <th style="width:9%; text-align: center; vertical-align: middle; background-color: #d97706;">PPTO. POA</th>
+                                        <th style="width:9%; text-align: center; vertical-align: middle;">SALDO REMANENTE</th>
+                                        <th style="width:4%; text-align: center; vertical-align: middle;">ESTADO</th>
+                                      </tr>
+                                    </thead>
+                                    <tbody>
+                                        '.$this->list_unidades_es(4).'
+                                    </tbody>
+                                  </table>
                                 </div> <!-- Fin .table-responsive -->
 
                             </div>
@@ -400,8 +400,6 @@ public function lista_UnidadesResponsables_para_evaluacion($proy_id){
             $data['tabla'] = $this->lib_seguimientopoa->formulario_evaluacion_UnidadResponsable($componente); /// formulario de Evaluacion poa
             $this->load->view('admin/evaluacion/evaluacion_form4/form_evaluacion_form4', $data);
           }
-        //$data['tabla'] = $this->lib_seguimientopoa->formulario_evaluacion_UnidadResponsable($componente); /// formulario de Evaluacion poa
-        //$this->load->view('admin/evaluacion/evaluacion_form4/form_evaluacion_form4', $data);
     }
 
 

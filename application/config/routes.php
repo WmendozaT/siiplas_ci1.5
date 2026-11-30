@@ -378,7 +378,7 @@ $route['seg/notificacion_operaciones_mensual/(:any)'] = 'ejecucion/cseguimiento/
 $route['seg/notificacion_poa_componente_mensual/(:any)'] = 'ejecucion/cseguimiento/reporte_notificacion_poa_mensual_componente/$1'; ///// Reporte Notificacion Seguimiento POA Mensual COMPONENTE
 $route['seg/reporte_consolidado_seguimientopoa_mensual/(:any)'] = 'ejecucion/cseguimiento/reporte_consolidadopoa_operaciones_mensual/$1/$2'; ///// Reporte formulario Seguimiento POA Mensual
 
-//// Formulario de Seguimiento y Evaluacion POA 2027
+//// Formulario de Seguimiento y Evaluacion POA Formulario N| 4 2027
 $route['seg/seguimiento_poa'] = 'ejecucion/cevaluacion_form4/lista_poa_seguimientoPoa'; ///// lista poa 2027
 $route['formulario_seguimiento_poa/(:any)'] = 'ejecucion/cevaluacion_form4/formulario_seguimiento_poa/$1'; ///// Formulario de seguimiento POa 2027
 $route['eval/reporte_eval_poa/(:any)'] = 'ejecucion/cevaluacion_form4/reporte_formulario_evaluacion_poa/$1/$2';  /// Reporte Evaluacion POA 2027
@@ -394,7 +394,7 @@ $route['eval/reporte_seg_poa/(:any)'] = 'ejecucion/cevaluacion_form4/reporte_for
 
 //====== REPORTE SEGUIMIENTO EVALUACION POA 2021
 $route['rep_seguimiento_poa'] = 'reporte_seguimiento_poa/crep_seguimientopoa/list_regiones';  /// MENU SEGUIMIENTO POA 2021
-$route['rep/get_seguimiento_da'] = 'reporte_seguimiento_poa/crep_seguimientopoa/get_unidades_administrativas'; ////// Combo Unidades Administrativas Seguimiento POA
+$route['rep/get_seguimiento_da'] = 'reporte_seguimiento_poa/crep_seguimientopoa/get_unidades_administrativas'; ////// Combo Unidades Administrativas Seguimiento POA vigente
 $route['rep/get_reporte_seguimientopoa/(:any)'] = 'reporte_seguimiento_poa/crep_seguimientopoa/reporte_seguimiento_poa_unidades/$1/$2/$3/$4'; ////// Reporte Seguimiento POA por Unidades,Distrital,Regional
 
 //====== MENU SEGUIMIENTO A ESTABLECIMIENTOS DE SALUD 2021
@@ -428,15 +428,16 @@ $route['ejec/mis_solicitudes_certpoa'] = 'ejecucion/ccertificacion_poa/ver_mis_s
 $route['reporte_solicitud_poa_aprobado/(:any)'] = 'ejecucion/ccertificacion_poa/reporte_solicitud_probado_certpoa/$1';  /// REPORTE SOLICITUD CERTIFICADO POA (APROBADO)
 
 //====== REPORTE EVALUACION POA 
-/*---------- EVALUACION POA INSTITUCIONAL FORM 5  ----------*/
-$route['menu_eval_poa'] = 'reporte_evalform4/crep_evalinstitucional/menu_eval_poa';  /// MENU EVALUACION POA 
+/*---------- EVALUACION POA INSTITUCIONAL FORM 4  a borrar ----------*/
+//$route['menu_eval_poa'] = 'reporte_evalform4/crep_evalinstitucional/menu_eval_poa';  /// MENU EVALUACION POA 
 $route['rep_eval_poa/iframe_rep_evaluacionpoa/(:any)'] = 'reporte_evalform4/crep_evalinstitucional/iframe_evaluacion_poa/$1/$2/$3';  /// IFRAME NACIONA, REGIONAL, DISTRITAL 2021
 
+$route['menu_eval_poa'] = 'reporte_evalform4/crep_evalform4/menu_eval_poa';  /// MENU EVALUACION POA 2027
 
 //$route['rep_eval_poa/evaluacion_poa_onacional/(:any)'] = 'reporte_evaluacion/crep_evalofinacional/evaluacion_poa_onacional/$1';  /// REPORTES GRAFICOS OFICINA NACIONAL
 //$route['rep_eval_poa/rep_eficacia/(:any)'] = 'reporte_evaluacion/crep_evalinstitucional/reporte_parametros/$1/$2';  /// REPORTE EVALUACION GASTO CORRIENTE
 
-/*---------- EVALUACION DE LA OPERACION - UNIDAD, PROYECTO ----------*/
+/*---------- EVALUACION DE LA OPERACION - UNIDAD, PROYECTO a borrar ----------*/
 //$route['eval/eval_unidad/(:any)'] = 'reporte_evalform4/crep_evalunidad/evaluacion_poa_unidad/$1';  /// REDIRECCION EVALUACION POA - UNIDAD, PROY INV.
 $route['eval/eval_unidad_gcorriente/(:any)'] = 'reporte_evalform4/crep_evalunidad/evaluacion_unidad_gcorriente/$1';  /// REPORTES GRAFICOS DE EVALUACION GASTO CORRIENTE
 $route['rep_eficacia_unidad/(:any)'] = 'reporte_evalform4/crep_evalunidad/reporte_indicadores_unidad/$1';  /// REPORTE POR EFICIENCIA Y EFICACIA POR CADA UNIDAD O PROYECTO DE UNIDAD

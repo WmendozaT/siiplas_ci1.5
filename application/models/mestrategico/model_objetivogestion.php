@@ -222,7 +222,7 @@ class Model_objetivogestion extends CI_Model{
     }*/
 
 
-   /*---- LIST OBJETIVOS DE GESTION GENERAL vigente----*/
+   /*---- LIST OBJETIVOS DE GESTION GENERAL vigente 2027----*/
     public function list_objetivosgestion_general(){
         $sql = 'SELECT *
                 from objetivo_gestion og
