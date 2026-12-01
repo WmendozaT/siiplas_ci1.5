@@ -108,12 +108,14 @@ class Crep_evalform4 extends CI_Controller {
         $dist_id = $this->security->xss_clean($post['dist_id']); // dist id
         $tp_id = $this->security->xss_clean($post['tp_id']); // 4 Gasto Corriente
         
+        if($dep_id==0){
+          $tabla='Detalle Institucional Nacional Formulario N° 4';
+        }
+        else{
+          $tabla='Detalle Regional Formulario N° 4';
+        }
 
 
-
-
-
-        $tabla='hola mundo';
         //$tabla='<center><iframe id="ipdf" width="99%" height="1000px;" src="'.base_url().'index.php/rep_eval_poa/iframe_rep_evaluacionpoa/'.$dep_id.'/'.$dist_id.'/'.$tp_id.'"></iframe></center>';
         $result = array(
           'respuesta' => 'correcto',

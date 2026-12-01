@@ -38,6 +38,146 @@ function abreVentana(url) {
     nuevaVentana.location.href = url;
 }
 
+
+
+
+$(document).ready(function() {
+    pageSetUp();
+
+    var request = null; // Control global para abortar peticiones previas
+
+    // 1. EVENTO: SELECCIÓN DE REGIONAL (#dep_id)
+    $("#dep_id").change(function () {
+        $("#dep_id option:selected").each(function () {
+            var elegido = $(this).val();
+
+            // Si selecciona la opción vacía por defecto
+            if (elegido === '') {
+                $('#ue').slideUp();
+                $('#tp').slideUp();
+                $("#dist_id").html('');
+                $("#lista_consolidado").html('');
+                return;
+            }
+
+            if (elegido != 0) { // REGIONAL (1 al 9)
+                $('#ue').slideDown();
+                $('#tp').slideDown();
+
+                $.post(base + "index.php/rep/get_seguimiento_da", { elegido: elegido, accion: 'distrital' }, function(data) {
+                    $("#dist_id").html(data);
+                    $("#tp_id").html('');
+                    $("#lista_consolidado").html('');
+                });
+            } else { // INSTITUCIONAL NACIONAL (0)
+                var dep_id  = 0;
+                var dist_id = 0;
+                var tp_id   = 4;
+
+                $('#ue').slideUp();
+                $('#tp').slideUp();
+
+                $('#lista_consolidado').html(
+                    '<div style="padding: 40px 20px; text-align: center; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; margin-top: 15px;">' +
+                        '<i class="fa fa-circle-o-notch fa-spin" style="font-size: 120px; color: #1c7368; margin-bottom: 12px;"></i>' +
+                        '<h4 style="margin: 0; font-weight: bold; color: #334155;">Cargando Reporte Consolidado POA Institucional...</h4>' +
+                        '<p style="margin: 5px 0 0 0; font-size: 12px; color: #64748b;">Por favor espere un momento...</p>' +
+                    '</div>'
+                );
+
+                var url = base + "index.php/reporte_evalform4/crep_evalform4/get_cuadro_evaluacion_form4";
+
+                if (request) {
+                    request.abort();
+                }
+
+                request = $.ajax({
+                    url: url,
+                    type: "POST",
+                    dataType: 'json',
+                    data: { dep_id: dep_id, dist_id: dist_id, tp_id: tp_id }
+                });
+
+                request.done(function (response) {
+                    if (response.respuesta == 'correcto') {
+                        $('#lista_consolidado').fadeIn(600).html(response.tabla);
+                    } else {
+                        $('#lista_consolidado').html('<div class="alert alert-danger">No se pudieron cargar los datos.</div>');
+                        if (typeof alertify !== 'undefined') {
+                            alertify.error("ERROR AL LISTAR");
+                        }
+                    }
+                });
+            }
+        });
+    });
+
+    // 2. EVENTO: SELECCIÓN DE DISTRITAL (#dist_id)
+    $("#dist_id").change(function () {
+        $("#dist_id option:selected").each(function () {
+            var dep_id  = $("#dep_id").val();
+            var dist_id = $(this).val();
+            var tp_id   = (dist_id == 0) ? 1 : 2; // 1: Consolidado Regional, 2: Distrital
+
+            if (dist_id === '' || dist_id === null) {
+                $("#lista_consolidado").html('');
+                return;
+            }
+
+            $.post(base + "index.php/rep/get_seguimiento_da", { elegido: dist_id, accion: 'tipo' }, function(data) {
+                $("#tp_id").html(data);
+
+                $('#lista_consolidado').html(
+                    '<div style="padding: 40px 20px; text-align: center; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; margin-top: 15px;">' +
+                        '<i class="fa fa-circle-o-notch fa-spin" style="font-size: 120px; color: #1c7368; margin-bottom: 12px;"></i>' +
+                        '<h4 style="margin: 0; font-weight: bold; color: #334155;">Cargando Reporte Consolidado POA...</h4>' +
+                        '<p style="margin: 5px 0 0 0; font-size: 12px; color: #64748b;">Por favor espere un momento...</p>' +
+                    '</div>'
+                );
+
+                var url = base + "index.php/reporte_evalform4/crep_evalform4/get_cuadro_evaluacion_form4";
+
+                if (request) {
+                    request.abort();
+                }
+
+                request = $.ajax({
+                    url: url,
+                    type: "POST",
+                    dataType: 'json',
+                    data: { dep_id: dep_id, dist_id: dist_id, tp_id: tp_id }
+                });
+
+                request.done(function (response) {
+                    if (response.respuesta == 'correcto') {
+                        $('#lista_consolidado').fadeIn(600).html(response.tabla);
+                    } else {
+                        $('#lista_consolidado').html('<div class="alert alert-danger">No se pudieron cargar los datos.</div>');
+                        if (typeof alertify !== 'undefined') {
+                            alertify.error("ERROR AL LISTAR");
+                        }
+                    }
+                });
+            });
+        });
+    });
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 $(function() {
     var requestConsolidado = null; // Control global para abortar peticiones previas si cambian rápido
     var requestDistritales = null;
