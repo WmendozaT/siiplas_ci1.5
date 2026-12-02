@@ -303,7 +303,7 @@ class Model_evaluacionpoa extends CI_Model{
                     ELSE 'danger'::text
                 END AS color_semaforo
                 from detalle_evaluacion_poa_trimestral
-                where com_id=".$com_id." and trm_id=".$trimestre."
+                where com_id=".$com_id." and trm_id=".$trimestre." and g_id=".$this->gestion."
                 order by trm_id";
 
         $query = $this->db->query($sql);
@@ -383,7 +383,7 @@ class Model_evaluacionpoa extends CI_Model{
                 COALESCE(SUM(poa_proceso), 0) AS poa_proceso,
                 COALESCE(SUM(poa_no_cumplidos), 0) AS poa_no_cumplidos
             FROM detalle_evaluacion_poa_trimestral
-            WHERE proy_id = ".$proy_id." and trm_id=".$trimestre."
+            WHERE proy_id = ".$proy_id." and trm_id=".$trimestre." and g_id=".$this->gestion."
             GROUP BY proy_id, trm_id
         ) c
         ORDER BY c.trm_id ASC;";
@@ -422,8 +422,257 @@ class Model_evaluacionpoa extends CI_Model{
                 
         from vista_lista_UnidadesResponsables uResp
         INNER JOIN detalle_evaluacion_poa_trimestral eval ON eval.com_id = uResp.com_id
-        where uResp.proy_id=".$proy_id." and eval.trm_id=".$trimestre."
+        where uResp.proy_id=".$proy_id." and eval.trm_id=".$trimestre."  and g_id=".$this->gestion."
         order by uResp.com_id, eval.trm_id asc";
+
+        $query = $this->db->query($sql);
+        return $query->result_array();
+    }
+
+
+
+
+    ////// EVALUACION POA REGIONAL / DISTRITAL
+
+    //// cuadro consolidado de Evaluacion por Institucional 2027 ID=1
+    public function lista_consolidado_evaluacion_trimestral_Institucional(){
+        $sql = "
+        SELECT 
+            
+            c.trm_id,
+            c.poa_prog,
+            c.poa_cumplidos,
+            c.poa_proceso,
+            c.poa_no_cumplidos,
+            
+            -- Exponer el porcentaje calculado con control de división por cero
+            CASE 
+                WHEN c.poa_prog = 0 THEN 0.00
+                ELSE ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2)
+            END AS porcentaje_cumplimiento,
+
+            CASE 
+                WHEN c.poa_prog = 0 THEN 0.00
+                ELSE ROUND((c.poa_proceso * 100.0) / c.poa_prog, 2)
+            END AS porcentaje_proceso,
+
+            CASE 
+                WHEN c.poa_prog = 0 THEN 0.00
+                ELSE ROUND((c.poa_no_cumplidos * 100.0) / c.poa_prog, 2)
+            END AS porcentaje_no_cumplimiento,
+
+            CASE 
+                WHEN c.poa_prog = 0 THEN 0.00
+                ELSE ROUND(((c.poa_proceso + c.poa_no_cumplidos) * 100.0) / c.poa_prog, 2)
+            END AS porcentaje_no_cumplimiento_total,
+
+            -- Nombre del Trimestre
+            CASE 
+                WHEN c.trm_id = 1 THEN 'PRIMER TRIMESTRE'::text
+                WHEN c.trm_id = 2 THEN 'SEGUNDO TRIMESTRE'::text
+                WHEN c.trm_id = 3 THEN 'TERCER TRIMESTRE'::text
+                WHEN c.trm_id = 4 THEN 'CUARTO TRIMESTRE'::text
+                ELSE 'SIN RANGO'::text
+            END AS trimestre,
+
+            -- Matriz de Parámetros Calibrada (Evita errores de división por cero)
+            CASE 
+                WHEN c.poa_prog = 0 THEN 'SIN PROGRAMACIÓN (0%)'::text
+                WHEN ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) = 0.00 THEN 'PENDIENTE (0%)'::text
+                WHEN ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) > 0.00 AND ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) <= 50.00 THEN 'INSATISFACTORIO (0% - 50%)'::text
+                WHEN ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) > 51.00 AND ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) <= 75.00 THEN 'REGULAR (51% - 75%)'::text
+                WHEN ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) > 76.00 AND ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) <= 99.00 THEN 'BUENO (76% - 99%)'::text
+                WHEN ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) > 99.00 AND ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) <= 100.00 THEN 'OPTIMO (100%)'::text
+                ELSE 'SIN RANGO'::text
+            END AS parametro,
+
+            -- Colores del Semáforo Nativos
+            CASE 
+                WHEN c.poa_prog = 0 THEN 'danger'::text
+                WHEN ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) <= 50.00 THEN 'danger'::text
+                WHEN ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) > 51.00 AND ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) <= 75.00 THEN 'warning'::text
+                WHEN ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) > 76.00 AND ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) <= 99.00 THEN 'info'::text
+                WHEN ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) > 99.00 AND ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) <= 100.00 THEN 'success'::text
+                ELSE 'danger'::text
+            END AS color_semaforo
+
+        FROM (
+            -- 🚀 PASO 1: Agrupamos y consolidamos las sumatorias físicas primero
+            SELECT 
+               
+                trm_id,
+                COALESCE(SUM(poa_prog), 0) AS poa_prog,
+                COALESCE(SUM(poa_cumplidos), 0) AS poa_cumplidos,
+                COALESCE(SUM(poa_proceso), 0) AS poa_proceso,
+                COALESCE(SUM(poa_no_cumplidos), 0) AS poa_no_cumplidos
+            FROM detalle_evaluacion_poa_trimestral
+            WHERE g_id=".$this->gestion."
+            GROUP BY trm_id
+        ) c
+        ORDER BY c.trm_id ASC;";
+
+        $query = $this->db->query($sql);
+        return $query->result_array();
+    }
+
+    //// cuadro consolidado de Evaluacion por Regional 2027 ID=1
+    public function lista_consolidado_evaluacion_trimestral_Regional($dep_id){
+        $sql = "
+        SELECT 
+            c.dep_id,
+            c.trm_id,
+            c.poa_prog,
+            c.poa_cumplidos,
+            c.poa_proceso,
+            c.poa_no_cumplidos,
+            
+            -- Exponer el porcentaje calculado con control de división por cero
+            CASE 
+                WHEN c.poa_prog = 0 THEN 0.00
+                ELSE ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2)
+            END AS porcentaje_cumplimiento,
+
+            CASE 
+                WHEN c.poa_prog = 0 THEN 0.00
+                ELSE ROUND((c.poa_proceso * 100.0) / c.poa_prog, 2)
+            END AS porcentaje_proceso,
+
+            CASE 
+                WHEN c.poa_prog = 0 THEN 0.00
+                ELSE ROUND((c.poa_no_cumplidos * 100.0) / c.poa_prog, 2)
+            END AS porcentaje_no_cumplimiento,
+
+            CASE 
+                WHEN c.poa_prog = 0 THEN 0.00
+                ELSE ROUND(((c.poa_proceso + c.poa_no_cumplidos) * 100.0) / c.poa_prog, 2)
+            END AS porcentaje_no_cumplimiento_total,
+
+            -- Nombre del Trimestre
+            CASE 
+                WHEN c.trm_id = 1 THEN 'PRIMER TRIMESTRE'::text
+                WHEN c.trm_id = 2 THEN 'SEGUNDO TRIMESTRE'::text
+                WHEN c.trm_id = 3 THEN 'TERCER TRIMESTRE'::text
+                WHEN c.trm_id = 4 THEN 'CUARTO TRIMESTRE'::text
+                ELSE 'SIN RANGO'::text
+            END AS trimestre,
+
+            -- Matriz de Parámetros Calibrada (Evita errores de división por cero)
+            CASE 
+                WHEN c.poa_prog = 0 THEN 'SIN PROGRAMACIÓN (0%)'::text
+                WHEN ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) = 0.00 THEN 'PENDIENTE (0%)'::text
+                WHEN ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) > 0.00 AND ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) <= 50.00 THEN 'INSATISFACTORIO (0% - 50%)'::text
+                WHEN ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) > 51.00 AND ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) <= 75.00 THEN 'REGULAR (51% - 75%)'::text
+                WHEN ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) > 76.00 AND ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) <= 99.00 THEN 'BUENO (76% - 99%)'::text
+                WHEN ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) > 99.00 AND ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) <= 100.00 THEN 'OPTIMO (100%)'::text
+                ELSE 'SIN RANGO'::text
+            END AS parametro,
+
+            -- Colores del Semáforo Nativos
+            CASE 
+                WHEN c.poa_prog = 0 THEN 'danger'::text
+                WHEN ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) <= 50.00 THEN 'danger'::text
+                WHEN ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) > 51.00 AND ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) <= 75.00 THEN 'warning'::text
+                WHEN ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) > 76.00 AND ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) <= 99.00 THEN 'info'::text
+                WHEN ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) > 99.00 AND ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) <= 100.00 THEN 'success'::text
+                ELSE 'danger'::text
+            END AS color_semaforo
+
+        FROM (
+            -- 🚀 PASO 1: Agrupamos y consolidamos las sumatorias físicas primero
+            SELECT 
+                dep_id,
+                trm_id,
+                COALESCE(SUM(poa_prog), 0) AS poa_prog,
+                COALESCE(SUM(poa_cumplidos), 0) AS poa_cumplidos,
+                COALESCE(SUM(poa_proceso), 0) AS poa_proceso,
+                COALESCE(SUM(poa_no_cumplidos), 0) AS poa_no_cumplidos
+            FROM detalle_evaluacion_poa_trimestral
+            WHERE dep_id = ".$dep_id."  and g_id=".$this->gestion."
+            GROUP BY dep_id, trm_id
+        ) c
+        ORDER BY c.trm_id ASC;";
+
+        $query = $this->db->query($sql);
+        return $query->result_array();
+    }
+
+
+    //// cuadro consolidado de Evaluacion por Distrital 2027 ID=1
+    public function lista_consolidado_evaluacion_trimestral_Distrital($dist_id){
+        $sql = "
+        SELECT 
+            c.dist_id,
+            c.trm_id,
+            c.poa_prog,
+            c.poa_cumplidos,
+            c.poa_proceso,
+            c.poa_no_cumplidos,
+            
+            -- Exponer el porcentaje calculado con control de división por cero
+            CASE 
+                WHEN c.poa_prog = 0 THEN 0.00
+                ELSE ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2)
+            END AS porcentaje_cumplimiento,
+
+            CASE 
+                WHEN c.poa_prog = 0 THEN 0.00
+                ELSE ROUND((c.poa_proceso * 100.0) / c.poa_prog, 2)
+            END AS porcentaje_proceso,
+
+            CASE 
+                WHEN c.poa_prog = 0 THEN 0.00
+                ELSE ROUND((c.poa_no_cumplidos * 100.0) / c.poa_prog, 2)
+            END AS porcentaje_no_cumplimiento,
+
+            CASE 
+                WHEN c.poa_prog = 0 THEN 0.00
+                ELSE ROUND(((c.poa_proceso + c.poa_no_cumplidos) * 100.0) / c.poa_prog, 2)
+            END AS porcentaje_no_cumplimiento_total,
+
+            -- Nombre del Trimestre
+            CASE 
+                WHEN c.trm_id = 1 THEN 'PRIMER TRIMESTRE'::text
+                WHEN c.trm_id = 2 THEN 'SEGUNDO TRIMESTRE'::text
+                WHEN c.trm_id = 3 THEN 'TERCER TRIMESTRE'::text
+                WHEN c.trm_id = 4 THEN 'CUARTO TRIMESTRE'::text
+                ELSE 'SIN RANGO'::text
+            END AS trimestre,
+
+            -- Matriz de Parámetros Calibrada (Evita errores de división por cero)
+            CASE 
+                WHEN c.poa_prog = 0 THEN 'SIN PROGRAMACIÓN (0%)'::text
+                WHEN ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) = 0.00 THEN 'PENDIENTE (0%)'::text
+                WHEN ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) > 0.00 AND ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) <= 50.00 THEN 'INSATISFACTORIO (0% - 50%)'::text
+                WHEN ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) > 51.00 AND ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) <= 75.00 THEN 'REGULAR (51% - 75%)'::text
+                WHEN ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) > 76.00 AND ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) <= 99.00 THEN 'BUENO (76% - 99%)'::text
+                WHEN ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) > 99.00 AND ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) <= 100.00 THEN 'OPTIMO (100%)'::text
+                ELSE 'SIN RANGO'::text
+            END AS parametro,
+
+            -- Colores del Semáforo Nativos
+            CASE 
+                WHEN c.poa_prog = 0 THEN 'danger'::text
+                WHEN ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) <= 50.00 THEN 'danger'::text
+                WHEN ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) > 51.00 AND ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) <= 75.00 THEN 'warning'::text
+                WHEN ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) > 76.00 AND ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) <= 99.00 THEN 'info'::text
+                WHEN ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) > 99.00 AND ROUND((c.poa_cumplidos * 100.0) / c.poa_prog, 2) <= 100.00 THEN 'success'::text
+                ELSE 'danger'::text
+            END AS color_semaforo
+
+        FROM (
+            -- 🚀 PASO 1: Agrupamos y consolidamos las sumatorias físicas primero
+            SELECT 
+                dist_id,
+                trm_id,
+                COALESCE(SUM(poa_prog), 0) AS poa_prog,
+                COALESCE(SUM(poa_cumplidos), 0) AS poa_cumplidos,
+                COALESCE(SUM(poa_proceso), 0) AS poa_proceso,
+                COALESCE(SUM(poa_no_cumplidos), 0) AS poa_no_cumplidos
+            FROM detalle_evaluacion_poa_trimestral
+            WHERE dist_id = ".$dist_id." and g_id=".$this->gestion."
+            GROUP BY dist_id, trm_id
+        ) c
+        ORDER BY c.trm_id ASC;";
 
         $query = $this->db->query($sql);
         return $query->result_array();

@@ -114,53 +114,116 @@ $(document).ready(function() {
 
     // 2. EVENTO: SELECCIÓN DE DISTRITAL (#dist_id)
     $("#dist_id").change(function () {
-        $("#dist_id option:selected").each(function () {
-            var dep_id  = $("#dep_id").val();
-            var dist_id = $(this).val();
-            var tp_id   = (dist_id == 0) ? 1 : 2; // 1: Consolidado Regional, 2: Distrital
+      $("#dist_id option:selected").each(function () {
+          var dep_id  = $("#dep_id").val();
+          var dist_id = $(this).val();
+          var tp_id   = (dist_id == 0) ? 1 : 2; // 1: Consolidado Regional, 2: Distrital
 
-            if (dist_id === '' || dist_id === null) {
-                $("#lista_consolidado").html('');
-                return;
-            }
+          if (dist_id === '' || dist_id === null) {
+              $("#lista_consolidado").html('');
+              return;
+          }
 
-            $.post(base + "index.php/rep/get_seguimiento_da", { elegido: dist_id, accion: 'tipo' }, function(data) {
-                $("#tp_id").html(data);
+          $.post(base + "index.php/rep/get_seguimiento_da", { elegido: dist_id, accion: 'tipo' }, function(data) {
+              $("#tp_id").html(data);
 
-                $('#lista_consolidado').html(
-                    '<div style="padding: 40px 20px; text-align: center; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; margin-top: 15px;">' +
-                        '<i class="fa fa-circle-o-notch fa-spin" style="font-size: 120px; color: #1c7368; margin-bottom: 12px;"></i>' +
-                        '<h4 style="margin: 0; font-weight: bold; color: #334155;">Cargando Reporte Consolidado POA...</h4>' +
-                        '<p style="margin: 5px 0 0 0; font-size: 12px; color: #64748b;">Por favor espere un momento...</p>' +
-                    '</div>'
-                );
+              $('#lista_consolidado').html(
+                  '<div style="padding: 40px 20px; text-align: center; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; margin-top: 15px;">' +
+                      '<i class="fa fa-circle-o-notch fa-spin" style="font-size: 120px; color: #1c7368; margin-bottom: 12px;"></i>' +
+                      '<h4 style="margin: 0; font-weight: bold; color: #334155;">Cargando Reporte Consolidado POA...</h4>' +
+                      '<p style="margin: 5px 0 0 0; font-size: 12px; color: #64748b;">Por favor espere un momento...</p>' +
+                  '</div>'
+              );
 
-                var url = base + "index.php/reporte_evalform4/crep_evalform4/get_cuadro_evaluacion_form4";
+              var url = base + "index.php/reporte_evalform4/crep_evalform4/get_cuadro_evaluacion_form4";
 
-                if (request) {
-                    request.abort();
+              if (request) {
+                  request.abort();
+              }
+
+              request = $.ajax({
+                  url: url,
+                  type: "POST",
+                  dataType: 'json',
+                  data: { dep_id: dep_id, dist_id: dist_id, tp_id: tp_id }
+              });
+
+              request.done(function (response) {
+                  if (response.respuesta == 'correcto') {
+                      // 1. Insertar la estructura HTML (contiene #grafico_trimestral, #grafico_anual y las tablas)
+                      $('#lista_consolidado').html(response.tabla).show();
+
+                      // 2. Renderizar ambos gráficos Highcharts una vez montados los contenedores en el DOM
+                      setTimeout(function() {
+                          dibujarGraficosAreaForm4(response);
+                      }, 200);
+                  } else {
+                      $('#lista_consolidado').html('<div class="alert alert-danger">No se pudieron cargar los datos.</div>');
+                      if (typeof alertify !== 'undefined') {
+                          alertify.error("ERROR AL LISTAR");
+                      }
+                  }
+              });
+          });
+      });
+  });
+
+
+    function dibujarGraficosAreaForm4(response) {
+    var categorias = ['', '1er. Trimestre', '2do. Trimestre', '3er. Trimestre', '4to. Trimestre'];
+
+    // 1. GRÁFICO IZQUIERDO (#grafico_trimestral): VALORES ABSOLUTOS
+    if (document.getElementById('grafico_trimestral')) {
+        new Highcharts.Chart({
+            chart: { renderTo: 'grafico_trimestral', type: 'area', backgroundColor: '#ffffff' },
+            title: { text: 'EVALUACIÓN POA ACUMULADO - GESTIÓN ' + response.gestion, style: { fontSize: '13px', fontWeight: 'bold' } },
+            credits: { enabled: false },
+            exporting: { enabled: false },
+            xAxis: { categories: categorias, tickmarkPlacement: 'on' },
+            yAxis: { title: { text: 'Nro. de Act. Programadas y Cumplidas' } },
+            tooltip: { shared: true, valueSuffix: ' Act.' },
+            plotOptions: {
+                area: {
+                    fillOpacity: 0.75,
+                    lineWidth: 1.5,
+                    marker: { enabled: true, radius: 4, symbol: 'square' },
+                    dataLabels: { enabled: true, format: '{y} Act.', style: { fontSize: '9.5px', fontWeight: 'bold' } }
                 }
-
-                request = $.ajax({
-                    url: url,
-                    type: "POST",
-                    dataType: 'json',
-                    data: { dep_id: dep_id, dist_id: dist_id, tp_id: tp_id }
-                });
-
-                request.done(function (response) {
-                    if (response.respuesta == 'correcto') {
-                        $('#lista_consolidado').fadeIn(600).html(response.tabla);
-                    } else {
-                        $('#lista_consolidado').html('<div class="alert alert-danger">No se pudieron cargar los datos.</div>');
-                        if (typeof alertify !== 'undefined') {
-                            alertify.error("ERROR AL LISTAR");
-                        }
-                    }
-                });
-            });
+            },
+            series: [
+                { name: 'N° ACT. PROGRAMADAS', data: response.prog_abs, color: '#5b9bd5', fillColor: 'rgba(91, 155, 213, 0.55)' },
+                { name: 'N° ACT. CUMPLIDAS',   data: response.cump_abs, color: '#15803d', fillColor: 'rgba(21, 128, 61, 0.90)' }
+            ]
         });
-    });
+    }
+
+    // 2. GRÁFICO DERECHO (#grafico_anual): PORCENTAJES RESPECTO A LA GESTIÓN
+    if (document.getElementById('grafico_anual')) {
+        new Highcharts.Chart({
+            chart: { renderTo: 'grafico_anual', type: 'area', backgroundColor: '#ffffff' },
+            title: { text: 'EVALUACIÓN POA (%) - GESTIÓN ' + response.gestion, style: { fontSize: '13px', fontWeight: 'bold' } },
+            credits: { enabled: false },
+            exporting: { enabled: false },
+            xAxis: { categories: categorias, tickmarkPlacement: 'on' },
+            yAxis: { min: 0, max: 115, title: { text: '% de Act. Programadas y Cumplidas' } },
+            tooltip: { shared: true, valueSuffix: ' %' },
+            plotOptions: {
+                area: {
+                    fillOpacity: 0.75,
+                    lineWidth: 1.5,
+                    marker: { enabled: true, radius: 4, symbol: 'square' },
+                    dataLabels: { enabled: true, format: '{y} %', style: { fontSize: '9.5px', fontWeight: 'bold' } }
+                }
+            },
+            series: [
+                { name: '% ACT. PROGRAMADAS', data: response.prog_porc, color: '#5b9bd5', fillColor: 'rgba(91, 155, 213, 0.55)' },
+                { name: '% ACT. CUMPLIDAS',   data: response.cump_porc, color: '#15803d', fillColor: 'rgba(21, 128, 61, 0.90)' }
+            ]
+        });
+    }
+}
+
+
 });
 
 
