@@ -43,11 +43,10 @@ function abreVentana(url) {
 
 $(document).ready(function() {
     pageSetUp();
-
     var request = null; // Control global para abortar peticiones previas
-
     // 1. EVENTO: SELECCIÓN DE REGIONAL (#dep_id)
     $("#dep_id").change(function () {
+
         $("#dep_id option:selected").each(function () {
             var elegido = $(this).val();
 
@@ -67,7 +66,12 @@ $(document).ready(function() {
                 $.post(base + "index.php/rep/get_seguimiento_da", { elegido: elegido, accion: 'distrital' }, function(data) {
                     $("#dist_id").html(data);
                     $("#tp_id").html('');
-                    $("#lista_consolidado").html('');
+                    $('#lista_consolidado').html(
+                    '<div style="padding: 40px 20px; text-align: center; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 2px; margin-top: 15px;">' +
+                        '<i class="fa fa-circle-o-notch fa-spin" style="font-size: 50px; color: #1c7368; margin-bottom: 8px;"></i>' +
+                        '<p style="margin: 5px 0 0 0; font-size: 10px; color: #64748b;">Por favor seleccione Regional o Distrital ...</p>' +
+                    '</div>'
+                  );
                 });
             } else { // INSTITUCIONAL NACIONAL (0)
                 var dep_id  = 0;
@@ -78,7 +82,7 @@ $(document).ready(function() {
                 $('#tp').slideUp();
 
                 $('#lista_consolidado').html(
-                    '<div style="padding: 40px 20px; text-align: center; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; margin-top: 15px;">' +
+                    '<div style="padding: 40px 20px; text-align: center; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 9px; margin-top: 15px;">' +
                         '<i class="fa fa-circle-o-notch fa-spin" style="font-size: 120px; color: #1c7368; margin-bottom: 12px;"></i>' +
                         '<h4 style="margin: 0; font-weight: bold; color: #334155;">Cargando Reporte Consolidado POA Institucional...</h4>' +
                         '<p style="margin: 5px 0 0 0; font-size: 12px; color: #64748b;">Por favor espere un momento...</p>' +
@@ -170,193 +174,248 @@ $(document).ready(function() {
 
 
     function dibujarGraficosAreaForm4(response) {
-    var categorias = ['', '1er. Trimestre', '2do. Trimestre', '3er. Trimestre', '4to. Trimestre'];
+        var categorias = ['', '1er. Trimestre', '2do. Trimestre', '3er. Trimestre', '4to. Trimestre'];
 
-    // 1. GRÁFICO IZQUIERDO (#grafico_trimestral): VALORES ABSOLUTOS
-    if (document.getElementById('grafico_trimestral')) {
-        new Highcharts.Chart({
-            chart: { renderTo: 'grafico_trimestral', type: 'area', backgroundColor: '#ffffff' },
-            title: { text: 'EVALUACIÓN POA ACUMULADO - GESTIÓN ' + response.gestion, style: { fontSize: '13px', fontWeight: 'bold' } },
-            credits: { enabled: false },
-            exporting: { enabled: false },
-            xAxis: { categories: categorias, tickmarkPlacement: 'on' },
-            yAxis: { title: { text: 'Nro. de Act. Programadas y Cumplidas' } },
-            tooltip: { shared: true, valueSuffix: ' Act.' },
-            plotOptions: {
-                area: {
-                    fillOpacity: 0.75,
-                    lineWidth: 1.5,
-                    marker: { enabled: true, radius: 4, symbol: 'square' },
-                    dataLabels: { enabled: true, format: '{y} Act.', style: { fontSize: '9.5px', fontWeight: 'bold' } }
-                }
-            },
-            series: [
-                { name: 'N° ACT. PROGRAMADAS', data: response.prog_abs, color: '#5b9bd5', fillColor: 'rgba(91, 155, 213, 0.55)' },
-                { name: 'N° ACT. CUMPLIDAS',   data: response.cump_abs, color: '#15803d', fillColor: 'rgba(21, 128, 61, 0.90)' }
-            ]
-        });
-    }
-
-    // 2. GRÁFICO DERECHO (#grafico_anual): PORCENTAJES RESPECTO A LA GESTIÓN
-    if (document.getElementById('grafico_anual')) {
-        new Highcharts.Chart({
-            chart: { renderTo: 'grafico_anual', type: 'area', backgroundColor: '#ffffff' },
-            title: { text: 'EVALUACIÓN POA (%) - GESTIÓN ' + response.gestion, style: { fontSize: '13px', fontWeight: 'bold' } },
-            credits: { enabled: false },
-            exporting: { enabled: false },
-            xAxis: { categories: categorias, tickmarkPlacement: 'on' },
-            yAxis: { min: 0, max: 115, title: { text: '% de Act. Programadas y Cumplidas' } },
-            tooltip: { shared: true, valueSuffix: ' %' },
-            plotOptions: {
-                area: {
-                    fillOpacity: 0.75,
-                    lineWidth: 1.5,
-                    marker: { enabled: true, radius: 4, symbol: 'square' },
-                    dataLabels: { enabled: true, format: '{y} %', style: { fontSize: '9.5px', fontWeight: 'bold' } }
-                }
-            },
-            series: [
-                { name: '% ACT. PROGRAMADAS', data: response.prog_porc, color: '#5b9bd5', fillColor: 'rgba(91, 155, 213, 0.55)' },
-                { name: '% ACT. CUMPLIDAS',   data: response.cump_porc, color: '#15803d', fillColor: 'rgba(21, 128, 61, 0.90)' }
-            ]
-        });
-    }
-}
-
-
-});
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-$(function() {
-    var requestConsolidado = null; // Control global para abortar peticiones previas si cambian rápido
-    var requestDistritales = null;
-
-    // Función centralizada para cargar el reporte consolidado (Institucional, Regional o Distrital)
-    function cargarConsolidadoForm4(dep_id, dist_id, tp_id, tituloCarga) {
-        var baseUrl    = jQuery('input[name="base"]').val();
-        var contenedor = jQuery('#lista_consolidado');
-        var portada    = jQuery('#portada_eval_poa');
-
-        portada.hide();
-
-        // Indicador visual de carga centrado (idéntico a tu estilo)
-        contenedor.html(
-            '<div style="padding: 40px 20px; text-align: center; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; margin-top: 15px;">' +
-                '<i class="fa fa-circle-o-notch fa-spin" style="font-size: 150px; color: #1c7368; margin-bottom: 12px;"></i>' +
-                '<h4 style="margin: 0; font-weight: bold; color: #334155;">' + tituloCarga + '</h4>' +
-                '<p style="margin: 5px 0 0 0; font-size: 12px; color: #64748b;">Por favor espere un momento...</p>' +
-            '</div>'
-        ).show();
-
-        // Cancela petición previa en curso para evitar cruces de datos
-        if (requestConsolidado != null) {
-            requestConsolidado.abort();
-        }
-
-        requestConsolidado = jQuery.ajax({
-            url: baseUrl + "index.php/reporte_evalform4/crep_evalform4/get_cuadro_evaluacion_form4",
-            type: "POST",
-            dataType: "json",
-            data: {
-                dep_id: dep_id,
-                dist_id: dist_id,
-                tp_id: tp_id
-            }
-        });
-
-        requestConsolidado.done(function (response) {
-            if (response.respuesta === 'correcto') {
-                contenedor.html(response.tabla);
-            } else {
-                contenedor.html('');
-                if (typeof alertify !== 'undefined') {
-                    alertify.error("ERROR AL RECUPERAR INFORMACIÓN");
-                }
-            }
-        });
-
-        requestConsolidado.fail(function (jqXHR, textStatus) {
-            if (textStatus !== 'abort') {
-                contenedor.html('<div class="alert alert-danger"><i class="fa fa-times-circle"></i> Error de comunicaci&oacute;n con el servidor.</div>');
-            }
-        });
-    }
-
-    // 1. EVENTO: SELECCIÓN DE DIRECCIÓN ADMINISTRATIVA (REGIONAL)
-    jQuery("#dep_id").on("change", function () {
-        var dep_id  = jQuery(this).val();
-        var baseUrl = jQuery('input[name="base"]').val();
-
-        // Si selecciona "-- SELECCIONE REGIONAL --" (vacío)
-        if (dep_id === '') {
-            if (requestConsolidado != null) requestConsolidado.abort();
-            jQuery('#ue').slideUp();
-            jQuery('#dist_id').html('');
-            jQuery('#lista_consolidado').html('');
-            jQuery('#portada_eval_poa').fadeIn(300);
-            return;
-        }
-
-        // Si selecciona "0.- INSTITUCIONAL C.N.S."
-        if (dep_id == 0) {
-            jQuery('#ue').slideUp();
-            jQuery('#dist_id').html('<option value="0">0.- INSTITUCIONAL</option>');
-            cargarConsolidadoForm4(0, 0, 4, 'Consultando y Actualizando Consolidado POA Institucional');
-        } 
-        // Si selecciona una REGIONAL (1 al 9)
-        else {
-            jQuery('#ue').slideDown();
-            jQuery('#dist_id').html('<option value="">Cargando Unidades Ejecutoras...</option>');
-            jQuery('#lista_consolidado').html('');
-            jQuery('#portada_eval_poa').hide();
-
-            if (requestDistritales != null) {
-                requestDistritales.abort();
-            }
-
-            requestDistritales = jQuery.post(baseUrl + "index.php/rep/get_seguimiento_da", { elegido: dep_id, accion: 'distrital' }, function (data) {
-                jQuery("#dist_id").html(data);
-
-                // Si el combo devuelve por defecto "0" (Consolidado Regional), lo carga automáticamente
-                var distSeleccionado = jQuery("#dist_id").val();
-                if (distSeleccionado !== '' && distSeleccionado !== null) {
-                    var tp_id = (distSeleccionado == 0) ? 1 : 2;
-                    cargarConsolidadoForm4(dep_id, distSeleccionado, tp_id, 'Consultando y Actualizando Consolidado de la Regional');
-                }
+        // 1. GRÁFICO IZQUIERDO (#grafico_trimestral): VALORES ABSOLUTOS
+        if (document.getElementById('grafico_trimestral')) {
+            new Highcharts.Chart({
+                chart: { renderTo: 'grafico_trimestral', type: 'area', backgroundColor: '#ffffff' },
+                title: { text: 'EVALUACIÓN POA ACUMULADO AL '+response.trimestre+' / ' + response.gestion, style: { fontSize: '13px', fontWeight: 'bold' } },
+                credits: { enabled: false },
+                exporting: { enabled: false },
+                xAxis: { categories: categorias, tickmarkPlacement: 'on' },
+                yAxis: { title: { text: 'Nro. de Act. Programadas y Cumplidas' } },
+                tooltip: { shared: true, valueSuffix: ' Act.' },
+                plotOptions: {
+                    area: {
+                        fillOpacity: 0.75,
+                        lineWidth: 1.5,
+                        marker: { enabled: true, radius: 4, symbol: 'square' },
+                        dataLabels: { enabled: true, format: '{y} Act.', style: { fontSize: '9.5px', fontWeight: 'bold' } }
+                    }
+                },
+                series: [
+                    { name: 'N° ACT. PROGRAMADAS', data: response.prog_abs, color: '#5b9bd5', fillColor: 'rgba(91, 155, 213, 0.55)' },
+                    { name: 'N° ACT. CUMPLIDAS',   data: response.cump_abs, color: '#15803d', fillColor: 'rgba(21, 128, 61, 0.90)' }
+                ]
             });
         }
-    });
 
-    // 2. EVENTO: SELECCIÓN DE UNIDAD EJECUTORA (DISTRITAL)
-    jQuery("#dist_id").on("change", function () {
-        var dep_id  = jQuery('#dep_id').val();
-        var dist_id = jQuery(this).val();
-
-        if (dist_id === '' || dist_id === null) {
-            jQuery('#lista_consolidado').html('');
-            return;
+        // 2. GRÁFICO DERECHO (#grafico_anual): PORCENTAJES RESPECTO A LA GESTIÓN
+        if (document.getElementById('grafico_anual')) {
+            new Highcharts.Chart({
+                chart: { renderTo: 'grafico_anual', type: 'area', backgroundColor: '#ffffff' },
+                title: { text: 'EVALUACIÓN POA (%) - GESTIÓN ' + response.gestion, style: { fontSize: '13px', fontWeight: 'bold' } },
+                credits: { enabled: false },
+                exporting: { enabled: false },
+                xAxis: { categories: categorias, tickmarkPlacement: 'on' },
+                yAxis: { min: 0, max: 115, title: { text: '% de Act. Programadas y Cumplidas' } },
+                tooltip: { shared: true, valueSuffix: ' %' },
+                plotOptions: {
+                    area: {
+                        fillOpacity: 0.75,
+                        lineWidth: 1.5,
+                        marker: { enabled: true, radius: 4, symbol: 'square' },
+                        dataLabels: { enabled: true, format: '{y} %', style: { fontSize: '9.5px', fontWeight: 'bold' } }
+                    }
+                },
+                series: [
+                    { name: '% ACT. PROGRAMADAS', data: response.prog_porc, color: '#5b9bd5', fillColor: 'rgba(91, 155, 213, 0.55)' },
+                    { name: '% ACT. CUMPLIDAS',   data: response.cump_porc, color: '#15803d', fillColor: 'rgba(21, 128, 61, 0.90)' }
+                ]
+            });
         }
+    }
 
-        var tp_id  = (dist_id == 0) ? 1 : 2; // 1: Consolidado Regional, 2: Distrital
-        var titulo = (dist_id == 0) 
-            ? 'Consultando y Actualizando Consolidado de la Regional' 
-            : 'Consultando y Actualizando Evaluaci&oacute;n POA Distrital';
-
-        cargarConsolidadoForm4(dep_id, dist_id, tp_id, titulo);
-    });
 });
 
+
+
+function imprimirGraficoYTablaForm4(idGrafico, idContenedorTabla, tipoReporte) {
+    if (typeof html2pdf === 'undefined') {
+        alert('Error: No se encuentra cargada la librería html2pdf.');
+        return;
+    }
+
+    var svgElement = document.querySelector('#' + idGrafico + ' svg');
+    if (!svgElement) {
+        alert('Error: El gráfico aún no se ha renderizado.');
+        return;
+    }
+
+    // 1. Limpiar textos y evitar paréntesis problemáticos en html2canvas
+    var tituloH2        = jQuery('#wid-id-3 h2').first().text().trim();
+    var subtituloAmbito = tituloH2.replace(/Evaluación del Formulario N° 4 \(Actividades\)\s*-\s*/i, '').trim() || 'INSTITUCIONAL C.N.S.';
+    var periodoTexto    = jQuery('.smart-form header b').first().text().replace(/CONSOLIDADO EVALUACIÓN POA\s*-\s*/i, '').trim() || 'GESTIÓN ' + new Date().getFullYear();
+    var subtituloRep    = (tipoReporte === 'Acumulado_Actividades')
+        ? 'REPORTE ACUMULADO DE ACTIVIDADES PROGRAMADAS VS. CUMPLIDAS'
+        : 'REPORTE DE AVANCE PORCENTUAL (%) RESPECTO A LA GESTIÓN';
+
+    // Función auxiliar para preparar texto seguro para html2canvas (evita que encime paréntesis o guiones)
+    function textoSeguroPdf(str) {
+        return str.replace(/\s+/g, ' ').trim().replace(/ /g, '&nbsp;');
+    }
+
+    var baseUrl = (typeof base !== 'undefined' && base !== '') ? base : (jQuery('input[name="base"]').val() || '');
+    var ahora   = new Date();
+    var fechaStr = String(ahora.getDate()).padStart(2, '0') + '/' + String(ahora.getMonth() + 1).padStart(2, '0') + '/' + ahora.getFullYear();
+    var horaStr  = String(ahora.getHours()).padStart(2, '0') + ':' + String(ahora.getMinutes()).padStart(2, '0');
+
+    // 2. MEMBRETE INSTITUCIONAL (Ancho derecho ampliado a 24% para que no recorte Fecha/Estado)
+    var cabeceraMembreteHtml = 
+    '<table style="width: 100%; margin-bottom: 10px; border-collapse: collapse; table-layout: fixed; font-family: Helvetica, Arial, sans-serif;">' +
+        '<tr>' +
+            // Logo Izquierdo (16%)
+            '<td style="width: 16%; vertical-align: middle; text-align: left; padding-left: 4px;">' +
+                '<img src="' + baseUrl + 'assets/ifinal/caja.png" style="height: 56px; width: auto; object-fit: contain;">' +
+            '</td>' +
+            // Títulos Centrales (60%)
+            '<td style="width: 60%; text-align: center; vertical-align: middle;">' +
+                '<div style="font-size: 14.5px; margin: 0 0 4px 0; color: #1e3a8a; font-weight: bold; text-transform: uppercase; line-height: 1.2;">' + textoSeguroPdf('CUADRO DE EVALUACIÓN POA') + '</div>' +
+                '<div style="font-size: 9.5px; margin: 0 0 3px 0; color: #0284c7; font-weight: bold; text-transform: uppercase; line-height: 1.2;">' + textoSeguroPdf(subtituloAmbito) + '</div>' +
+                '<div style="font-size: 8.5px; margin: 0 0 3px 0; color: #475569; font-weight: bold; text-transform: uppercase; line-height: 1.2;">' + textoSeguroPdf(periodoTexto) + '</div>' +
+                '<div style="font-size: 8px; margin: 0; color: #64748b; text-transform: uppercase; line-height: 1.2;">' + textoSeguroPdf(subtituloRep) + '</div>' +
+            '</td>' +
+            // Metadatos Derecha (24% para evitar cortes)
+            '<td style="width: 24%; text-align: right; vertical-align: middle; font-size: 8.5px; color: #475569; line-height: 1.5; padding-right: 4px;">' +
+                '<div><b>Fecha:&nbsp;&nbsp;</b>' + fechaStr + '</div>' +
+                '<div><b>Hora:&nbsp;&nbsp;</b>' + horaStr + '</div>' +
+                '<div><b>Estado:&nbsp;&nbsp;</b>Finalizado</div>' +
+            '</td>' +
+        '</tr>' +
+    '</table>' +
+    '<div style="width: 100%; height: 2px; background: linear-gradient(to right, #1e3a8a, #0284c7); margin-bottom: 12px;"></div>';
+
+    // 3. BANNER DE CALIFICACIÓN (Con line-height amplio y fuente de 8.5px para que quepa en 1 sola línea sin encimarse)
+    var bannerEl   = jQuery('#banner_calificacion_form4');
+    var bannerHtml = '';
+    if (bannerEl.length > 0) {
+        var colorBanner = bannerEl.css('background-color') || '#1c7368';
+        var porcentaje  = bannerEl.find('div').eq(0).text().replace(/\s+/g, ' ').trim();
+        var textoCalif  = bannerEl.find('div').eq(1).text().replace(/\s+/g, ' ').trim();
+
+        bannerHtml = 
+            '<div style="width: 100%; background-color: ' + colorBanner + '; color: #ffffff; text-align: center; padding: 9px 8px; border-radius: 5px; margin-bottom: 12px; font-family: Helvetica, Arial, sans-serif; box-sizing: border-box;">' +
+                '<div style="font-size: 22px; font-weight: bold; line-height: 1.2; margin-bottom: 3px;">' + textoSeguroPdf(porcentaje) + '</div>' +
+                '<div style="font-size: 8.5px; font-weight: bold; line-height: 1.3; letter-spacing: 0.2px;">' + textoSeguroPdf(textoCalif) + '</div>' +
+            '</div>';
+    }
+
+    // 4. CLONAR Y ESCALAR EL SVG AL ANCHO EXACTO DEL CONTENEDOR (690px) PARA QUE EL MARCO DERECHO NO SOBRESALGA
+    var svgClone      = svgElement.cloneNode(true);
+    var anchoOriginal = parseFloat(svgElement.getAttribute('width')) || 550;
+    var altoOriginal  = parseFloat(svgElement.getAttribute('height')) || 400;
+
+    var anchoPdf = 685;
+    var altoPdf  = 335;
+
+    svgClone.setAttribute('width', anchoPdf);
+    svgClone.setAttribute('height', altoPdf);
+    svgClone.setAttribute('viewBox', '0 0 ' + anchoOriginal + ' ' + altoOriginal);
+    svgClone.setAttribute('preserveAspectRatio', 'none');
+
+    var svgData = new XMLSerializer().serializeToString(svgClone);
+    var imgSrc  = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+
+    var graficoHtml = 
+        '<div style="width: 100%; text-align: center; border: 1px solid #cbd5e1; border-radius: 5px; padding: 8px 6px; margin-bottom: 12px; background: #ffffff; box-sizing: border-box;">' +
+            '<img src="' + imgSrc + '" style="width: 100%; height: ' + altoPdf + 'px; display: block; margin: 0 auto;" />' +
+        '</div>';
+
+    // 5. CLONAR TABLA INFERIOR CON COLGROUP EQUILIBRADO PARA QUE NO SE CORTEN LOS ENCABEZADOS NI BADGES
+    var tablaContainer = document.getElementById(idContenedorTabla);
+    var tablaHtml      = '';
+
+    if (tablaContainer) {
+        var clonDiv = tablaContainer.cloneNode(true);
+        clonDiv.removeAttribute('id');
+
+        jQuery(clonDiv).find('div').first().css({
+            'font-family': 'Helvetica, sans-serif',
+            'font-size': '9px',
+            'font-weight': 'bold',
+            'color': '#1e3a8a',
+            'margin-bottom': '5px'
+        });
+
+        var tablaEl = clonDiv.querySelector('table');
+        if (tablaEl) {
+            tablaEl.removeAttribute('class');
+            tablaEl.style.width          = '100%';
+            tablaEl.style.tableLayout    = 'fixed';
+            tablaEl.style.borderCollapse = 'collapse';
+            tablaEl.style.fontFamily     = 'Helvetica, sans-serif';
+            tablaEl.style.boxSizing      = 'border-box';
+
+            // Definir anchos exactos: 24% primera columna + 19% cada uno de los 4 trimestres = 100%
+            var colgroup = 
+                '<colgroup>' +
+                    '<col style="width: 24%;">' +
+                    '<col style="width: 19%;">' +
+                    '<col style="width: 19%;">' +
+                    '<col style="width: 19%;">' +
+                    '<col style="width: 19%;">' +
+                '</colgroup>';
+            jQuery(tablaEl).prepend(colgroup);
+
+            jQuery(tablaEl).find('th, td').each(function() {
+                var spanEl = jQuery(this).find('span');
+                if (spanEl.length > 0) {
+                    var txtBadge = spanEl.text().replace(/\s+/g, ' ').trim();
+                    spanEl.html(textoSeguroPdf(txtBadge)).css({
+                        'font-size': '6.8px',
+                        'padding': '3px 2px',
+                        'display': 'inline-block',
+                        'width': '94%',
+                        'line-height': '1.2'
+                    });
+                } else {
+                    var txt = jQuery(this).text().replace(/\s+/g, ' ').trim();
+                    jQuery(this).html(textoSeguroPdf(txt));
+                }
+
+                jQuery(this).css({
+                    'border': '1px solid #cbd5e1',
+                    'padding': '5px 3px',
+                    'font-size': '7.8px',
+                    'line-height': '1.2'
+                });
+            });
+        }
+        tablaHtml = clonDiv.innerHTML;
+    }
+
+    // 6. CONTENEDOR RAÍZ CON ANCHO EXACTO (700px) PARA HOJA CARTA VERTICAL (MÁRGENES 12mm)
+    var contenedor = document.createElement('div');
+    contenedor.style.fontFamily      = 'Helvetica, Arial, sans-serif';
+    contenedor.style.width           = '700px';
+    contenedor.style.margin          = '0 auto';
+    contenedor.style.backgroundColor = '#ffffff';
+    contenedor.style.boxSizing       = 'border-box';
+    contenedor.innerHTML             = cabeceraMembreteHtml + bannerHtml + graficoHtml + tablaHtml;
+
+    // 7. CONFIGURACIÓN DE DESCARGA PDF
+    var opciones = {
+        margin:      new Array(10, 12, 12, 12),
+        filename:    'Reporte_Form4_' + tipoReporte + '.pdf',
+        image:       { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, scrollX: 0, scrollY: 0, useCORS: true, logging: false },
+        jsPDF:       { unit: 'mm', format: 'letter', orientation: 'portrait' }
+    };
+
+    // 8. GENERAR PDF CON PIE DE PÁGINA
+    html2pdf().set(opciones).from(contenedor).toPdf().get('pdf').then(function (pdf) {
+        var totalPaginas = pdf.internal.getNumberOfPages();
+        var anchoPagina  = pdf.internal.pageSize.getWidth();
+        var altoPagina   = pdf.internal.pageSize.getHeight();
+
+        for (var i = 1; i <= totalPaginas; i++) {
+            pdf.setPage(i);
+            pdf.setFont('helvetica', 'normal');
+            pdf.setFontSize(8);
+            pdf.setTextColor(100, 116, 139);
+            pdf.text('Fecha de impresión: ' + new Date().toLocaleDateString('es-ES'), 12, altoPagina - 6);
+            pdf.text('Página ' + i + ' de ' + totalPaginas, anchoPagina - 12, altoPagina - 6, { align: 'right' });
+        }
+    }).save();
+}

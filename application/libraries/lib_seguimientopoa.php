@@ -525,7 +525,7 @@ class Lib_seguimientopoa {
       $poa_proceso       = 0;
       $poa_no_cumplidos  = 0;
       // Bucle para consolidar el histórico acumulado hasta el trimestre seleccionado
-      for ($i = 1; $i <= $this->tmes; $i++) { 
+      for ($i = 1; $i <= 4; $i++) { 
           $form4 = $this->CI->model_evaluacionpoa->consolidado_list_formN4_para_evaluacion_UnidadResponsable_trimestre($com_id, $i); 
 
           // Suma acumulativa incremental por trimestre

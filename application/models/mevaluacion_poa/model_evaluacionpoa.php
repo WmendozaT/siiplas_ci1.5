@@ -62,7 +62,7 @@ class Model_evaluacionpoa extends CI_Model{
                     COUNT(CASE WHEN ".$cumplimiento." = 'NINGUNO' THEN 1 END) AS poa_ninguno
                 FROM public.vista_formN4_para_evaluacionPoa_x_UniResponsable
                 WHERE com_id = ? 
-                  AND (" . $prog_trimestre . " != 0 OR " . $saldo_trimestre . " != 0)
+                  AND " . $prog_trimestre . " != 0
                   AND estado != 3
                 GROUP BY com_id";
 

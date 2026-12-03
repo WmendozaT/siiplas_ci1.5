@@ -194,6 +194,9 @@ class Cevaluacion_form4 extends CI_Controller {
       }
       $data['listado']=$tabla;
       $this->load->view('admin/evaluacion/evaluacion_form4/list_poa_evaluacion', $data);
+
+
+      
     }
 
 
@@ -401,13 +404,6 @@ public function lista_UnidadesResponsables_para_evaluacion($proy_id){
             $this->load->view('admin/evaluacion/evaluacion_form4/form_evaluacion_form4', $data);
           }
     }
-
-
-
-
-
-
-
 
 
 

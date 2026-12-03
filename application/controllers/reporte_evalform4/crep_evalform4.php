@@ -83,7 +83,7 @@ class Crep_evalform4 extends CI_Controller {
             </div>
 
             <!-- Portada inicial con ID para ocultarla cuando se cargue un reporte -->
-            <div class="well" id="portada_eval_poa">
+            <div class="well" id="lista_consolidado">
                 <div class="jumbotron" style="margin-bottom: 0;">
                     <h1>Evaluaci&oacute;n Form. N° 4 - POA ' . $this->gestion . '</h1>
                     <p>
@@ -91,9 +91,6 @@ class Crep_evalform4 extends CI_Controller {
                     </p>
                 </div>
             </div>
-
-            <!-- Contenedor dinámico del reporte -->
-            <div id="lista_consolidado"></div>
         </section>';
 
         $data['listado'] = $tabla;
@@ -104,24 +101,24 @@ class Crep_evalform4 extends CI_Controller {
     /// Detalle de Evaluacion POA formulario N° 4 Institucional/Regional/distrital
     public function get_cuadro_evaluacion_form4() {
         if ($this->input->is_ajax_request() && $this->input->post()) {
-            $post    = $this->input->post();
-            $dep_id  = intval($this->security->xss_clean($post['dep_id']));
-            $dist_id = intval($this->security->xss_clean($post['dist_id']));
-            $tp_id   = intval($this->security->xss_clean($post['tp_id']));
+            $post      = $this->input->post();
+            $dep_id    = intval($this->security->xss_clean($post['dep_id']));
+            $dist_id   = intval($this->security->xss_clean($post['dist_id']));
+            $tp_id     = intval($this->security->xss_clean($post['tp_id']));
+            $trimestre = $this->model_evaluacion->trimestre();
+            $desc_trm  = !empty($trimestre) ? $trimestre[0]['trm_descripcion'] : 'TRIMESTRE';
 
             if ($dep_id == 0) {
                 $lista_form4 = $this->model_evaluacionpoa->lista_consolidado_evaluacion_trimestral_Institucional();
                 $titulo_ambito = 'INSTITUCIONAL C.N.S.';
             } elseif ($dist_id == 0) {
                 $lista_form4 = $this->model_evaluacionpoa->lista_consolidado_evaluacion_trimestral_Regional($dep_id);
-                $titulo_ambito = 'regionl';
-               // $reg = $this->model_proyecto->get_departamento($dep_id);
-               // $titulo_ambito = !empty($reg) ? 'REGIONAL ' . strtoupper($reg[0]['dep_departamento']) : 'REGIONAL';
+                $reg = $this->model_proyecto->get_departamento($dep_id);
+                $titulo_ambito = !empty($reg) ? 'REGIONAL ' . strtoupper($reg[0]['dep_departamento']) : 'REGIONAL';
             } else {
                 $lista_form4 = $this->model_evaluacionpoa->lista_consolidado_evaluacion_trimestral_Distrital($dist_id);
-                $titulo_ambito = 'Distrital';
-                // $dist = $this->model_proyecto->get_distrital($dist_id);
-                // $titulo_ambito = !empty($dist) ? strtoupper($dist[0]['dist_distrital']) : 'DISTRITAL';
+                $dist = $this->model_proyecto->dep_dist($dist_id);
+                $titulo_ambito = !empty($dist) ? strtoupper($dist[0]['dist_distrital']) : 'DISTRITAL';
             }
 
             // 1. Obtener el total programado anual (poa_prog del trm_id = 4) como base 100%
@@ -133,11 +130,16 @@ class Crep_evalform4 extends CI_Controller {
                 }
             }
 
-            // 2. Preparar arreglos para Highcharts (iniciando en 0)
+            // 2. Preparar arreglos para Highcharts y capturar calificación del trimestre activo ($this->tmes)
             $prog_abs  = array(0);
             $cump_abs  = array(0);
             $prog_porc = array(0);
             $cump_porc = array(0);
+
+            $calificacion_trimestral = '';
+            $porc_trm_actual         = 0;
+            $parametro_trm_actual    = 'SIN RANGO';
+            $color_badge_actual      = '#64748b';
 
             foreach ($lista_form4 as $fila) {
                 $prog = floatval($fila['poa_prog']);
@@ -147,19 +149,43 @@ class Crep_evalform4 extends CI_Controller {
                 $cump_abs[]  = $cump;
                 $prog_porc[] = ($total_prog_anual > 0) ? round(($prog * 100) / $total_prog_anual, 2) : 0;
                 $cump_porc[] = ($total_prog_anual > 0) ? round(($cump * 100) / $total_prog_anual, 2) : 0;
+
+                // Capturar solo cuando coincida con el trimestre vigente ($this->tmes)
+                if (intval($fila['trm_id']) == intval($this->tmes)) {
+                    $porc_trm_actual      = floatval($fila['porcentaje_cumplimiento']);
+                    $parametro_trm_actual = $fila['parametro'];
+
+                    switch ($fila['color_semaforo']) {
+                        case 'success': $color_badge_actual = '#10b981'; break; // Verde (Óptimo)
+                        case 'info':    $color_badge_actual = '#0284c7'; break; // Azul (Bueno)
+                        case 'warning': $color_badge_actual = '#f59e0b'; break; // Naranja/Amarillo (Regular)
+                        case 'danger':  $color_badge_actual = '#ef4444'; break; // Rojo (Insatisfactorio)
+                        default:        $color_badge_actual = '#64748b'; break;
+                    }
+
+                    $calificacion_trimestral = '
+                    <div id="banner_calificacion_form4" class="text-center" style="padding: 10px 15px; border-radius: 5px; color: #ffffff; margin-bottom: 15px; background-color: ' . $color_badge_actual . '; box-shadow: 0 2px 4px rgba(0,0,0,0.12);">
+                        <div style="font-size: 28px; font-weight: bold; line-height: 1.1;">' . $porc_trm_actual . '%</div>
+                        <div style="font-size: 11px; font-weight: bold; letter-spacing: 1px; margin-top: 3px; text-transform: uppercase;">
+                            CALIFICACIÓN AL ' . strtoupper($desc_trm) . ' : ' . $parametro_trm_actual . '
+                        </div>
+                    </div>';
+                }
             }
 
-            // 3. Armar vista con ambos gráficos y ambas tablas
-            $tabla = $this->get_cuadro_evaluacion_trimestral($lista_form4, $titulo_ambito, $total_prog_anual);
+            // 3. Armar vista pasando el banner de calificación hacia get_cuadro_evaluacion_trimestral
+            $tabla = $this->get_cuadro_evaluacion_trimestral($lista_form4, $titulo_ambito, $total_prog_anual, $calificacion_trimestral);
 
             echo json_encode(array(
-                'respuesta' => 'correcto',
-                'gestion'   => $this->gestion,
-                'prog_abs'  => $prog_abs,
-                'cump_abs'  => $cump_abs,
-                'prog_porc' => $prog_porc,
-                'cump_porc' => $cump_porc,
-                'tabla'     => $tabla
+                'respuesta'    => 'correcto',
+                'gestion'      => $this->gestion,
+                'trimestre'    => $desc_trm,
+                'calificacion' => $calificacion_trimestral,
+                'prog_abs'     => $prog_abs,
+                'cump_abs'     => $cump_abs,
+                'prog_porc'    => $prog_porc,
+                'cump_porc'    => $cump_porc,
+                'tabla'        => $tabla
             ));
         } else {
             show_404();
@@ -167,7 +193,8 @@ class Crep_evalform4 extends CI_Controller {
     }
 
 
-    public function get_cuadro_evaluacion_trimestral($lista_evaluacion_poa, $titulo_ambito = '', $total_prog_anual = 0) {
+    //// Genera Cuadro de Evaluacion Graficos de Regresion Lineal Trimestral y Anual
+    public function get_cuadro_evaluacion_trimestral($lista_evaluacion_poa, $titulo_ambito = '', $total_prog_anual = 0, $calificacion_trimestral = '') {
         return '
         <div class="jarviswidget well" id="wid-id-3" data-widget-colorbutton="false" data-widget-editbutton="false" data-widget-togglebutton="false" data-widget-deletebutton="false" data-widget-fullscreenbutton="false" data-widget-custombutton="false" data-widget-sortable="false">
             <header><div id="cabecera" style="display: none">cabecera</div></header>
@@ -179,22 +206,37 @@ class Crep_evalform4 extends CI_Controller {
                 </ul>
 
                 <div id="myTabContent1" class="tab-content padding-10">
+                    ' . $calificacion_trimestral . '
                     <div class="tab-pane fade in active" id="sA">
                         <div class="row">
                             <!-- COLUMNA 1: ACUMULADO ABSOLUTO -->
                             <article class="col-xs-12 col-sm-12 col-md-6 col-lg-6">
-                                <div style="border: 1px solid #e2e8f0; border-radius: 5px; padding: 8px; background: #fff;">
-                                    <div id="grafico_trimestral" style="width: 100%; height: 360px;"></div>
+                                <div style="text-align: right; margin-bottom: 6px;">
+                                    <button type="button" class="btn btn-info btn-sm" onclick="imprimirGraficoYTablaForm4(\'grafico_trimestral\', \'contenedor_tabla_trm\', \'Acumulado_Actividades\');" style="background-color: #0284c7; border: none; font-weight: bold; padding: 6px 12px;">
+                                        <i class="fa fa-print"></i> EXPORTAR GRÁF. ACUMULADO PDF
+                                    </button>
                                 </div>
-                                ' . $this->cuadro_eval_form4($lista_evaluacion_poa) . '
+                                <div style="border: 1px solid #e2e8f0; border-radius: 5px; padding: 8px; background: #fff;">
+                                    <div id="grafico_trimestral" style="width: 100%; height: 400px;"></div>
+                                </div>
+                                <div id="contenedor_tabla_trm">
+                                    ' . $this->cuadro_eval_form4($lista_evaluacion_poa) . '
+                                </div>
                             </article>
 
                             <!-- COLUMNA 2: PROPORCIÓN ANUAL (%) -->
                             <article class="col-xs-12 col-sm-12 col-md-6 col-lg-6">
-                                <div style="border: 1px solid #e2e8f0; border-radius: 5px; padding: 8px; background: #fff;">
-                                    <div id="grafico_anual" style="width: 100%; height: 360px;"></div>
+                                <div style="text-align: right; margin-bottom: 6px;">
+                                    <button type="button" class="btn btn-success btn-sm" onclick="imprimirGraficoYTablaForm4(\'grafico_anual\', \'contenedor_tabla_anual\', \'Proporcion_Anual\');" style="background-color: #1c7368; border: none; font-weight: bold; padding: 6px 12px;">
+                                        <i class="fa fa-print"></i> EXPORTAR GRÁF. ANUAL (%) PDF
+                                    </button>
                                 </div>
-                                ' . $this->cuadro_eval_form4_anual($lista_evaluacion_poa, $total_prog_anual) . '
+                                <div style="border: 1px solid #e2e8f0; border-radius: 5px; padding: 8px; background: #fff;">
+                                    <div id="grafico_anual" style="width: 100%; height: 400px;"></div>
+                                </div>
+                                <div id="contenedor_tabla_anual">
+                                    ' . $this->cuadro_eval_form4_anual($lista_evaluacion_poa, $total_prog_anual) . '
+                                </div>
                             </article>
                         </div>
                     </div>
@@ -205,6 +247,8 @@ class Crep_evalform4 extends CI_Controller {
             </div>
         </div>';
     }
+
+
 
     public function cuadro_eval_form4_anual($lista_evaluacion, $total_prog_anual) {
         $cump_anual_actual = 0;
@@ -263,93 +307,6 @@ class Crep_evalform4 extends CI_Controller {
         return $tabla;
     }
 
-
-
-
-    // public function get_cuadro_evaluacion_form4(){
-    //   if($this->input->is_ajax_request() && $this->input->post()){
-    //     $post = $this->input->post();
-    //     $dep_id=$this->security->xss_clean($post['dep_id']); // dep id
-    //     $dist_id = $this->security->xss_clean($post['dist_id']); // dist id
-    //     $tp_id = $this->security->xss_clean($post['tp_id']); // 4 Gasto Corriente
-    //     $tabla='';
-
-    //     if($dep_id==0){
-    //       $lista_form4_trimestral = $this->model_evaluacionpoa->lista_consolidado_evaluacion_trimestral_Institucional(); /// Institucional
-    //     }
-    //     elseif($dist_id==0){
-    //       $lista_form4_trimestral = $this->model_evaluacionpoa->lista_consolidado_evaluacion_trimestral_Regional($dep_id); /// Regional
-    //     }
-    //     elseif($dist_id!=0){
-    //       $lista_form4_trimestral = $this->model_evaluacionpoa->lista_consolidado_evaluacion_trimestral_Distrital($dist_id); /// Distrital
-    //     }
-
-    //     $tabla.=$this->get_cuadro_evaluacion_trimestral($lista_form4_trimestral); 
-
-    //     $result = array(
-    //       'respuesta' => 'correcto',
-    //       'tabla'=>$tabla,
-    //     );
-
-    //     echo json_encode($result);
-    //   }else{
-    //       show_404();
-    //   }
-    // }
-
-
-
-    /// Detalle de Evaluacion POA formulario N° 4 Regional
-  //   public function get_cuadro_evaluacion_trimestral($lista_evaluacion_poa){
-  //     $tabla='';
-  //     $tabla .= '
-  //       <div class="jarviswidget well" id="wid-id-3" data-widget-colorbutton="false" data-widget-editbutton="false" data-widget-togglebutton="false" data-widget-deletebutton="false" data-widget-fullscreenbutton="false" data-widget-custombutton="false" data-widget-sortable="false">
-  //           <header>
-  //               <div id="cabecera" style="display: none">cabecera</div>
-  //           </header>
-  //           <div>
-  //               <h2 style="margin-top: 0; font-weight: bold; color: #1e3a8a;">Evaluación del Formulario N° 4 (Actividades) - </h2>
-  //               <ul id="myTab1" class="nav nav-tabs bordered">
-  //                   <li class="active">
-  //                       <a href="#sA" data-toggle="tab"><b>(%) Cumplimiento POA</b></a>
-  //                   </li>
-  //                   <li>
-  //                       <a href="#sC" data-toggle="tab"><b>Detalle de Cumplimiento</b></a>
-  //                   </li>
-  //               </ul>
-
-  //               <div id="myTabContent1" class="tab-content padding-10">
-  //                   <div class="tab-pane fade in active" id="sA">
-  //                     <div class="row">
-  //                         <!-- COLUMNA 1: TRIMESTRAL -->
-  //                         <article class="col-xs-12 col-sm-12 col-md-6 col-lg-6">
-  //                             <div style="border: 1px solid #e2e8f0; border-radius: 5px; padding: 8px; background: #fff;">
-  //                                 <div id="grafico_trimestral" style="width: 100%; min-height: 550px;"></div>
-  //                             </div>
-  //                             '.$this->cuadro_eval_form4($lista_evaluacion_poa).'
-  //                         </article>
-
-  //                         <!-- COLUMNA 2: ANUAL / GESTIÓN -->
-  //                         <article class="col-xs-12 col-sm-12 col-md-6 col-lg-6">
-  //                             <div style="border: 1px solid #e2e8f0; border-radius: 5px; padding: 8px; background: #fff;">
-  //                                 <div id="grafico_anual" style="width: 100%; min-height: 550px;"></div>
-  //                             </div>
-  //                         </article>
-  //                     </div>
-  //                 </div>
-
-                    
-  //                   <div class="tab-pane fade" id="sC">
-  //                       <div class="row">
-  //                         Otros graficos
-  //                       </div>
-  //                   </div>
-  //               </div>
-  //           </div>
-  //       </div>';
-
-  //     return $tabla;
-  //   }
 
 
     /// cuadro Evaluacion Trimestral
