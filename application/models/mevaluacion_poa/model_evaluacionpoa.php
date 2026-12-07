@@ -515,7 +515,7 @@ class Model_evaluacionpoa extends CI_Model{
         return $query->result_array();
     }
 
-    //// cuadro consolidado de Evaluacion por Regional 2027 ID=1
+    //// Cuadro consolidado de Evaluacion por Regional 2027 // Mod Evaluacion POA
     public function lista_consolidado_evaluacion_trimestral_Regional($dep_id){
         $sql = "
         SELECT 
@@ -597,7 +597,109 @@ class Model_evaluacionpoa extends CI_Model{
     }
 
 
-    //// cuadro consolidado de Evaluacion por Distrital 2027 ID=1
+
+    //// Cuadro consolidado de Evaluacion por Regional 2027 - lista de unidades // Mod Evaluacion POA
+    public function lista_consolidado_evaluacion_lista_trimestral_Regional($dep_id,$trm_id){
+        $sql = "
+        WITH consolidado_proyecto AS (
+            SELECT 
+                eval.dep_id,
+                eval.proy_id,
+                poa.aper_programa,
+                poa.aper_proyecto,
+                poa.aper_actividad,
+                (poa.aper_programa || '-' || poa.aper_proyecto || '-' || poa.aper_actividad) AS codigo_aper,
+            poa.tipo,
+                poa.proy_nombre,
+                eval.trm_id,
+                COALESCE(SUM(eval.poa_prog), 0) AS poa_prog,
+                COALESCE(SUM(eval.poa_cumplidos), 0) AS poa_cumplidos,
+                COALESCE(SUM(eval.poa_proceso), 0) AS poa_proceso,
+                COALESCE(SUM(eval.poa_no_cumplidos), 0) AS poa_no_cumplidos
+            FROM detalle_evaluacion_poa_trimestral eval
+            INNER JOIN fn_lista_poa_nacional_sp($this->gestion) AS poa ON poa.proy_id = eval.proy_id
+            WHERE eval.dep_id = $dep_id 
+              AND eval.g_id = $this->gestion
+              AND eval.trm_id = $trm_id
+            GROUP BY 
+                eval.dep_id, 
+                eval.proy_id, 
+                poa.aper_programa, 
+                poa.aper_proyecto, 
+                poa.aper_actividad,
+                poa.tipo,
+                poa.proy_nombre, 
+                eval.trm_id
+        ),
+        calculo_porcentajes AS (
+            SELECT 
+                *,
+                CASE WHEN poa_prog = 0 THEN 0.00 ELSE ROUND((poa_cumplidos * 100.0) / poa_prog, 2) END AS porcentaje_cumplimiento,
+                CASE WHEN poa_prog = 0 THEN 0.00 ELSE ROUND((poa_proceso * 100.0) / poa_prog, 2) END AS porcentaje_proceso,
+                CASE WHEN poa_prog = 0 THEN 0.00 ELSE ROUND((poa_no_cumplidos * 100.0) / poa_prog, 2) END AS porcentaje_no_cumplimiento,
+                CASE WHEN poa_prog = 0 THEN 0.00 ELSE ROUND(((poa_proceso + poa_no_cumplidos) * 100.0) / poa_prog, 2) END AS porcentaje_no_cumplimiento_total
+            FROM consolidado_proyecto
+        )
+        SELECT 
+            dep_id,
+            trm_id,
+            proy_id,
+            aper_programa,
+            aper_proyecto,
+            aper_actividad,
+            codigo_aper,
+            tipo,
+            proy_nombre,
+            poa_prog,
+            poa_cumplidos,
+            poa_proceso,
+            poa_no_cumplidos,
+            porcentaje_cumplimiento,
+            porcentaje_proceso,
+            porcentaje_no_cumplimiento,
+            porcentaje_no_cumplimiento_total,
+
+            -- Nombre del Trimestre
+            CASE trm_id
+                WHEN 1 THEN 'PRIMER TRIMESTRE'
+                WHEN 2 THEN 'SEGUNDO TRIMESTRE'
+                WHEN 3 THEN 'TERCER TRIMESTRE'
+                WHEN 4 THEN 'CUARTO TRIMESTRE'
+                ELSE 'SIN RANGO'
+            END AS trimestre,
+
+            -- Matriz de Parámetros Calibrada (Rangos continuos sin vacíos decimales)
+            CASE 
+                WHEN poa_prog = 0 THEN 'SIN PROGRAMACIÓN (0%)'
+                WHEN porcentaje_cumplimiento = 0.00 THEN 'PENDIENTE (0%)'
+                WHEN porcentaje_cumplimiento > 0.00 AND porcentaje_cumplimiento <= 50.00 THEN 'INSATISFACTORIO (0% - 50%)'
+                WHEN porcentaje_cumplimiento > 50.00 AND porcentaje_cumplimiento <= 75.00 THEN 'REGULAR (51% - 75%)'
+                WHEN porcentaje_cumplimiento > 75.00 AND porcentaje_cumplimiento < 100.00 THEN 'BUENO (76% - 99%)'
+                WHEN porcentaje_cumplimiento >= 100.00 THEN 'ÓPTIMO (100%)'
+                ELSE 'SIN RANGO'
+            END AS parametro,
+
+            -- Colores del Semáforo Nativos
+            CASE 
+                WHEN poa_prog = 0 OR porcentaje_cumplimiento <= 50.00 THEN 'danger'
+                WHEN porcentaje_cumplimiento > 50.00 AND porcentaje_cumplimiento <= 75.00 THEN 'warning'
+                WHEN porcentaje_cumplimiento > 75.00 AND porcentaje_cumplimiento < 100.00 THEN 'info'
+                WHEN porcentaje_cumplimiento >= 100.00 THEN 'success'
+                ELSE 'danger'
+            END AS color_semaforo
+
+        FROM calculo_porcentajes
+        ORDER BY aper_programa ASC, aper_proyecto ASC, aper_actividad ASC;";
+
+        $query = $this->db->query($sql);
+        return $query->result_array();
+    }
+
+
+
+    ///// DISTRITAL
+
+    //// Cuadro consolidado de Evaluacion por Distrital 2027 /// Mod Evaluacion POA
     public function lista_consolidado_evaluacion_trimestral_Distrital($dist_id){
         $sql = "
         SELECT 
@@ -677,4 +779,115 @@ class Model_evaluacionpoa extends CI_Model{
         $query = $this->db->query($sql);
         return $query->result_array();
     }
+
+
+    //// Cuadro consolidado de Evaluacion por Distrital 2027 - lista de unidades // Mod Evaluacion POA
+    public function lista_consolidado_evaluacion_lista_trimestral_Distrital($dist_id,$trm_id){
+        $sql = "
+        WITH consolidado_proyecto AS (
+            SELECT 
+                eval.dist_id,
+                eval.proy_id,
+                poa.aper_programa,
+                poa.aper_proyecto,
+                poa.aper_actividad,
+                (poa.aper_programa || '-' || poa.aper_proyecto || '-' || poa.aper_actividad) AS codigo_aper,
+            poa.tipo,
+                poa.proy_nombre,
+                eval.trm_id,
+                COALESCE(SUM(eval.poa_prog), 0) AS poa_prog,
+                COALESCE(SUM(eval.poa_cumplidos), 0) AS poa_cumplidos,
+                COALESCE(SUM(eval.poa_proceso), 0) AS poa_proceso,
+                COALESCE(SUM(eval.poa_no_cumplidos), 0) AS poa_no_cumplidos
+            FROM detalle_evaluacion_poa_trimestral eval
+            INNER JOIN fn_lista_poa_nacional_sp($this->gestion) AS poa ON poa.proy_id = eval.proy_id
+            WHERE eval.dist_id = $dist_id 
+              AND eval.g_id = $this->gestion
+              AND eval.trm_id = $trm_id
+            GROUP BY 
+                eval.dist_id, 
+                eval.proy_id, 
+                poa.aper_programa, 
+                poa.aper_proyecto, 
+                poa.aper_actividad,
+                poa.tipo,
+                poa.proy_nombre, 
+                eval.trm_id
+        ),
+        calculo_porcentajes AS (
+            SELECT 
+                *,
+                CASE WHEN poa_prog = 0 THEN 0.00 ELSE ROUND((poa_cumplidos * 100.0) / poa_prog, 2) END AS porcentaje_cumplimiento,
+                CASE WHEN poa_prog = 0 THEN 0.00 ELSE ROUND((poa_proceso * 100.0) / poa_prog, 2) END AS porcentaje_proceso,
+                CASE WHEN poa_prog = 0 THEN 0.00 ELSE ROUND((poa_no_cumplidos * 100.0) / poa_prog, 2) END AS porcentaje_no_cumplimiento,
+                CASE WHEN poa_prog = 0 THEN 0.00 ELSE ROUND(((poa_proceso + poa_no_cumplidos) * 100.0) / poa_prog, 2) END AS porcentaje_no_cumplimiento_total
+            FROM consolidado_proyecto
+        )
+        SELECT 
+            dist_id,
+            trm_id,
+            proy_id,
+            aper_programa,
+            aper_proyecto,
+            aper_actividad,
+            codigo_aper,
+            tipo,
+            proy_nombre,
+            poa_prog,
+            poa_cumplidos,
+            poa_proceso,
+            poa_no_cumplidos,
+            porcentaje_cumplimiento,
+            porcentaje_proceso,
+            porcentaje_no_cumplimiento,
+            porcentaje_no_cumplimiento_total,
+
+            -- Nombre del Trimestre
+            CASE trm_id
+                WHEN 1 THEN 'PRIMER TRIMESTRE'
+                WHEN 2 THEN 'SEGUNDO TRIMESTRE'
+                WHEN 3 THEN 'TERCER TRIMESTRE'
+                WHEN 4 THEN 'CUARTO TRIMESTRE'
+                ELSE 'SIN RANGO'
+            END AS trimestre,
+
+            -- Matriz de Parámetros Calibrada (Rangos continuos sin vacíos decimales)
+            CASE 
+                WHEN poa_prog = 0 THEN 'SIN PROGRAMACIÓN (0%)'
+                WHEN porcentaje_cumplimiento = 0.00 THEN 'PENDIENTE (0%)'
+                WHEN porcentaje_cumplimiento > 0.00 AND porcentaje_cumplimiento <= 50.00 THEN 'INSATISFACTORIO (0% - 50%)'
+                WHEN porcentaje_cumplimiento > 50.00 AND porcentaje_cumplimiento <= 75.00 THEN 'REGULAR (51% - 75%)'
+                WHEN porcentaje_cumplimiento > 75.00 AND porcentaje_cumplimiento < 100.00 THEN 'BUENO (76% - 99%)'
+                WHEN porcentaje_cumplimiento >= 100.00 THEN 'ÓPTIMO (100%)'
+                ELSE 'SIN RANGO'
+            END AS parametro,
+
+            -- Colores del Semáforo Nativos
+            CASE 
+                WHEN poa_prog = 0 OR porcentaje_cumplimiento <= 50.00 THEN 'danger'
+                WHEN porcentaje_cumplimiento > 50.00 AND porcentaje_cumplimiento <= 75.00 THEN 'warning'
+                WHEN porcentaje_cumplimiento > 75.00 AND porcentaje_cumplimiento < 100.00 THEN 'info'
+                WHEN porcentaje_cumplimiento >= 100.00 THEN 'success'
+                ELSE 'danger'
+            END AS color_semaforo
+
+        FROM calculo_porcentajes
+        ORDER BY aper_programa ASC, aper_proyecto ASC, aper_actividad ASC;";
+
+        $query = $this->db->query($sql);
+        return $query->result_array();
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
 }

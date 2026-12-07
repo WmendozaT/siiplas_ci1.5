@@ -2597,3 +2597,99 @@ FROM detalle_acp
 GROUP BY og_id, og_codigo, og_objetivo
 ORDER BY og_codigo ASC;
 
+
+
+====================== VISTA PARA EL CONSOLIDADO EVALUACION POR REGIONAL (listado de proyectos)
+CREATE OR REPLACE VIEW public.v_cumplimiento_poa_proyecto_regional AS
+WITH consolidado_proyecto AS (
+    SELECT 
+        eval.g_id,
+        eval.dep_id,
+        eval.dist_id,
+        eval.proy_id,
+        poa.aper_programa,
+        poa.aper_proyecto,
+        poa.aper_actividad,
+        (poa.aper_programa || '-' || poa.aper_proyecto || '-' || poa.aper_actividad) AS codigo_aper,
+        poa.tipo,
+        poa.proy_nombre,
+        eval.trm_id,
+        COALESCE(SUM(eval.poa_prog), 0) AS poa_prog,
+        COALESCE(SUM(eval.poa_cumplidos), 0) AS poa_cumplidos,
+        COALESCE(SUM(eval.poa_proceso), 0) AS poa_proceso,
+        COALESCE(SUM(eval.poa_no_cumplidos), 0) AS poa_no_cumplidos
+    FROM detalle_evaluacion_poa_trimestral eval
+    INNER JOIN fn_lista_poa_nacional_sp(eval.g_id) AS poa ON poa.proy_id = eval.proy_id
+    GROUP BY 
+        eval.g_id,
+        eval.dep_id, 
+        eval.dist_id,
+        eval.proy_id, 
+        poa.aper_programa, 
+        poa.aper_proyecto, 
+        poa.aper_actividad,
+        poa.tipo,
+        poa.proy_nombre, 
+        eval.trm_id
+),
+calculo_porcentajes AS (
+    SELECT 
+        *,
+        CASE WHEN poa_prog = 0 THEN 0.00 ELSE ROUND((poa_cumplidos * 100.0) / poa_prog, 2) END AS porcentaje_cumplimiento,
+        CASE WHEN poa_prog = 0 THEN 0.00 ELSE ROUND((poa_proceso * 100.0) / poa_prog, 2) END AS porcentaje_proceso,
+        CASE WHEN poa_prog = 0 THEN 0.00 ELSE ROUND((poa_no_cumplidos * 100.0) / poa_prog, 2) END AS porcentaje_no_cumplimiento,
+        CASE WHEN poa_prog = 0 THEN 0.00 ELSE ROUND(((poa_proceso + poa_no_cumplidos) * 100.0) / poa_prog, 2) END AS porcentaje_no_cumplimiento_total
+    FROM consolidado_proyecto
+)
+SELECT 
+    g_id,
+    dep_id,
+    dist_id,
+    trm_id,
+    proy_id,
+    aper_programa,
+    aper_proyecto,
+    aper_actividad,
+    codigo_aper,
+    tipo,
+    proy_nombre,
+    poa_prog,
+    poa_cumplidos,
+    poa_proceso,
+    poa_no_cumplidos,
+    porcentaje_cumplimiento,
+    porcentaje_proceso,
+    porcentaje_no_cumplimiento,
+    porcentaje_no_cumplimiento_total,
+
+    -- Nombre del Trimestre
+    CASE trm_id
+        WHEN 1 THEN 'PRIMER TRIMESTRE'::text
+        WHEN 2 THEN 'SEGUNDO TRIMESTRE'::text
+        WHEN 3 THEN 'TERCER TRIMESTRE'::text
+        WHEN 4 THEN 'CUARTO TRIMESTRE'::text
+        ELSE 'SIN RANGO'::text
+    END AS trimestre,
+
+    -- Matriz de Parámetros Calibrada
+    CASE 
+        WHEN poa_prog = 0 THEN 'SIN PROGRAMACIÓN (0%)'::text
+        WHEN porcentaje_cumplimiento = 0.00 THEN 'PENDIENTE (0%)'::text
+        WHEN porcentaje_cumplimiento > 0.00 AND porcentaje_cumplimiento <= 50.00 THEN 'INSATISFACTORIO (0% - 50%)'::text
+        WHEN porcentaje_cumplimiento > 50.00 AND porcentaje_cumplimiento <= 75.00 THEN 'REGULAR (51% - 75%)'::text
+        WHEN porcentaje_cumplimiento > 75.00 AND porcentaje_cumplimiento < 100.00 THEN 'BUENO (76% - 99%)'::text
+        WHEN porcentaje_cumplimiento >= 100.00 THEN 'ÓPTIMO (100%)'::text
+        ELSE 'SIN RANGO'::text
+    END AS parametro,
+
+    -- Colores del Semáforo Nativos
+    CASE 
+        WHEN poa_prog = 0 OR porcentaje_cumplimiento <= 50.00 THEN 'danger'::text
+        WHEN porcentaje_cumplimiento > 50.00 AND porcentaje_cumplimiento <= 75.00 THEN 'warning'::text
+        WHEN porcentaje_cumplimiento > 75.00 AND porcentaje_cumplimiento < 100.00 THEN 'info'::text
+        WHEN porcentaje_cumplimiento >= 100.00 THEN 'success'::text
+        ELSE 'danger'::text
+    END AS color_semaforo
+
+FROM calculo_porcentajes
+ORDER BY aper_programa ASC, aper_proyecto ASC, aper_actividad ASC;

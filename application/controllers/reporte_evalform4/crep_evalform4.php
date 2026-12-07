@@ -109,21 +109,23 @@ class Crep_evalform4 extends CI_Controller {
             $desc_trm  = !empty($trimestre) ? $trimestre[0]['trm_descripcion'] : 'TRIMESTRE';
 
             if ($dep_id == 0) {
-                $lista_form4 = $this->model_evaluacionpoa->lista_consolidado_evaluacion_trimestral_Institucional();
+                $consolidado_form4 = $this->model_evaluacionpoa->lista_consolidado_evaluacion_trimestral_Institucional();
                 $titulo_ambito = 'INSTITUCIONAL C.N.S.';
             } elseif ($dist_id == 0) {
-                $lista_form4 = $this->model_evaluacionpoa->lista_consolidado_evaluacion_trimestral_Regional($dep_id);
+                $consolidado_form4 = $this->model_evaluacionpoa->lista_consolidado_evaluacion_trimestral_Regional($dep_id);
+                $listado_cumplimiento_unidades_form4 = $this->model_evaluacionpoa->lista_consolidado_evaluacion_lista_trimestral_Regional($dep_id,$this->tmes);
                 $reg = $this->model_proyecto->get_departamento($dep_id);
                 $titulo_ambito = !empty($reg) ? 'REGIONAL ' . strtoupper($reg[0]['dep_departamento']) : 'REGIONAL';
             } else {
-                $lista_form4 = $this->model_evaluacionpoa->lista_consolidado_evaluacion_trimestral_Distrital($dist_id);
+                $consolidado_form4 = $this->model_evaluacionpoa->lista_consolidado_evaluacion_trimestral_Distrital($dist_id);
+                $listado_cumplimiento_unidades_form4 = $this->model_evaluacionpoa->lista_consolidado_evaluacion_lista_trimestral_Distrital($dist_id,$this->tmes);
                 $dist = $this->model_proyecto->dep_dist($dist_id);
                 $titulo_ambito = !empty($dist) ? strtoupper($dist[0]['dist_distrital']) : 'DISTRITAL';
             }
 
             // 1. Obtener el total programado anual (poa_prog del trm_id = 4) como base 100%
             $total_prog_anual = 0;
-            foreach ($lista_form4 as $fila) {
+            foreach ($consolidado_form4 as $fila) {
                 if (intval($fila['trm_id']) == 4) {
                     $total_prog_anual = floatval($fila['poa_prog']);
                     break;
@@ -141,7 +143,7 @@ class Crep_evalform4 extends CI_Controller {
             $parametro_trm_actual    = 'SIN RANGO';
             $color_badge_actual      = '#64748b';
 
-            foreach ($lista_form4 as $fila) {
+            foreach ($consolidado_form4 as $fila) {
                 $prog = floatval($fila['poa_prog']);
                 $cump = floatval($fila['poa_cumplidos']);
 
@@ -174,7 +176,7 @@ class Crep_evalform4 extends CI_Controller {
             }
 
             // 3. Armar vista pasando el banner de calificación hacia get_cuadro_evaluacion_trimestral
-            $tabla = $this->get_cuadro_evaluacion_trimestral($lista_form4, $titulo_ambito, $total_prog_anual, $calificacion_trimestral);
+            $tabla = $this->get_cuadro_evaluacion_trimestral($consolidado_form4, $titulo_ambito, $total_prog_anual, $calificacion_trimestral);
 
             echo json_encode(array(
                 'respuesta'    => 'correcto',
