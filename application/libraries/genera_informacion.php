@@ -56,13 +56,15 @@ class Genera_informacion extends CI_Controller{
           if($dep_id!=0 & $dist_id==0){
             $tabla.='<a href="'.site_url("").'/rep_oregional/'.$dep_id.'" target=_blank class="btn btn-default" title="FORMULARIO N° 2 (OPERACIONES)"><img src="'.base_url().'assets/Iconos/page_white_acrobat.png" WIDTH="20" HEIGHT="20"/>&nbsp;&nbsp;FORMULARIO N°2 (OPERACIONES)</a>&nbsp;&nbsp;';
           }
+        // $tabla.='
+        //   <a href="'.site_url("").'/rep/comparativo_unidad_ppto/'.$dep_id.'/'.$dist_id.'/'.$tp_id.'" target=_blank class="btn btn-default" title="POA (ADMINISTRATIVO)"><img src="'.base_url().'assets/Iconos/page_white_acrobat.png" WIDTH="20" HEIGHT="20"/>&nbsp;&nbsp;IMPRIMIR DETALLE POA</a>&nbsp;&nbsp;
+        //   <a href="'.site_url("").'/rep/establecimientos/'.$dep_id.'/'.$dist_id.'" target=_blank class="btn btn-default" title="ESTABLECIMIENTOS DE SALUD"><img src="'.base_url().'assets/Iconos/page_white_acrobat.png" WIDTH="20" HEIGHT="20"/>&nbsp;&nbsp;IMPRIMIR (EST. DE SALUD)</a>&nbsp;&nbsp;
+        //   <a href="'.site_url("").'/rep/exportar_requerimientos_distrital/'.$dep_id.'/'.$dist_id.'/'.$tp_id.'" target=_blank class="btn btn-default" title="CONSOLIDADO REQUERIMIENTOS"><img src="'.base_url().'assets/Iconos/page_excel.png" WIDTH="20" HEIGHT="20"/>&nbsp;CONSOLIDADO POA (FORM. N° 5)</a>&nbsp;&nbsp;
+        // </div>
+        // <br>';
         $tabla.='
-          <a href="'.site_url("").'/rep/comparativo_unidad_ppto/'.$dep_id.'/'.$dist_id.'/'.$tp_id.'" target=_blank class="btn btn-default" title="POA (ADMINISTRATIVO)"><img src="'.base_url().'assets/Iconos/page_white_acrobat.png" WIDTH="20" HEIGHT="20"/>&nbsp;&nbsp;IMPRIMIR DETALLE POA</a>&nbsp;&nbsp;
-          <a href="'.site_url("").'/rep/establecimientos/'.$dep_id.'/'.$dist_id.'" target=_blank class="btn btn-default" title="ESTABLECIMIENTOS DE SALUD"><img src="'.base_url().'assets/Iconos/page_white_acrobat.png" WIDTH="20" HEIGHT="20"/>&nbsp;&nbsp;IMPRIMIR (EST. DE SALUD)</a>&nbsp;&nbsp;
-          <a href="'.site_url("").'/rep/exportar_requerimientos_distrital/'.$dep_id.'/'.$dist_id.'/'.$tp_id.'" target=_blank class="btn btn-default" title="CONSOLIDADO REQUERIMIENTOS"><img src="'.base_url().'assets/Iconos/page_excel.png" WIDTH="20" HEIGHT="20"/>&nbsp;CONSOLIDADO POA (FORM. N° 5)</a>&nbsp;&nbsp;
-        </div>
-        <br>
         <!-- BANNER DE ENCABEZADO REGIONAL -->
+        <br>
         <div class="alert alert-info" style="background-color: #3276b1; color: white; border-color: #2c6aa0; padding: 8px;">
             <h5 style="margin: 0; font-weight: bold; text-align: center; text-transform: uppercase; letter-spacing: 0.5px;">
                 POA ' . $this->gestion . ' - ' . strtoupper($tit_reg) . '

@@ -114,11 +114,13 @@ class Crep_evalform4 extends CI_Controller {
             } elseif ($dist_id == 0) {
                 $consolidado_form4 = $this->model_evaluacionpoa->lista_consolidado_evaluacion_trimestral_Regional($dep_id);
                 $listado_cumplimiento_unidades_form4 = $this->model_evaluacionpoa->lista_consolidado_evaluacion_lista_trimestral_Regional($dep_id,$this->tmes);
+                $listado_cumplimiento_programas =$this->model_evaluacionpoa->lista_consolidado_evaluacion_programas_trimestral_Regional($dep_id,$this->tmes);
                 $reg = $this->model_proyecto->get_departamento($dep_id);
                 $titulo_ambito = !empty($reg) ? 'REGIONAL ' . strtoupper($reg[0]['dep_departamento']) : 'REGIONAL';
             } else {
                 $consolidado_form4 = $this->model_evaluacionpoa->lista_consolidado_evaluacion_trimestral_Distrital($dist_id);
                 $listado_cumplimiento_unidades_form4 = $this->model_evaluacionpoa->lista_consolidado_evaluacion_lista_trimestral_Distrital($dist_id,$this->tmes);
+                $listado_cumplimiento_programas =$this->model_evaluacionpoa->lista_consolidado_evaluacion_programas_trimestral_Distrital($dist_id,$this->tmes);
                 $dist = $this->model_proyecto->dep_dist($dist_id);
                 $titulo_ambito = !empty($dist) ? strtoupper($dist[0]['dist_distrital']) : 'DISTRITAL';
             }
@@ -176,7 +178,7 @@ class Crep_evalform4 extends CI_Controller {
             }
 
             // 3. Armar vista pasando el banner de calificación hacia get_cuadro_evaluacion_trimestral
-            $tabla = $this->get_cuadro_evaluacion_trimestral($consolidado_form4, $titulo_ambito, $total_prog_anual, $calificacion_trimestral);
+            $tabla = $this->get_cuadro_evaluacion_trimestral($consolidado_form4, $titulo_ambito, $total_prog_anual, $calificacion_trimestral,$listado_cumplimiento_unidades_form4,$listado_cumplimiento_programas);
 
             echo json_encode(array(
                 'respuesta'    => 'correcto',
@@ -196,7 +198,7 @@ class Crep_evalform4 extends CI_Controller {
 
 
     //// Genera Cuadro de Evaluacion Graficos de Regresion Lineal Trimestral y Anual
-    public function get_cuadro_evaluacion_trimestral($lista_evaluacion_poa, $titulo_ambito = '', $total_prog_anual = 0, $calificacion_trimestral = '') {
+    public function get_cuadro_evaluacion_trimestral($lista_evaluacion_poa, $titulo_ambito = '', $total_prog_anual = 0, $calificacion_trimestral = '',$listado_cumplimiento_unidades_form4,$listado_cumplimiento_programa) {
         return '
         <div class="jarviswidget well" id="wid-id-3" data-widget-colorbutton="false" data-widget-editbutton="false" data-widget-togglebutton="false" data-widget-deletebutton="false" data-widget-fullscreenbutton="false" data-widget-custombutton="false" data-widget-sortable="false">
             <header><div id="cabecera" style="display: none">cabecera</div></header>
@@ -222,7 +224,7 @@ class Crep_evalform4 extends CI_Controller {
                                     <div id="grafico_trimestral" style="width: 100%; height: 400px;"></div>
                                 </div>
                                 <div id="contenedor_tabla_trm">
-                                    ' . $this->cuadro_eval_form4($lista_evaluacion_poa) . '
+                                    ' . $this->cuadro_eval_form4_trimestral($lista_evaluacion_poa) . '
                                 </div>
                             </article>
 
@@ -243,7 +245,31 @@ class Crep_evalform4 extends CI_Controller {
                         </div>
                     </div>
                     <div class="tab-pane fade" id="sC">
-                        <div class="row">Otros graficos</div>
+                        <div class="row">
+                            <!-- COLUMNA 1: ACUMULADO ABSOLUTO -->
+                            <article class="col-xs-12 col-sm-12 col-md-6 col-lg-6">
+                                <div style="text-align: right; margin-bottom: 6px;">
+                                    <button type="button" class="btn btn-info btn-sm" onclick="imprimirGraficoYTablaForm4(\'grafico_trimestral\', \'contenedor_tabla_trm\', \'Acumulado_Actividades\');" style="background-color: #0284c7; border: none; font-weight: bold; padding: 6px 12px;">
+                                        <i class="fa fa-print"></i> EXPORTAR GRÁF. ACUMULADO PDF
+                                    </button>
+                                </div>
+                                <div id="">
+                                  '.$this->evaluacion_listado_unidades_dependientes($listado_cumplimiento_unidades_form4).'
+                                </div>
+                            </article>
+
+                            <!-- COLUMNA 2: PROPORCIÓN ANUAL (%) -->
+                            <article class="col-xs-12 col-sm-12 col-md-6 col-lg-6">
+                                <div style="text-align: right; margin-bottom: 6px;">
+                                    <button type="button" class="btn btn-success btn-sm" onclick="imprimirGraficoYTablaForm4(\'grafico_anual\', \'contenedor_tabla_anual\', \'Proporcion_Anual\');" style="background-color: #1c7368; border: none; font-weight: bold; padding: 6px 12px;">
+                                        <i class="fa fa-print"></i> EXPORTAR GRÁF. ANUAL (%) PDF
+                                    </button>
+                                </div>
+                                <div id="">
+                                    '.$this->evaluacion_listado_programas_dependientes($listado_cumplimiento_programa).'
+                                </div>
+                            </article>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -252,6 +278,254 @@ class Crep_evalform4 extends CI_Controller {
 
 
 
+    //// Segunda Pestaña Listado de ]Unidades Evaluacion POA 
+    public function evaluacion_listado_unidades_dependientes($lista_unidades) {
+        $tabla='';
+       $tabla .= '
+                <div class="table-responsive" style="margin-top: 15px;">
+                    <b>DETALLE POR UNIDAD ORGANIZACIONAL : </b>
+                    <table class="table table-bordered table-hover" style="width: 100%; font-size: 11px; font-family: \'Segoe UI\', Arial, sans-serif; border-collapse: collapse; background-color: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+                        <thead>
+                            <tr style=" height: 36px; text-transform: uppercase; font-size: 10px; letter-spacing: 0.3px;">
+                                <th style="vertical-align: middle; width: 3%; text-align: center;">#</th>
+                                <th style="vertical-align: middle; width: 11%; text-align: center;">PROGRAMA</th>
+                                <th style="vertical-align: middle; width: 31%; text-align: left; padding-left: 10px;">GASTO CORRIENTE / PROYECTO</th>
+                                <th style="vertical-align: middle; width: 7%; text-align: center;">NRO. ACT.</th>
+                                <th style="vertical-align: middle; width: 7%; text-align: center;">NRO. CUMP.</th>
+                                <th style="vertical-align: middle; width: 7%; text-align: center;">NRO. PROC.</th>
+                                <th style="vertical-align: middle; width: 8%; text-align: center;">NRO. NO CUMP.</th>
+                                <th style="vertical-align: middle; width: 7%; text-align: center;">(%) CUMP.</th>
+                                <th style="vertical-align: middle; width: 7%; text-align: center;">(%) NO CUMP.</th>
+                                <th style="vertical-align: middle; width: 12%; text-align: center;">PARÁMETRO</th>
+                            </tr>
+                        </thead>
+                        <tbody>';
+
+                $nro = 0;
+                $nro_act = 0; $nro_cump = 0; $nro_proc = 0; $nro_no_cump = 0;
+
+                if (!empty($lista_unidades)) {
+                    foreach ($lista_unidades as $fila) {
+                        $nro++;
+                        $prog    = intval($fila['poa_prog']);
+                        $cump    = intval($fila['poa_cumplidos']);
+                        $proc    = intval($fila['poa_proceso']);
+                        $no_cump = intval($fila['poa_no_cumplidos']);
+
+                        $nro_act     += $prog;
+                        $nro_cump    += $cump;
+                        $nro_proc    += $proc;
+                        $nro_no_cump += $no_cump;
+
+                        $bg_fila = ($nro % 2 == 0) ? '#f8fafc' : '#ffffff';
+
+                        // Mapeo de color de badge según semáforo
+                        switch ($fila['color_semaforo']) {
+                            case 'success': $color_badge = '#10b981'; break;
+                            case 'info':    $color_badge = '#0284c7'; break;
+                            case 'warning': $color_badge = '#f59e0b'; break;
+                            case 'danger':  $color_badge = '#ef4444'; break;
+                            default:        $color_badge = '#64748b'; break;
+                        }
+
+                        $tabla .= '
+                            <tr style="background-color: ' . $bg_fila . ';">
+                                <td style="text-align: center; vertical-align: middle; color: #64748b; font-weight: bold;">' . $nro . '</td>
+                                <td style="text-align: center; vertical-align: middle; font-weight: bold; color: #1e3a8a; white-space: nowrap;">' . htmlspecialchars($fila['codigo_aper']) . '</td>
+                                <td style="vertical-align: middle; padding: 6px 10px; color: #1e293b;"><b>' . htmlspecialchars($fila['tipo']) . '</b> ' . htmlspecialchars($fila['proy_nombre']) . ' ' . htmlspecialchars($fila['abrev']) . '</td>
+                                <td style="text-align: right; vertical-align: middle; font-weight: bold; color: #0284c7; padding-right: 8px;">' . number_format($prog) . '</td>
+                                <td style="text-align: right; vertical-align: middle; font-weight: bold; color: #16a34a; padding-right: 8px;">' . number_format($cump) . '</td>
+                                <td style="text-align: right; vertical-align: middle; font-weight: bold; color: #d97706; padding-right: 8px;">' . number_format($proc) . '</td>
+                                <td style="text-align: right; vertical-align: middle; font-weight: bold; color: #dc2626; padding-right: 8px;">' . number_format($no_cump) . '</td>
+                                <td style="text-align: right; vertical-align: middle; font-weight: bold; background-color: #f0f9ff; color: #0369a1; padding-right: 8px;">' . number_format($fila['porcentaje_cumplimiento'], 2) . '%</td>
+                                <td style="text-align: right; vertical-align: middle; font-weight: bold; background-color: #fef2f2; color: #b91c1c; padding-right: 8px;">' . number_format($fila['porcentaje_no_cumplimiento_total'], 2) . '%</td>
+                                <td style="text-align: center; vertical-align: middle; padding: 5px;">
+                                    <span style="display: inline-block; padding: 4px 6px; background-color: ' . $color_badge . '; color: #ffffff; font-weight: bold; font-size: 9px; border-radius: 4px; width: 96%; text-transform: uppercase; line-height: 1.2;">
+                                        ' . $fila['parametro'] . '
+                                    </span>
+                                </td>
+                            </tr>';
+                    }
+                } else {
+                    $tabla .= '<tr><td colspan="10" style="text-align: center; padding: 15px; color: #64748b;">No se encontraron unidades registradas para este periodo.</td></tr>';
+                }
+
+                // Cálculo consolidado para la fila TOTAL (tfoot)
+                $total_porc_cump    = ($nro_act > 0) ? round(($nro_cump * 100) / $nro_act, 2) : 0;
+                $total_porc_no_cump = ($nro_act > 0) ? round((($nro_proc + $nro_no_cump) * 100) / $nro_act, 2) : 0;
+
+                if ($nro_act == 0) {
+                    $tot_param = 'SIN PROGRAMACIÓN (0%)'; $tot_color = '#ef4444';
+                } elseif ($total_porc_cump == 0) {
+                    $tot_param = 'PENDIENTE (0%)'; $tot_color = '#ef4444';
+                } elseif ($total_porc_cump <= 50) {
+                    $tot_param = 'INSATISFACTORIO (0% - 50%)'; $tot_color = '#ef4444';
+                } elseif ($total_porc_cump <= 75) {
+                    $tot_param = 'REGULAR (51% - 75%)'; $tot_color = '#f59e0b';
+                } elseif ($total_porc_cump < 100) {
+                    $tot_param = 'BUENO (76% - 99%)'; $tot_color = '#0284c7';
+                } else {
+                    $tot_param = 'ÓPTIMO (100%)'; $tot_color = '#10b981';
+                }
+
+                $tabla .= '
+                        </tbody>
+                        <tfoot>
+                            <tr style="background-color: #e2e8f0; border-top: 2px solid #1e3a8a; font-weight: bold; color: #0f172a;">
+                                <td colspan="3" style="text-align: right; padding: 8px 12px; font-size: 11px;">TOTAL CONSOLIDADO:</td>
+                                <td style="text-align: right; padding-right: 8px; color: #0284c7;">' . number_format($nro_act) . '</td>
+                                <td style="text-align: right; padding-right: 8px; color: #16a34a;">' . number_format($nro_cump) . '</td>
+                                <td style="text-align: right; padding-right: 8px; color: #d97706;">' . number_format($nro_proc) . '</td>
+                                <td style="text-align: right; padding-right: 8px; color: #dc2626;">' . number_format($nro_no_cump) . '</td>
+                                <td style="text-align: right; padding-right: 8px; background-color: #dbeafe; color: #1e3a8a;">' . number_format($total_porc_cump, 2) . '%</td>
+                                <td style="text-align: right; padding-right: 8px; background-color: #fee2e2; color: #991b1b;">' . number_format($total_porc_no_cump, 2) . '%</td>
+                                <td style="text-align: center; padding: 5px;">
+                                    <span style="display: inline-block; padding: 4px 6px; background-color: ' . $tot_color . '; color: #ffffff; font-weight: bold; font-size: 9px; border-radius: 4px; width: 96%; text-transform: uppercase;">
+                                        ' . $tot_param . '
+                                    </span>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>';
+
+
+        return $tabla;
+    }
+
+
+
+
+
+    //// Segunda Pestaña Listado de Programas Evaluacion POA 
+    public function evaluacion_listado_programas_dependientes($lista_programas) {
+        $tabla='';
+        $tabla .= '
+            <div class="table-responsive" style="margin-top: 15px;">
+                <b>DETALLE POR APERTURA PROGRAMÁTICA : </b>
+                <table class="table table-bordered table-hover" style="width: 100%; font-size: 11px; font-family: \'Segoe UI\', Arial, sans-serif; border-collapse: collapse; background-color: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+                    <thead>
+                        <tr style=" height: 36px; text-transform: uppercase; font-size: 10px; letter-spacing: 0.3px;">
+                            <th style="vertical-align: middle; width: 4%; text-align: center; ">#</th>
+                            <th style="vertical-align: middle; width: 22%; text-align: center; ">CATEGORÍA PROGRAMÁTICA</th>
+                            <th style="vertical-align: middle; width: 9%; text-align: center; ">NRO. ACT.</th>
+                            <th style="vertical-align: middle; width: 9%; text-align: center; ">NRO. CUMP.</th>
+                            <th style="vertical-align: middle; width: 9%; text-align: center; ">NRO. PROC.</th>
+                            <th style="vertical-align: middle; width: 10%; text-align: center; ">NRO. NO CUMP.</th>
+                            <th style="vertical-align: middle; width: 9%; text-align: center; ">(%) CUMP.</th>
+                            <th style="vertical-align: middle; width: 10%; text-align: center; ">(%) NO CUMP.</th>
+                            <th style="vertical-align: middle; width: 18%; text-align: center; ">PARÁMETRO</th>
+                        </tr>
+                    </thead>
+                    <tbody>';
+
+            $nro = 0;
+            $nro_act = 0; $nro_cump = 0; $nro_proc = 0; $nro_no_cump = 0;
+
+            if (!empty($lista_programas)) {
+                foreach ($lista_programas as $fila) {
+                    $nro++;
+                    $prog    = intval($fila['poa_prog']);
+                    $cump    = intval($fila['poa_cumplidos']);
+                    $proc    = intval($fila['poa_proceso']);
+                    $no_cump = intval($fila['poa_no_cumplidos']);
+
+                    $nro_act     += $prog;
+                    $nro_cump    += $cump;
+                    $nro_proc    += $proc;
+                    $nro_no_cump += $no_cump;
+
+                    $bg_fila = ($nro % 2 == 0) ? '#f8fafc' : '#ffffff';
+
+                    // Mapeo de color de badge según semáforo
+                    switch ($fila['color_semaforo']) {
+                        case 'success': $color_badge = '#10b981'; break;
+                        case 'info':    $color_badge = '#0284c7'; break;
+                        case 'warning': $color_badge = '#f59e0b'; break;
+                        case 'danger':  $color_badge = '#ef4444'; break;
+                        default:        $color_badge = '#64748b'; break;
+                    }
+
+                    // Si la consulta trae descripción del programa (ej. aper_descripcion), la muestra al lado
+                    $desc_prog = !empty($fila['aper_descripcion']) ? ' - ' . htmlspecialchars($fila['aper_descripcion']) : '';
+
+                    $tabla .= '
+                        <tr style="background-color: ' . $bg_fila . ';">
+                            <td style="text-align: center; vertical-align: middle; color: #64748b; font-weight: bold;">' . $nro . '</td>
+                            <td style="text-align: center; vertical-align: middle; font-weight: bold; color: #1e3a8a; padding: 6px 8px;">' . htmlspecialchars($fila['aper_programa']) . ' 0000 000' . $desc_prog . '</td>
+                            <td style="text-align: right; vertical-align: middle; font-weight: bold; color: #0284c7; padding-right: 10px;">' . number_format($prog) . '</td>
+                            <td style="text-align: right; vertical-align: middle; font-weight: bold; color: #16a34a; padding-right: 10px;">' . number_format($cump) . '</td>
+                            <td style="text-align: right; vertical-align: middle; font-weight: bold; color: #d97706; padding-right: 10px;">' . number_format($proc) . '</td>
+                            <td style="text-align: right; vertical-align: middle; font-weight: bold; color: #dc2626; padding-right: 10px;">' . number_format($no_cump) . '</td>
+                            <td style="text-align: right; vertical-align: middle; font-weight: bold; background-color: #f0f9ff; color: #0369a1; padding-right: 10px;">' . number_format($fila['porcentaje_cumplimiento'], 2) . '%</td>
+                            <td style="text-align: right; vertical-align: middle; font-weight: bold; background-color: #fef2f2; color: #b91c1c; padding-right: 10px;">' . number_format($fila['porcentaje_no_cumplimiento_total'], 2) . '%</td>
+                            <td style="text-align: center; vertical-align: middle; padding: 5px;">
+                                <span style="display: inline-block; padding: 4px 8px; background-color: ' . $color_badge . '; color: #ffffff; font-weight: bold; font-size: 9px; border-radius: 4px; width: 94%; text-transform: uppercase; line-height: 1.2;">
+                                    ' . $fila['parametro'] . '
+                                </span>
+                            </td>
+                        </tr>';
+                }
+            } else {
+                $tabla .= '<tr><td colspan="9" style="text-align: center; padding: 15px; color: #64748b;">No se encontraron programas registrados para este periodo.</td></tr>';
+            }
+
+            // Cálculo consolidado para la fila TOTAL (tfoot)
+            $total_porc_cump    = ($nro_act > 0) ? round(($nro_cump * 100) / $nro_act, 2) : 0;
+            $total_porc_no_cump = ($nro_act > 0) ? round((($nro_proc + $nro_no_cump) * 100) / $nro_act, 2) : 0;
+
+            if ($nro_act == 0) {
+                $tot_param = 'SIN PROGRAMACIÓN (0%)'; $tot_color = '#ef4444';
+            } elseif ($total_porc_cump == 0) {
+                $tot_param = 'PENDIENTE (0%)'; $tot_color = '#ef4444';
+            } elseif ($total_porc_cump <= 50) {
+                $tot_param = 'INSATISFACTORIO (0% - 50%)'; $tot_color = '#ef4444';
+            } elseif ($total_porc_cump <= 75) {
+                $tot_param = 'REGULAR (51% - 75%)'; $tot_color = '#f59e0b';
+            } elseif ($total_porc_cump < 100) {
+                $tot_param = 'BUENO (76% - 99%)'; $tot_color = '#0284c7';
+            } else {
+                $tot_param = 'ÓPTIMO (100%)'; $tot_color = '#10b981';
+            }
+
+            $tabla .= '
+                    </tbody>
+                    <tfoot>
+                        <tr style="background-color: #e2e8f0; border-top: 2px solid #1e3a8a; font-weight: bold; color: #0f172a;">
+                            <td colspan="2" style="text-align: right; padding: 8px 12px; font-size: 11px;">TOTAL CONSOLIDADO:</td>
+                            <td style="text-align: right; padding-right: 10px; color: #0284c7;">' . number_format($nro_act) . '</td>
+                            <td style="text-align: right; padding-right: 10px; color: #16a34a;">' . number_format($nro_cump) . '</td>
+                            <td style="text-align: right; padding-right: 10px; color: #d97706;">' . number_format($nro_proc) . '</td>
+                            <td style="text-align: right; padding-right: 10px; color: #dc2626;">' . number_format($nro_no_cump) . '</td>
+                            <td style="text-align: right; padding-right: 10px; background-color: #dbeafe; color: #1e3a8a;">' . number_format($total_porc_cump, 2) . '%</td>
+                            <td style="text-align: right; padding-right: 10px; background-color: #fee2e2; color: #991b1b;">' . number_format($total_porc_no_cump, 2) . '%</td>
+                            <td style="text-align: center; padding: 5px;">
+                                <span style="display: inline-block; padding: 4px 8px; background-color: ' . $tot_color . '; color: #ffffff; font-weight: bold; font-size: 9px; border-radius: 4px; width: 94%; text-transform: uppercase;">
+                                    ' . $tot_param . '
+                                </span>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>';
+
+
+        return $tabla;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+    //// Primera Pestaña Consolidado Evaluacion POA Anual
     public function cuadro_eval_form4_anual($lista_evaluacion, $total_prog_anual) {
         $cump_anual_actual = 0;
         foreach ($lista_evaluacion as $fila) {
@@ -311,8 +585,8 @@ class Crep_evalform4 extends CI_Controller {
 
 
 
-    /// cuadro Evaluacion Trimestral
-    public function cuadro_eval_form4($lista_evaluacion){
+    //// Primera Pestaña Consolidado Evaluacion POA Trimestral
+    public function cuadro_eval_form4_trimestral($lista_evaluacion){
       $tabla='';
     
        $tabla = '
@@ -431,201 +705,6 @@ class Crep_evalform4 extends CI_Controller {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    // /*--- GET IFRAME EVALUACION INTITUCIONAL REGIONAL DISTRITAL 2021 ---*/
-    // public function get_cuadro_evaluacion_institucional(){
-    //   if($this->input->is_ajax_request() && $this->input->post()){
-    //     $post = $this->input->post();
-    //     $dep_id=$this->security->xss_clean($post['dep_id']); // dep id
-    //     $dist_id = $this->security->xss_clean($post['dist_id']); // dist id
-    //     $tp_id = $this->security->xss_clean($post['tp_id']); // tipo de operacion
-
-    //     $tabla='<center><iframe id="ipdf" width="99%" height="1000px;" src="'.base_url().'index.php/rep_eval_poa/iframe_rep_evaluacionpoa/'.$dep_id.'/'.$dist_id.'/'.$tp_id.'"></iframe></center>';
-    //     $result = array(
-    //       'respuesta' => 'correcto',
-    //       'tabla'=>$tabla,
-    //     );
-
-    //     echo json_encode($result);
-    //   }else{
-    //       show_404();
-    //   }
-    // }
-
-
-    // //// IFRAME NACIONAL, REGIONAL DISTRITAL - EVAL POA 2021
-    // public function iframe_evaluacion_poa($dep_id,$dist_id,$tp_id){
-
-    //     $data['trimestre']=$this->trimestre;
-
-    //      if($dep_id==0){ /// INSTITUCIONAL
-        
-    //      $data['tabla']=$this->evaluacionpoa->tabla_regresion_lineal_nacional(); /// Tabla para el grafico al trimestre
-    //    $data['tabla_gestion']=$this->evaluacionpoa->tabla_regresion_lineal_nacional_total(); /// Tabla para el grafico Total Gestion
-        
-    //      $data['boton1']='CARGAR % CUMPLIMIENTO POR REGIONAL';
-    //      $data['boton2']='CARGAR % CUMPLIMIENTO POR PROGRAMAS';
-
-    //      $data['titulo']=
-    //        '<h2><b>CONSOLIDADO INSTITUCIONAL - '.$data['trimestre'][0]['trm_descripcion'].' / '.$this->gestion.'</b></h2>';
-
-    //      $data['cabecera_regresion']=$this->evaluacionpoa->cabecera_evaluacionpoa(2,'',1);
-    //      $data['cabecera_pastel']=$this->evaluacionpoa->cabecera_evaluacionpoa(2,'',1);
-    //      $data['cabecera_regresion_total']=$this->evaluacionpoa->cabecera_evaluacionpoa(2,'',3);
-    //      $data['cabecera_eficacia']=$this->evaluacionpoa->cabecera_evaluacionpoa(2,'',4);
-    //      $data['matriz_parametro_unidad']=$this->evaluacionpoa->matriz_eficacia_institucional();
-    //      $tit='EVAL_'.$data['trimestre'][0]['trm_descripcion'].'_INSTITUCIONAL';
-
-    //     }
-    //     elseif($dep_id!=0 & $dist_id==0){ /// REGIONAL
-    //       $data['departamento']=$this->model_proyecto->get_departamento($dep_id);
-
-    //       $data['tabla']=$this->evaluacionpoa->tabla_regresion_lineal_regional($dep_id); /// Tabla para el grafico al trimestre
-    //       $data['tabla_gestion']=$this->evaluacionpoa->tabla_regresion_lineal_regional_total($dep_id); /// Tabla para el grafico Total Gestion
-          
-    //       $data['boton1']='VER DETALLE DE CUMPLIMIENTO POR UNIDADES';
-    //       $data['boton2']='CARGAR % CUMPLIMIENTO POR PROGRAMAS';
-    //       $data['titulo']=
-    //         '<h2><b>CONSOLIDADO REGIONAL '.strtoupper($data['departamento'][0]['dep_departamento']).' - '.$data['trimestre'][0]['trm_descripcion'].' / '.$this->gestion.'</b></h2>';
-
-    //       $data['cabecera_regresion']=$this->evaluacionpoa->cabecera_evaluacionpoa(0,$data['departamento'],1);
-    //       //$data['cabecera_pastel']=$this->evaluacionpoa->cabecera_evaluacionpoa(0,$data['departamento'],1);
-    //       $data['cabecera_regresion_total']=$this->evaluacionpoa->cabecera_evaluacionpoa(0,$data['departamento'],3);
-    //       $data['cabecera_eficacia']=$this->evaluacionpoa->cabecera_evaluacionpoa(0,$data['departamento'],4);
-    //       $data['matriz_parametro_unidad']=$this->evaluacionpoa->matriz_eficacia_regional($dep_id); /// matriz de parametros
-    //       $tit='EVAL_'.$data['trimestre'][0]['trm_descripcion'].'_'.strtoupper($data['departamento'][0]['dep_departamento']);
-
-    //     }
-    //     elseif ($dep_id!=0 & $dist_id!=0) { /// DISTRITAL
-    //       $data['distrital']=$this->model_proyecto->dep_dist($dist_id);
-
-    //       $data['tabla']=$this->evaluacionpoa->tabla_regresion_lineal_distrital($dist_id); /// Tabla para el grafico al trimestre
-    //       $data['tabla_gestion']=$this->evaluacionpoa->tabla_regresion_lineal_distrital_total($dist_id); /// Tabla para el grafico Total Gestion
-    //       $data['boton1']='VER DETALLE DE CUMPLIMIENTO POR UNIDADES';
-    //       $data['boton2']='CARGAR % CUMPLIMIENTO POR PROGRAMAS';
-    //       $data['titulo']=
-    //         '<h2>'.strtoupper($data['distrital'][0]['dist_distrital']).' <b>- '.$data['trimestre'][0]['trm_descripcion'].' / '.$this->gestion.'</b></h2>';
-
-    //       $data['cabecera_regresion']=$this->evaluacionpoa->cabecera_evaluacionpoa(1,$data['distrital'],1);
-    //       $data['cabecera_pastel']=$this->evaluacionpoa->cabecera_evaluacionpoa(1,$data['distrital'],1);
-    //       $data['cabecera_regresion_total']=$this->evaluacionpoa->cabecera_evaluacionpoa(1,$data['distrital'],3);
-    //       $data['cabecera_eficacia']=$this->evaluacionpoa->cabecera_evaluacionpoa(1,$data['distrital'],4);
-    //       $data['matriz_parametro_unidad']=$this->evaluacionpoa->matriz_eficacia_distrital($dist_id); /// matriz de parametros
-    //       $tit='EVAL_'.$data['trimestre'][0]['trm_descripcion'].'_'.strtoupper($data['distrital'][0]['dist_distrital']);
-
-    //     }
-
-    //      $data['tabla_regresion']=$this->evaluacionpoa->tabla_acumulada_evaluacion_regional_distrital($data['tabla'],2,1); /// Tabla que muestra el acumulado por trimestres Regresion
-    //      $data['tabla_regresion_impresion']=$this->evaluacionpoa->tabla_acumulada_evaluacion_regional_distrital($data['tabla'],2,0); /// Tabla que muestra el acumulado por trimestres Regresion
-          
-    //      $data['tabla_regresion_total']=$this->evaluacionpoa->tabla_acumulada_evaluacion_regional_distrital($data['tabla_gestion'],3,1); /// Tabla que muestra el acumulado Gestion 
-    //      $data['tabla_regresion_total_impresion']=$this->evaluacionpoa->tabla_acumulada_evaluacion_regional_distrital($data['tabla_gestion'],3,0); /// Tabla que muestra el acumulado Gestion Impresion
-          
-    //      $data['tabla_pastel_todo']=$this->evaluacionpoa->tabla_acumulada_evaluacion_regional_distrital($data['tabla'],4,1); /// Tabla que muestra el acumulado por trimestres Pastel todo
-    //      $data['tabla_pastel_todo_impresion']=$this->evaluacionpoa->tabla_acumulada_evaluacion_regional_distrital($data['tabla'],4,0); /// Tabla que muestra el acumulado por trimestres Pastel todo Impresion
-
-    //      $data['boton_parametros_unidad']='
-    //            <a href="javascript:abreVentana_eficiencia(\''.site_url("").'/rep_indicadores_unidad/'.$dep_id.'/'.$dist_id.'/'.$tp_id.'\');" class="btn btn-default" title="IMPRIMIR CUADRO DE PARAMETROS POR PROGRAMAS">
-    //            <img src="'.base_url().'assets/Iconos/printer.png" WIDTH="25" HEIGHT="25"/></a>';
-
-    //      $data['boton_parametros_prog']='
-    //            <a href="javascript:abreVentana_eficiencia(\''.site_url("").'/rep_indicadores_programa/'.$dep_id.'/'.$dist_id.'/'.$tp_id.'\');" class="btn btn-default" title="IMPRIMIR CUADRO DE PARAMETROS POR PROGRAMAS">
-    //            <img src="'.base_url().'assets/Iconos/printer.png" WIDTH="25" HEIGHT="25"/></a>';
-
-    //      $data['base']='
-    //      <input name="base" type="hidden" value="'.base_url().'">
-    //      <input name="tabla2" type="hidden" value="'.$data['tabla'][2][$this->session->userData('trimestre')].'">
-    //      <input name="tabla3" type="hidden" value="'.$data['tabla'][3][$this->session->userData('trimestre')].'">
-    //      <input name="tabla4" type="hidden" value="'.$data['tabla'][4][$this->session->userData('trimestre')].'">
-    //      <input name="tabla5" type="hidden" value="'.$data['tabla'][5][$this->session->userData('trimestre')].'">
-    //      <input name="tabla6" type="hidden" value="'.$data['tabla'][6][$this->session->userData('trimestre')].'">
-    //      <input name="tabla7" type="hidden" value="'.$data['tabla'][7][$this->session->userData('trimestre')].'">
-    //      <input name="tabla8" type="hidden" value="'.$data['tabla'][8][$this->session->userData('trimestre')].'">
-
-    //      <input name="tit" type="hidden" value="'.$tit.'">
-    //      <input name="dep_id" type="hidden" value="'.$dep_id.'">
-    //      <input name="dist_id" type="hidden" value="'.$dist_id.'">
-    //      <input name="tp_id" type="hidden" value="'.$tp_id.'">';
-    //      $data['calificacion']=$this->evaluacionpoa->calificacion_eficacia($data['tabla'][5][$this->tmes]); /// Parametros de Eficacia
-    //      $data['parametro_eficacia']=$this->evaluacionpoa->parametros_eficacia($data['matriz_parametro_unidad'],1);
-    //    $this->load->view('admin/reportes_cns/repevaluacion_institucional_poa/reporte_grafico_eval_consolidado_regional_distrital', $data);
-    
-    // }
-
-
-    // /*-- GET CUADRO DE EFICIENCIA Y EFICACIA por UNIDAD NACIONA, REGIONAL, DISTRITAL --*/
-    // public function get_unidades_eficiencia(){
-    //   if($this->input->is_ajax_request() && $this->input->post()){
-    //     $post = $this->input->post();
-    //     $dep_id = $this->security->xss_clean($post['dep_id']); // dep id
-    //     $dist_id = $this->security->xss_clean($post['dist_id']); // dist id
-    //     $tp_id = $this->security->xss_clean($post['tp_id']); /// tipo id
-        
-    //     $matriz='No encontrado !!';
-    //     $tabla='No encontrado !!';
-
-    //     if($dep_id==0){ /// Institucional
-    //      // $matriz=$this->evaluacionpoa->matriz_eficacia_institucional();
-    //       $tabla=$this->evaluacionpoa->eficacia_regionales();
-    //     }
-    //     elseif($dep_id!=0 & $dist_id==0){ /// Regional
-    //      // $matriz=$this->evaluacionpoa->matriz_eficacia_regional($dep_id); /// matriz de parametros
-    //       $tabla=$this->evaluacionpoa->unidades_dist_reg(0,$dep_id,$tp_id); //// Lista de Unidades - Regional
-    //     }
-    //     elseif ($dep_id!=0 & $dist_id!=0) { /// Distrital
-    //      // $matriz=$this->evaluacionpoa->matriz_eficacia_distrital($dist_id); /// matriz de parametros
-    //       $tabla=$this->evaluacionpoa->unidades_dist_reg(1,$dist_id,$tp_id); //// Lista de Unidades - Distrital
-    //     }
-
-    //    // $parametro_eficacia=$this->evaluacionpoa->parametros_eficacia($matriz,1);
-
-    //     $result = array(
-    //       'respuesta' => 'correcto',
-    //       'tabla'=>$tabla,
-    //      // 'parametro_eficacia'=>$parametro_eficacia,
-    //     );
-          
-    //     echo json_encode($result);
-    //   }else{
-    //       show_404();
-    //   }
-    // }
-
-    /*------ NOMBRE MES -------*/
-    // function mes_nombre(){
-    //     $mes[1] = 'ENE.';
-    //     $mes[2] = 'FEB.';
-    //     $mes[3] = 'MAR.';
-    //     $mes[4] = 'ABR.';
-    //     $mes[5] = 'MAY.';
-    //     $mes[6] = 'JUN.';
-    //     $mes[7] = 'JUL.';
-    //     $mes[8] = 'AGOS.';
-    //     $mes[9] = 'SEPT.';
-    //     $mes[10] = 'OCT.';
-    //     $mes[11] = 'NOV.';
-    //     $mes[12] = 'DIC.';
-    //     return $mes;
-    // }
-
-    /*
-    /*================================= GENERAR MENU ====================================*/
     function menu($mod){
       $enlaces=$this->menu_modelo->get_Modulos($mod);
       for($i=0;$i<count($enlaces);$i++) {

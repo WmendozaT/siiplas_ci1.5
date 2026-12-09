@@ -165,7 +165,7 @@ $route['rep/exportar_poa_uresponsable/(:any)'] = 'reportes_cns/exporting_datos/e
 
 //// ajustara a 2026
 $route['rep/comparativo_unidad_ppto/(:any)'] = 'reportes_cns/rep_operaciones/comparativo_presupuesto_distrital/$1/$2/$3'; ///// cuadro comparativo pto asig. poa - Partidas por unidad (DISTRITAL) 2020-2021
-$route['rep/establecimientos/(:any)'] = 'reportes_cns/rep_operaciones/establecimientos_salud/$1/$2'; ///// cuadro Establecimientos de salud (DISTRITAL) 2020-2021
+//$route['rep/establecimientos/(:any)'] = 'reportes_cns/rep_operaciones/establecimientos_salud/$1/$2'; ///// cuadro Establecimientos de salud (DISTRITAL) 2020-2021
 $route['rep/print_modificaciones_poa/(:any)'] = 'reportes_cns/rep_operaciones/rep_cuadro_modificacion_poa/$1/$2'; ///// cuadro Modificacion poa (DISTRITAL) 2020-2021
 $route['rep/comparativo_xsl/(:any)'] = 'reportes_cns/exporting_datos/comparativo_presupuesto_xls/$1/$2'; ///// cuadro comparativo pto asig. poa - Partidas Xcel
 
@@ -314,7 +314,6 @@ $route['proy/verif_plantillas'] = 'insumos/cprog_insumo/verificar_plantilla'; //
 $route['admin/proy/fase_etapa/(:any)'] = 'programacion/faseetapa/list_fase_etapa/$1';  //// lista fase etapas  - proy_id
 $route['admin/proy/newfase/(:any)'] = 'programacion/faseetapa/nueva_fase/$1';  //// nueva fase
 $route['admin/proy/fase_ptto/(:any)'] = 'programacion/faseetapa/fase_presupuesto/$1';  //// nueva fase presupuesto
-//$route['admin/proy/add_fe'] = 'programacion/faseetapa/add_fase';  //// valida1 fase/etapa
 $route['admin/proy/add_fe2'] = 'programacion/faseetapa/add_fase2';  //// valida2 fase/etapa
 $route['admin/proy/update_f/(:any)'] = 'programacion/faseetapa/modificar_fase/$1';  //// opcion Modificar Fase
 $route['admin/proy/fase_update'] = 'programacion/faseetapa/update_fase_etapa';  //// Modificar Fase (controlador)

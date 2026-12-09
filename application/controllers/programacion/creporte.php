@@ -34,7 +34,7 @@ class Creporte extends CI_Controller {
 
     /*------ REPORTE - CARATULA ------*/
     public function presentacion_poa($proy_id){
-        $data['proyecto'] = $this->model_proyecto->get_UnidadOrganizacional($proy_id);
+        $data['proyecto'] = $this->model_proyecto->get_UnidadOrganizacional_sp($proy_id);
         if(count($data['proyecto'])!=0){
             $data['menu']=$this->genera_menu($proy_id);
             $data['oregional']=$this->verif_oregional($proy_id);
@@ -50,7 +50,7 @@ class Creporte extends CI_Controller {
 
     /*------ REPORTE - IDENTIFICACION ------*/
     public function datos_generales($proy_id){
-        $data['proyecto'] = $this->model_proyecto->get_UnidadOrganizacional($proy_id);
+        $data['proyecto'] = $this->model_proyecto->get_UnidadOrganizacional_sp($proy_id);
         if(count($data['proyecto'])!=0){
             $data['menu']=$this->genera_menu($proy_id);
             $data['oregional']=$this->verif_oregional($proy_id);
@@ -66,7 +66,7 @@ class Creporte extends CI_Controller {
 
     /*------ REPORTE - PROGRAMACION FISICA ------*/
     public function programacion_fisica($proy_id){
-        $data['proyecto'] = $this->model_proyecto->get_UnidadOrganizacional($proy_id);
+        $data['proyecto'] = $this->model_proyecto->get_UnidadOrganizacional_sp($proy_id);
         if(count($data['proyecto'])!=0){
             $data['menu']=$this->genera_menu($proy_id);
             $data['oregional']=$this->verif_oregional($proy_id);
@@ -186,7 +186,7 @@ class Creporte extends CI_Controller {
 
     /*------ REPORTE - PROGRAMACION FINANCIERA ------*/
     public function programacion_financiera($proy_id){
-        $data['proyecto'] = $this->model_proyecto->get_UnidadOrganizacional($proy_id);
+        $data['proyecto'] = $this->model_proyecto->get_UnidadOrganizacional_sp($proy_id);
         if(count($data['proyecto'])!=0){
             $data['menu']=$this->genera_menu($proy_id);
             $data['oregional']=$this->verif_oregional($proy_id);
@@ -412,7 +412,7 @@ class Creporte extends CI_Controller {
 
         $tabla = '';
         //$data['mes'] = $this->mes_nombre();
-        $proyecto = $this->model_proyecto->get_UnidadOrganizacional($proy_id); 
+        $proyecto = $this->model_proyecto->get_UnidadOrganizacional_sp($proy_id); 
 
         if (count($proyecto) != 0) {
             $unidades_responsables = $this->model_componente->lista_UnidadesResponsables($proy_id); 

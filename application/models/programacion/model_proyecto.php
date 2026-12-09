@@ -134,6 +134,15 @@ class Model_proyecto extends CI_Model{
         return $query->result_array();
     }
 
+    public function get_UnidadOrganizacional_sp($proy_id){
+        $sql = '
+            SELECT *
+            from fn_lista_poa_nacional_sp('.$this->gestion.')
+            where proy_id='.$proy_id.'';
+        $query = $this->db->query($sql);
+        return $query->result_array();
+    }
+
     /*--------------- GET APERTURA PROGRAMATICA ----------*/
     public function get_aper_programa($aper_id){
         $sql = '

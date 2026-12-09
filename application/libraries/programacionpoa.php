@@ -1612,7 +1612,7 @@ class Programacionpoa extends CI_Controller{
         <table class="cns-cabecera-master" style="margin-top: 5px;">
             <tr>
                 <td style="width: 15%; text-align: center; vertical-align: middle;">';
-                if ($datos_poa[0]['proy_estado'] == 4 && $this->gestion > 2025) {
+                if ($datos_poa[0]['aper_proy_estado'] == 4 && $this->gestion > 2025) {
                     $tabla .= '<qrcode value="' . $this->session->userdata('rd_poa') . '" style="border: none; width: 11mm; color: #475569;"></qrcode><br>
                                <span style="font-size: 5.5px; font-weight: bold; color: #475569; display: block; margin-top: 2px;">POA APROBADO</span>';
                 }
@@ -1765,7 +1765,7 @@ class Programacionpoa extends CI_Controller{
         <table class="cns-cabecera-master" style="margin-top: 5px;">
             <tr>
                 <td style="width: 15%; text-align: center; vertical-align: middle;">';
-                if ($datos_prog_bolsa[0]['proy_estado'] == 4 && $this->gestion > 2025) {
+                if ($datos_prog_bolsa[0]['aper_proy_estado'] == 4 && $this->gestion > 2025) {
                     $tabla .= '<qrcode value="' . $this->session->userdata('rd_poa') . '" style="border: none; width: 11mm; color: #475569;"></qrcode><br>
                                <span style="font-size: 5.5px; font-weight: bold; color: #475569; display: block; margin-top: 2px;">POA APROBADO</span>';
                 }
