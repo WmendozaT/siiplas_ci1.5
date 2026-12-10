@@ -104,7 +104,19 @@ $(document).ready(function() {
 
                 request.done(function (response) {
                     if (response.respuesta == 'correcto') {
-                        $('#lista_consolidado').fadeIn(600).html(response.tabla);
+                        // 1. Insertar la estructura HTML (contiene todas las pestañas, gráficos y tablas)
+                        $('#lista_consolidado').html(response.tabla).show();
+
+                        // 2. Renderizar los gráficos de área y de pastel
+                        setTimeout(function() {
+                            dibujarGraficosAreaForm4(response);
+                            dibujarGraficosPastelForm4(response);
+                        }, 200);
+
+                        // 3. Reajustar dimensiones de los pasteles al hacer clic en las pestañas #sC y #sB
+                        $('a[href="#sC"], a[href="#sB"]').off('shown.bs.tab').on('shown.bs.tab', function () {
+                            dibujarGraficosPastelForm4(response);
+                        });
                     } else {
                         $('#lista_consolidado').html('<div class="alert alert-danger">No se pudieron cargar los datos.</div>');
                         if (typeof alertify !== 'undefined') {
@@ -118,59 +130,66 @@ $(document).ready(function() {
 
     // 2. EVENTO: SELECCIÓN DE DISTRITAL (#dist_id)
     $("#dist_id").change(function () {
-      $("#dist_id option:selected").each(function () {
-          var dep_id  = $("#dep_id").val();
-          var dist_id = $(this).val();
-          var tp_id   = (dist_id == 0) ? 1 : 2; // 1: Consolidado Regional, 2: Distrital
+        $("#dist_id option:selected").each(function () {
+            var dep_id  = $("#dep_id").val();
+            var dist_id = $(this).val();
+            var tp_id   = (dist_id == 0) ? 1 : 2; // 1: Consolidado Regional, 2: Distrital
 
-          if (dist_id === '' || dist_id === null) {
-              $("#lista_consolidado").html('');
-              return;
-          }
+            if (dist_id === '' || dist_id === null) {
+                $("#lista_consolidado").html('');
+                return;
+            }
 
-          $.post(base + "index.php/rep/get_seguimiento_da", { elegido: dist_id, accion: 'tipo' }, function(data) {
-              $("#tp_id").html(data);
+            $.post(base + "index.php/rep/get_seguimiento_da", { elegido: dist_id, accion: 'tipo' }, function(data) {
+                $("#tp_id").html(data);
 
-              $('#lista_consolidado').html(
-                  '<div style="padding: 40px 20px; text-align: center; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; margin-top: 15px;">' +
-                      '<i class="fa fa-circle-o-notch fa-spin" style="font-size: 120px; color: #1c7368; margin-bottom: 12px;"></i>' +
-                      '<h4 style="margin: 0; font-weight: bold; color: #334155;">Cargando Reporte Consolidado POA...</h4>' +
-                      '<p style="margin: 5px 0 0 0; font-size: 12px; color: #64748b;">Por favor espere un momento...</p>' +
-                  '</div>'
-              );
+                $('#lista_consolidado').html(
+                    '<div style="padding: 40px 20px; text-align: center; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; margin-top: 15px;">' +
+                        '<i class="fa fa-circle-o-notch fa-spin" style="font-size: 120px; color: #1c7368; margin-bottom: 12px;"></i>' +
+                        '<h4 style="margin: 0; font-weight: bold; color: #334155;">Cargando Reporte Consolidado POA...</h4>' +
+                        '<p style="margin: 5px 0 0 0; font-size: 12px; color: #64748b;">Por favor espere un momento...</p>' +
+                    '</div>'
+                );
 
-              var url = base + "index.php/reporte_evalform4/crep_evalform4/get_cuadro_evaluacion_form4";
+                var url = base + "index.php/reporte_evalform4/crep_evalform4/get_cuadro_evaluacion_form4";
 
-              if (request) {
-                  request.abort();
-              }
+                if (request) {
+                    request.abort();
+                }
 
-              request = $.ajax({
-                  url: url,
-                  type: "POST",
-                  dataType: 'json',
-                  data: { dep_id: dep_id, dist_id: dist_id, tp_id: tp_id }
-              });
+                request = $.ajax({
+                    url: url,
+                    type: "POST",
+                    dataType: 'json',
+                    data: { dep_id: dep_id, dist_id: dist_id, tp_id: tp_id }
+                });
 
-              request.done(function (response) {
-                  if (response.respuesta == 'correcto') {
-                      // 1. Insertar la estructura HTML (contiene #grafico_trimestral, #grafico_anual y las tablas)
-                      $('#lista_consolidado').html(response.tabla).show();
+                request.done(function (response) {
+                    if (response.respuesta == 'correcto') {
+                        // 1. Insertar la estructura HTML (contiene todas las pestañas, gráficos y tablas)
+                        $('#lista_consolidado').html(response.tabla).show();
 
-                      // 2. Renderizar ambos gráficos Highcharts una vez montados los contenedores en el DOM
-                      setTimeout(function() {
-                          dibujarGraficosAreaForm4(response);
-                      }, 200);
-                  } else {
-                      $('#lista_consolidado').html('<div class="alert alert-danger">No se pudieron cargar los datos.</div>');
-                      if (typeof alertify !== 'undefined') {
-                          alertify.error("ERROR AL LISTAR");
-                      }
-                  }
-              });
-          });
-      });
-  });
+                        // 2. Renderizar los gráficos de área y de pastel
+                        setTimeout(function() {
+                            dibujarGraficosAreaForm4(response);
+                            dibujarGraficosPastelForm4(response);
+                        }, 200);
+
+                        // 3. Reajustar dimensiones de los pasteles al hacer clic en las pestañas #sC y #sB
+                        $('a[href="#sC"], a[href="#sB"]').off('shown.bs.tab').on('shown.bs.tab', function () {
+                            dibujarGraficosPastelForm4(response);
+                        });
+                    } else {
+                        $('#lista_consolidado').html('<div class="alert alert-danger">No se pudieron cargar los datos.</div>');
+                        if (typeof alertify !== 'undefined') {
+                            alertify.error("ERROR AL LISTAR");
+                        }
+                    }
+                });
+            });
+        });
+    });
+
 
 
     function dibujarGraficosAreaForm4(response) {
@@ -226,6 +245,110 @@ $(document).ready(function() {
             });
         }
     }
+
+
+    //// Dibujar Grafico de Pastel
+    function dibujarGraficosPastelForm4(response) {
+        function crearPastel(renderId, titulo, datos) {
+            var contenedor = document.getElementById(renderId);
+            if (!contenedor || !datos) return;
+
+            var optimo         = parseInt(datos.optimo) || 0;
+            var bueno          = parseInt(datos.bueno) || 0;
+            var regular        = parseInt(datos.regular) || 0;
+            var insatisfactorio= parseInt(datos.insatisfactorio) || 0;
+
+            new Highcharts.Chart({
+                chart: {
+                    renderTo: renderId,
+                    type: 'pie',
+                    backgroundColor: '#ffffff',
+                    style: { fontFamily: "'Segoe UI', Roboto, Helvetica, Arial, sans-serif" },
+                    spacingTop: 15,
+                    spacingBottom: 15
+                },
+                title: {
+                    text: titulo,
+                    style: { fontSize: '13px', fontWeight: 'bold', color: '#0f172a', textTransform: 'uppercase' }
+                },
+                subtitle: {
+                    text: 'Distribución según parámetro de eficacia - ' + (response.trimestre || ''),
+                    style: { fontSize: '11px', color: '#64748b' }
+                },
+                credits: { enabled: false },
+                exporting: { enabled: false },
+                tooltip: {
+                    backgroundColor: 'rgba(15, 23, 42, 0.92)',
+                    borderWidth: 0,
+                    borderRadius: 6,
+                    style: { color: '#ffffff', fontSize: '11px' },
+                    pointFormat: 'Cantidad: <b>{point.y}</b> ({point.percentage:.1f}%)'
+                },
+                legend: {
+                    align: 'center',
+                    verticalAlign: 'bottom',
+                    layout: 'horizontal',
+                    itemStyle: { fontSize: '10px', fontWeight: '600', color: '#334155' },
+                    itemMarginBottom: 4,
+                    symbolRadius: 5,
+                    labelFormatter: function () {
+                        var pct = this.percentage ? this.percentage.toFixed(1) : '0.0';
+                        return this.name + ': <b>' + this.y + '</b> (' + pct + '%)';
+                    }
+                },
+                plotOptions: {
+                    pie: {
+                        allowPointSelect: true,
+                        cursor: 'pointer',
+                        innerSize: '45%', // Estilo dona moderno (ponlo en '0%' si lo prefieres pastel cerrado)
+                        borderWidth: 2,
+                        borderColor: '#ffffff',
+                        dataLabels: {
+                            enabled: true,
+                            format: '{point.y} ({point.percentage:.1f}%)',
+                            distance: -24,
+                            style: {
+                                fontSize: '10px',
+                                fontWeight: 'bold',
+                                color: '#ffffff',
+                                textOutline: 'none'
+                            },
+                            filter: {
+                                property: 'percentage',
+                                operator: '>',
+                                value: 3 // Oculta etiquetas internas en porciones muy pequeñas para evitar amontonamiento
+                            }
+                        },
+                        showInLegend: true
+                    }
+                },
+                series: [{
+                    name: 'Total',
+                    data: [
+                        { name: 'ÓPTIMO (100%)',               y: optimo,          color: '#10b981' },
+                        { name: 'BUENO (76% - 99%)',          y: bueno,           color: '#0284c7' },
+                        { name: 'REGULAR (51% - 75%)',        y: regular,         color: '#f59e0b' },
+                        { name: 'INSATISFACTORIO (0% - 50%)', y: insatisfactorio, color: '#ef4444' }
+                    ]
+                }]
+            });
+        }
+
+        // 1. Pastel Pestaña #sC: Unidades Organizacionales / Proyectos
+        crearPastel(
+            'grafico_pastel_unidades',
+            response.tit_graf_pastel+' - ' + response.gestion,
+            response.pastel_proyectos
+        );
+
+        // 2. Pastel Pestaña #sB: Apertura Programática (Programas)
+        crearPastel(
+            'grafico_pastel_programas',
+            'CUMPLIMIENTO POR APERTURA PROGRAMÁTICA - ' + response.gestion,
+            response.pastel_programas
+        );
+    }
+
 
 });
 

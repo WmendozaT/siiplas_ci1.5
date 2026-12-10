@@ -17,9 +17,6 @@
         <link rel="stylesheet" type="text/css" media="screen" href="<?php echo base_url(); ?>assets/css/demo.min.css">
         <!--estiloh-->
         <link rel="stylesheet" type="text/css" media="screen" href="<?php echo base_url(); ?>assets/css/estilosh.css">
-        <link rel="stylesheet" href="<?php echo base_url(); ?>assets/themes_alerta/alertify.core.css" />
-        <link rel="stylesheet" href="<?php echo base_url(); ?>assets/themes_alerta/alertify.default.css" id="toggleCSS" />
-        <script src="<?php echo base_url(); ?>assets/lib_alerta/alertify.min.js"></script>
         <style>
             #mdialTamanio{
               width: 45% !important;
@@ -78,7 +75,7 @@
                     <a href="<?php echo site_url("admin") . '/dashboard'; ?>" title="MENÚ PRINCIPAL"><i class="fa fa-lg fa-fw fa-home"></i> <span class="menu-item-parent">MEN&Uacute; PRINCIPAL</span></a>
                     </li>
                     <li class="text-center">
-                        <a href="#" title="REPORTE DE EVALAUCIÓN"> <span class="menu-item-parent">REPORTES POA</span></a>
+                        <a href="#" title="REPORTE DE EVALUACIÓN"> <span class="menu-item-parent">REPORTES POA</span></a>
                     </li>
                     <?php echo $menu;?>
                 </ul>
@@ -97,7 +94,7 @@
                 </span>
                 <!-- breadcrumb -->
                 <ol class="breadcrumb">
-                   <li>Reportes POA</li><li>Evaluaci&oacute;n poa</li><li>Consolidado Form N° 4</li>
+                   <li>Reportes POA</li><li>Evaluaci&oacute;n POA</li><li>Consolidado Form N° 4</li>
                 </ol>
             </div>
             <!-- MAIN CONTENT -->
@@ -133,7 +130,7 @@
         <script src="<?php echo base_url(); ?>assets/js/app.config.js"></script>
         <script src="<?php echo base_url(); ?>assets/highcharts/js/highcharts.js"></script>
         <script src="<?php echo base_url(); ?>assets/highcharts/js/highcharts-3d.js"></script>
-        <script src="<?php echo base_url(); ?>assets/highcharts/js/modules/exporting.js">
+        <script src="<?php echo base_url(); ?>assets/highcharts/js/modules/exporting.js"></script>
         <!-- JS TOUCH : include this plugin for mobile drag / drop touch events-->
         <script src="<?php echo base_url(); ?>assets/js/plugin/jquery-touch/jquery.ui.touch-punch.min.js"></script> 
         <!-- BOOTSTRAP JS -->

@@ -17,12 +17,12 @@ class Dashboard extends CI_Controller{
         $this->load->model('programacion/model_producto');
         $this->load->model('ejecucion/model_evaluacion');
         $this->load->model('mantenimiento/model_configuracion');
-        $this->load->model('reporte_eval/model_evalprograma'); /// Model Evaluacion Programas
+       // $this->load->model('reporte_eval/model_evalprograma'); /// Model Evaluacion Programas
         $this->load->model('mantenimiento/model_estructura_org');
         $this->load->model('programacion/insumos/model_insumo'); /// gestion 2026
 
-        $this->load->model('reporte_eval/model_evalunidad'); /// Model Evaluacion Unidad
-        $this->load->model('reporte_eval/model_evalinstitucional'); /// Model Evaluacion Institucional
+       // $this->load->model('reporte_eval/model_evalunidad'); /// Model Evaluacion Unidad
+       // $this->load->model('reporte_eval/model_evalinstitucional'); /// Model Evaluacion Institucional
         $this->load->model('ejecucion/model_certificacion');
 
         $this->load->model('menu_modelo');

@@ -18,7 +18,7 @@ class Crep_evalform4 extends CI_Controller {
             $this->load->model('mantenimiento/model_ptto_sigep');
             $this->load->model('ejecucion/model_evaluacion');
             $this->load->model('ejecucion/model_certificacion');
-            $this->load->model('reporte_eval/model_evalprograma'); /// Model Evaluacion Programas
+            //$this->load->model('reporte_eval/model_evalprograma'); /// Model Evaluacion Programas
 
             $this->pcion = $this->session->userData('pcion');
             $this->gestion = $this->session->userData('gestion');
@@ -108,21 +108,44 @@ class Crep_evalform4 extends CI_Controller {
             $trimestre = $this->model_evaluacion->trimestre();
             $desc_trm  = !empty($trimestre) ? $trimestre[0]['trm_descripcion'] : 'TRIMESTRE';
 
-            if ($dep_id == 0) {
-                $consolidado_form4 = $this->model_evaluacionpoa->lista_consolidado_evaluacion_trimestral_Institucional();
-                $titulo_ambito = 'INSTITUCIONAL C.N.S.';
+            // Inicializar variables por defecto para evitar errores en nivel Institucional ($dep_id == 0)
+            $listado_cumplimiento_unidades_form4        = array();
+            $cuadro_listado_cumplimiento_unidades_form4 = array();
+            $listado_cumplimiento_programas             = array();
+            $cuadro_listado_cumplimiento_programas      = array();
+
+            if ($dep_id == 0) { /// Institucional
+                $consolidado_form4                          = $this->model_evaluacionpoa->lista_consolidado_evaluacion_trimestral_Institucional();
+                $listado_cumplimiento_unidades_form4        = $this->model_evaluacionpoa->lista_consolidado_evaluacion_lista_trimestral_Institucional($this->tmes);
+                $cuadro_listado_cumplimiento_unidades_form4 = $this->model_evaluacionpoa->cuadro_consolidado_evaluacion_lista_trimestral_Institucional($this->tmes);
+
+                $listado_cumplimiento_programas             = $this->model_evaluacionpoa->lista_consolidado_evaluacion_programas_trimestral_Institucional($this->tmes);
+                $cuadro_listado_cumplimiento_programas      = $this->model_evaluacionpoa->cuadro_consolidado_evaluacion_programas_trimestral_Institucional($this->tmes);
+
+                $titulo_ambito     = 'INSTITUCIONAL C.N.S.';
+                $tit_graf_pastel = 'CUMPLIMIENTO POR DISTRITAL';
             } elseif ($dist_id == 0) {
-                $consolidado_form4 = $this->model_evaluacionpoa->lista_consolidado_evaluacion_trimestral_Regional($dep_id);
-                $listado_cumplimiento_unidades_form4 = $this->model_evaluacionpoa->lista_consolidado_evaluacion_lista_trimestral_Regional($dep_id,$this->tmes);
-                $listado_cumplimiento_programas =$this->model_evaluacionpoa->lista_consolidado_evaluacion_programas_trimestral_Regional($dep_id,$this->tmes);
-                $reg = $this->model_proyecto->get_departamento($dep_id);
+                $consolidado_form4                          = $this->model_evaluacionpoa->lista_consolidado_evaluacion_trimestral_Regional($dep_id);
+                $listado_cumplimiento_unidades_form4        = $this->model_evaluacionpoa->lista_consolidado_evaluacion_lista_trimestral_Regional($dep_id, $this->tmes);
+                $cuadro_listado_cumplimiento_unidades_form4 = $this->model_evaluacionpoa->cuadro_consolidado_evaluacion_lista_trimestral_Regional($dep_id, $this->tmes);
+                
+                $listado_cumplimiento_programas             = $this->model_evaluacionpoa->lista_consolidado_evaluacion_programas_trimestral_Regional($dep_id, $this->tmes);
+                $cuadro_listado_cumplimiento_programas      = $this->model_evaluacionpoa->cuadro_consolidado_evaluacion_programas_trimestral_Regional($dep_id, $this->tmes);
+                
+                $reg           = $this->model_proyecto->get_departamento($dep_id);
                 $titulo_ambito = !empty($reg) ? 'REGIONAL ' . strtoupper($reg[0]['dep_departamento']) : 'REGIONAL';
+                $tit_graf_pastel = 'CUMPLIMIENTO POR UNIDAD ORGANIZACIONAL';
             } else {
-                $consolidado_form4 = $this->model_evaluacionpoa->lista_consolidado_evaluacion_trimestral_Distrital($dist_id);
-                $listado_cumplimiento_unidades_form4 = $this->model_evaluacionpoa->lista_consolidado_evaluacion_lista_trimestral_Distrital($dist_id,$this->tmes);
-                $listado_cumplimiento_programas =$this->model_evaluacionpoa->lista_consolidado_evaluacion_programas_trimestral_Distrital($dist_id,$this->tmes);
-                $dist = $this->model_proyecto->dep_dist($dist_id);
+                $consolidado_form4                          = $this->model_evaluacionpoa->lista_consolidado_evaluacion_trimestral_Distrital($dist_id);
+                $listado_cumplimiento_unidades_form4        = $this->model_evaluacionpoa->lista_consolidado_evaluacion_lista_trimestral_Distrital($dist_id, $this->tmes);
+                $cuadro_listado_cumplimiento_unidades_form4 = $this->model_evaluacionpoa->cuadro_consolidado_evaluacion_lista_trimestral_Distrital($dist_id, $this->tmes);
+                
+                $listado_cumplimiento_programas             = $this->model_evaluacionpoa->lista_consolidado_evaluacion_programas_trimestral_Distrital($dist_id, $this->tmes);
+                $cuadro_listado_cumplimiento_programas      = $this->model_evaluacionpoa->cuadro_consolidado_evaluacion_programas_trimestral_Distrital($dist_id, $this->tmes);
+
+                $dist          = $this->model_proyecto->dep_dist($dist_id);
                 $titulo_ambito = !empty($dist) ? strtoupper($dist[0]['dist_distrital']) : 'DISTRITAL';
+                $tit_graf_pastel = 'CUMPLIMIENTO POR UNIDAD ORGANIZACIONAL';
             }
 
             // 1. Obtener el total programado anual (poa_prog del trm_id = 4) como base 100%
@@ -154,16 +177,15 @@ class Crep_evalform4 extends CI_Controller {
                 $prog_porc[] = ($total_prog_anual > 0) ? round(($prog * 100) / $total_prog_anual, 2) : 0;
                 $cump_porc[] = ($total_prog_anual > 0) ? round(($cump * 100) / $total_prog_anual, 2) : 0;
 
-                // Capturar solo cuando coincida con el trimestre vigente ($this->tmes)
                 if (intval($fila['trm_id']) == intval($this->tmes)) {
                     $porc_trm_actual      = floatval($fila['porcentaje_cumplimiento']);
                     $parametro_trm_actual = $fila['parametro'];
 
                     switch ($fila['color_semaforo']) {
-                        case 'success': $color_badge_actual = '#10b981'; break; // Verde (Óptimo)
-                        case 'info':    $color_badge_actual = '#0284c7'; break; // Azul (Bueno)
-                        case 'warning': $color_badge_actual = '#f59e0b'; break; // Naranja/Amarillo (Regular)
-                        case 'danger':  $color_badge_actual = '#ef4444'; break; // Rojo (Insatisfactorio)
+                        case 'success': $color_badge_actual = '#10b981'; break;
+                        case 'info':    $color_badge_actual = '#0284c7'; break;
+                        case 'warning': $color_badge_actual = '#f59e0b'; break;
+                        case 'danger':  $color_badge_actual = '#ef4444'; break;
                         default:        $color_badge_actual = '#64748b'; break;
                     }
 
@@ -177,19 +199,35 @@ class Crep_evalform4 extends CI_Controller {
                 }
             }
 
-            // 3. Armar vista pasando el banner de calificación hacia get_cuadro_evaluacion_trimestral
-            $tabla = $this->get_cuadro_evaluacion_trimestral($consolidado_form4, $titulo_ambito, $total_prog_anual, $calificacion_trimestral,$listado_cumplimiento_unidades_form4,$listado_cumplimiento_programas);
+            // 3. Armar vista pasando todos los parámetros con el nombre corregido
+            $tabla = $this->get_cuadro_evaluacion_trimestral($dep_id,
+                $consolidado_form4, 
+                $titulo_ambito, 
+                $total_prog_anual, 
+                $calificacion_trimestral,
+                $listado_cumplimiento_unidades_form4,
+                $listado_cumplimiento_programas,
+                $cuadro_listado_cumplimiento_unidades_form4,
+                $cuadro_listado_cumplimiento_programas
+            );
+
+            // 4. Extraer datos planos de la primera fila para alimentar los gráficos de Pastel en JS
+            $pastel_proyectos = !empty($cuadro_listado_cumplimiento_unidades_form4) ? $cuadro_listado_cumplimiento_unidades_form4[0] : null;
+            $pastel_programas = !empty($cuadro_listado_cumplimiento_programas) ? $cuadro_listado_cumplimiento_programas[0] : null;
 
             echo json_encode(array(
-                'respuesta'    => 'correcto',
-                'gestion'      => $this->gestion,
-                'trimestre'    => $desc_trm,
-                'calificacion' => $calificacion_trimestral,
-                'prog_abs'     => $prog_abs,
-                'cump_abs'     => $cump_abs,
-                'prog_porc'    => $prog_porc,
-                'cump_porc'    => $cump_porc,
-                'tabla'        => $tabla
+                'respuesta'        => 'correcto',
+                'gestion'          => $this->gestion,
+                'trimestre'        => $desc_trm,
+                'calificacion'     => $calificacion_trimestral,
+                'prog_abs'         => $prog_abs,
+                'cump_abs'         => $cump_abs,
+                'prog_porc'        => $prog_porc,
+                'cump_porc'        => $cump_porc,
+                'tit_graf_pastel' => $tit_graf_pastel,
+                'pastel_proyectos' => $pastel_proyectos,
+                'pastel_programas' => $pastel_programas,
+                'tabla'            => $tabla
             ));
         } else {
             show_404();
@@ -197,8 +235,9 @@ class Crep_evalform4 extends CI_Controller {
     }
 
 
+
     //// Genera Cuadro de Evaluacion Graficos de Regresion Lineal Trimestral y Anual
-    public function get_cuadro_evaluacion_trimestral($lista_evaluacion_poa, $titulo_ambito = '', $total_prog_anual = 0, $calificacion_trimestral = '',$listado_cumplimiento_unidades_form4,$listado_cumplimiento_programa) {
+   public function get_cuadro_evaluacion_trimestral($dep_id,$lista_evaluacion_poa, $titulo_ambito = '', $total_prog_anual = 0, $calificacion_trimestral = '', $listado_cumplimiento_unidades_form4 = array(), $listado_cumplimiento_programa = array(), $cuadro_listado_cumplimiento_unidades_form4 = array(), $cuadro_listado_cumplimiento_programas = array()) {
         return '
         <div class="jarviswidget well" id="wid-id-3" data-widget-colorbutton="false" data-widget-editbutton="false" data-widget-togglebutton="false" data-widget-deletebutton="false" data-widget-fullscreenbutton="false" data-widget-custombutton="false" data-widget-sortable="false">
             <header><div id="cabecera" style="display: none">cabecera</div></header>
@@ -206,14 +245,16 @@ class Crep_evalform4 extends CI_Controller {
                 <h2 style="margin-top: 0; font-weight: bold; color: #1e3a8a;">Evaluación del Formulario N° 4 (Actividades) - ' . $titulo_ambito . '</h2>
                 <ul id="myTab1" class="nav nav-tabs bordered">
                     <li class="active"><a href="#sA" data-toggle="tab"><b>(%) Cumplimiento POA</b></a></li>
-                    <li><a href="#sC" data-toggle="tab"><b>Detalle de Cumplimiento</b></a></li>
+                    <li><a href="#sC" data-toggle="tab"><b>Cump. POA x Unidades</b></a></li>
+                    <li><a href="#sB" data-toggle="tab"><b>Cump. POA x Programas</b></a></li>
                 </ul>
 
                 <div id="myTabContent1" class="tab-content padding-10">
                     ' . $calificacion_trimestral . '
+
+                    <!-- PESTAÑA 1 (#sA): ÁREA ACUMULADO Y ANUAL -->
                     <div class="tab-pane fade in active" id="sA">
                         <div class="row">
-                            <!-- COLUMNA 1: ACUMULADO ABSOLUTO -->
                             <article class="col-xs-12 col-sm-12 col-md-6 col-lg-6">
                                 <div style="text-align: right; margin-bottom: 6px;">
                                     <button type="button" class="btn btn-info btn-sm" onclick="imprimirGraficoYTablaForm4(\'grafico_trimestral\', \'contenedor_tabla_trm\', \'Acumulado_Actividades\');" style="background-color: #0284c7; border: none; font-weight: bold; padding: 6px 12px;">
@@ -228,7 +269,6 @@ class Crep_evalform4 extends CI_Controller {
                                 </div>
                             </article>
 
-                            <!-- COLUMNA 2: PROPORCIÓN ANUAL (%) -->
                             <article class="col-xs-12 col-sm-12 col-md-6 col-lg-6">
                                 <div style="text-align: right; margin-bottom: 6px;">
                                     <button type="button" class="btn btn-success btn-sm" onclick="imprimirGraficoYTablaForm4(\'grafico_anual\', \'contenedor_tabla_anual\', \'Proporcion_Anual\');" style="background-color: #1c7368; border: none; font-weight: bold; padding: 6px 12px;">
@@ -244,30 +284,51 @@ class Crep_evalform4 extends CI_Controller {
                             </article>
                         </div>
                     </div>
+
+                    <!-- PESTAÑA 2 (#sC): PASTEL POR UNIDADES ORGANIZACIONALES -->
                     <div class="tab-pane fade" id="sC">
                         <div class="row">
-                            <!-- COLUMNA 1: ACUMULADO ABSOLUTO -->
-                            <article class="col-xs-12 col-sm-12 col-md-6 col-lg-6">
+                            <article class="col-xs-12 col-sm-12 col-md-5 col-lg-5">
                                 <div style="text-align: right; margin-bottom: 6px;">
-                                    <button type="button" class="btn btn-info btn-sm" onclick="imprimirGraficoYTablaForm4(\'grafico_trimestral\', \'contenedor_tabla_trm\', \'Acumulado_Actividades\');" style="background-color: #0284c7; border: none; font-weight: bold; padding: 6px 12px;">
-                                        <i class="fa fa-print"></i> EXPORTAR GRÁF. ACUMULADO PDF
+                                    <button type="button" class="btn btn-info btn-sm" onclick="imprimirGraficoYTablaForm4(\'grafico_pastel_unidades\', \'contenedor_tabla_pastel_unidades\', \'Cump_Unidades\');" style="background-color: #0284c7; border: none; font-weight: bold; padding: 6px 12px;">
+                                        <i class="fa fa-print"></i> EXPORTAR GRÁFICO PDF
                                     </button>
                                 </div>
-                                <div id="">
-                                  '.$this->evaluacion_listado_unidades_dependientes($listado_cumplimiento_unidades_form4).'
+                                <div style="border: 1px solid #e2e8f0; border-radius: 5px; padding: 8px; background: #fff;">
+                                    <div id="grafico_pastel_unidades" style="width: 100%; height: 380px;"></div>
+                                    <div id="contenedor_tabla_pastel_unidades" style="margin-top: 10px;">
+                                        <div style="font-size: 11px; font-weight: bold; color: #1e3a8a; margin-bottom: 4px;">CUADRO TOTAL PARAMETROS:</div>
+                                        ' . $this->cuadro_evaluacion_listado_unidades_programas_dependientes($dep_id,$cuadro_listado_cumplimiento_unidades_form4) . '
+                                    </div>
                                 </div>
                             </article>
 
-                            <!-- COLUMNA 2: PROPORCIÓN ANUAL (%) -->
-                            <article class="col-xs-12 col-sm-12 col-md-6 col-lg-6">
+                            <article class="col-xs-12 col-sm-12 col-md-7 col-lg-7">
+                                ' . $this->evaluacion_listado_unidades_dependientes($dep_id,$listado_cumplimiento_unidades_form4) . '
+                            </article>
+                        </div>
+                    </div>
+
+                    <!-- PESTAÑA 3 (#sB): PASTEL POR PROGRAMAS -->
+                    <div class="tab-pane fade" id="sB">
+                        <div class="row">
+                            <article class="col-xs-12 col-sm-12 col-md-5 col-lg-5">
                                 <div style="text-align: right; margin-bottom: 6px;">
-                                    <button type="button" class="btn btn-success btn-sm" onclick="imprimirGraficoYTablaForm4(\'grafico_anual\', \'contenedor_tabla_anual\', \'Proporcion_Anual\');" style="background-color: #1c7368; border: none; font-weight: bold; padding: 6px 12px;">
-                                        <i class="fa fa-print"></i> EXPORTAR GRÁF. ANUAL (%) PDF
+                                    <button type="button" class="btn btn-success btn-sm" onclick="imprimirGraficoYTablaForm4(\'grafico_pastel_programas\', \'contenedor_tabla_pastel_programas\', \'Cump_Programas\');" style="background-color: #1c7368; border: none; font-weight: bold; padding: 6px 12px;">
+                                        <i class="fa fa-print"></i> EXPORTAR GRÁFICO PDF
                                     </button>
                                 </div>
-                                <div id="">
-                                    '.$this->evaluacion_listado_programas_dependientes($listado_cumplimiento_programa).'
+                                <div style="border: 1px solid #e2e8f0; border-radius: 5px; padding: 8px; background: #fff;">
+                                    <div id="grafico_pastel_programas" style="width: 100%; height: 380px;"></div>
+                                    <div id="contenedor_tabla_pastel_programas" style="margin-top: 10px;">
+                                        <div style="font-size: 11px; font-weight: bold; color: #1e3a8a; margin-bottom: 4px;">CUADRO TOTAL POR APERTURA PROGRAMÁTICA :</div>
+                                        ' . $this->cuadro_evaluacion_listado_unidades_programas_dependientes($dep_id,$cuadro_listado_cumplimiento_programas) . '
+                                    </div>
                                 </div>
+                            </article>
+
+                            <article class="col-xs-12 col-sm-12 col-md-7 col-lg-7">
+                                ' . $this->evaluacion_listado_programas_dependientes($dep_id,$listado_cumplimiento_programa) . '
                             </article>
                         </div>
                     </div>
@@ -278,18 +339,29 @@ class Crep_evalform4 extends CI_Controller {
 
 
 
-    //// Segunda Pestaña Listado de ]Unidades Evaluacion POA 
-    public function evaluacion_listado_unidades_dependientes($lista_unidades) {
+
+    //// Segunda Pestaña Listado de ]Unidades Evaluacion POA Regionales/Distritales
+    public function evaluacion_listado_unidades_dependientes($dep_id,$lista_unidades) {
+        /// dep_id=0 institucional
         $tabla='';
-       $tabla .= '
+        $tabla .= '
                 <div class="table-responsive" style="margin-top: 15px;">
-                    <b>DETALLE POR UNIDAD ORGANIZACIONAL : </b>
+                    <b>DETALLE : </b>
                     <table class="table table-bordered table-hover" style="width: 100%; font-size: 11px; font-family: \'Segoe UI\', Arial, sans-serif; border-collapse: collapse; background-color: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
                         <thead>
                             <tr style=" height: 36px; text-transform: uppercase; font-size: 10px; letter-spacing: 0.3px;">
-                                <th style="vertical-align: middle; width: 3%; text-align: center;">#</th>
-                                <th style="vertical-align: middle; width: 11%; text-align: center;">PROGRAMA</th>
-                                <th style="vertical-align: middle; width: 31%; text-align: left; padding-left: 10px;">GASTO CORRIENTE / PROYECTO</th>
+                                <th style="vertical-align: middle; width: 3%; text-align: center;">#</th>';
+                                if($dep_id==0){
+                                    $tabla.='
+                                    <th style="vertical-align: middle; width: 11%; text-align: center;">DISTRITAL</th>';
+                                }
+                                else{
+                                    $tabla.='
+                                    <th style="vertical-align: middle; width: 11%; text-align: center;">PROGRAMA</th>
+                                    <th style="vertical-align: middle; width: 31%; text-align: center;">GASTO CORRIENTE / PROYECTO</th>';
+                                }
+                                $tabla.='
+                                
                                 <th style="vertical-align: middle; width: 7%; text-align: center;">NRO. ACT.</th>
                                 <th style="vertical-align: middle; width: 7%; text-align: center;">NRO. CUMP.</th>
                                 <th style="vertical-align: middle; width: 7%; text-align: center;">NRO. PROC.</th>
@@ -330,9 +402,17 @@ class Crep_evalform4 extends CI_Controller {
 
                         $tabla .= '
                             <tr style="background-color: ' . $bg_fila . ';">
-                                <td style="text-align: center; vertical-align: middle; color: #64748b; font-weight: bold;">' . $nro . '</td>
-                                <td style="text-align: center; vertical-align: middle; font-weight: bold; color: #1e3a8a; white-space: nowrap;">' . htmlspecialchars($fila['codigo_aper']) . '</td>
-                                <td style="vertical-align: middle; padding: 6px 10px; color: #1e293b;"><b>' . htmlspecialchars($fila['tipo']) . '</b> ' . htmlspecialchars($fila['proy_nombre']) . ' ' . htmlspecialchars($fila['abrev']) . '</td>
+                                <td style="text-align: center; vertical-align: middle; color: #64748b; font-weight: bold;">' . $nro . '</td>';
+                                if($dep_id==0){
+                                    $tabla.='
+                                    <td style="text-align: left; vertical-align: middle; font-weight: bold; color: #1e3a8a; white-space: nowrap;">' . htmlspecialchars($fila['distrital']) . '</td>';
+                                }
+                                else{
+                                    $tabla.='
+                                    <td style="text-align: center; vertical-align: middle; font-weight: bold; color: #1e3a8a; white-space: nowrap;">' . htmlspecialchars($fila['codigo_aper']) . '</td>
+                                    <td style="vertical-align: middle; padding: 6px 10px; color: #1e293b;"><b>' . htmlspecialchars($fila['tipo']) . '</b> ' . htmlspecialchars($fila['proy_nombre']) . ' ' . htmlspecialchars($fila['abrev']) . '</td>';
+                                }
+                                $tabla.='
                                 <td style="text-align: right; vertical-align: middle; font-weight: bold; color: #0284c7; padding-right: 8px;">' . number_format($prog) . '</td>
                                 <td style="text-align: right; vertical-align: middle; font-weight: bold; color: #16a34a; padding-right: 8px;">' . number_format($cump) . '</td>
                                 <td style="text-align: right; vertical-align: middle; font-weight: bold; color: #d97706; padding-right: 8px;">' . number_format($proc) . '</td>
@@ -371,8 +451,15 @@ class Crep_evalform4 extends CI_Controller {
                 $tabla .= '
                         </tbody>
                         <tfoot>
-                            <tr style="background-color: #e2e8f0; border-top: 2px solid #1e3a8a; font-weight: bold; color: #0f172a;">
-                                <td colspan="3" style="text-align: right; padding: 8px 12px; font-size: 11px;">TOTAL CONSOLIDADO:</td>
+                            <tr style="background-color: #e2e8f0; border-top: 2px solid #1e3a8a; font-weight: bold; color: #0f172a;">';
+                            if($dep_id==0){
+                                $tabla.='<td colspan="2" style="text-align: right; padding: 8px 12px; font-size: 11px;">TOTAL CONSOLIDADO:</td>';
+                            }
+                            else{
+                                $tabla.='<td colspan="3" style="text-align: right; padding: 8px 12px; font-size: 11px;">TOTAL CONSOLIDADO:</td>';
+                            }
+                            $tabla.='
+                                
                                 <td style="text-align: right; padding-right: 8px; color: #0284c7;">' . number_format($nro_act) . '</td>
                                 <td style="text-align: right; padding-right: 8px; color: #16a34a;">' . number_format($nro_cump) . '</td>
                                 <td style="text-align: right; padding-right: 8px; color: #d97706;">' . number_format($nro_proc) . '</td>
@@ -389,7 +476,6 @@ class Crep_evalform4 extends CI_Controller {
                     </table>
                 </div>';
 
-
         return $tabla;
     }
 
@@ -398,7 +484,8 @@ class Crep_evalform4 extends CI_Controller {
 
 
     //// Segunda Pestaña Listado de Programas Evaluacion POA 
-    public function evaluacion_listado_programas_dependientes($lista_programas) {
+    public function evaluacion_listado_programas_dependientes($dep_id,$lista_programas) {
+        /// dep_id=0 Insitucional
         $tabla='';
         $tabla .= '
             <div class="table-responsive" style="margin-top: 15px;">
@@ -515,7 +602,36 @@ class Crep_evalform4 extends CI_Controller {
 
 
 
+    //// Segunda y tercera Pestaña cuadro de Listado de Unidades y programas Evaluacion POA 
+    public function cuadro_evaluacion_listado_unidades_programas_dependientes($dep_id,$cuadro_lista) {
+        /// dep_id=0 Insitucional
+        $tabla='';
+       $tabla .= '
+                <div class="table-responsive" style="margin-top: 15px;">
+                    <table class="table table-bordered table-hover" style="width: 100%; font-size: 11px; font-family: \'Segoe UI\', Arial, sans-serif; border-collapse: collapse; background-color: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+                        <thead>
+                            <tr style=" height: 36px; text-transform: uppercase; font-size: 10px; letter-spacing: 0.3px;">
+                                <th style="vertical-align: middle; width: 10%; text-align: center;">TOTAL</th>
+                                <th style="vertical-align: middle; width: 10%; text-align: center;">OPTIMO</th>
+                                <th style="vertical-align: middle; width: 10%; text-align: center;">BUENO</th>
+                                <th style="vertical-align: middle; width: 10%; text-align: center;">REGULAR</th>
+                                <th style="vertical-align: middle; width: 10%; text-align: center;">INSATISFACTORIO</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="text-align:right;"><b>'.$cuadro_lista[0]['total'].'</b></td>
+                                <td style="text-align:right;"><b>'.$cuadro_lista[0]['optimo'].'</b></td>
+                                <td style="text-align:right;"><b>'.$cuadro_lista[0]['bueno'].'</b></td>
+                                <td style="text-align:right;"><b>'.$cuadro_lista[0]['regular'].'</b></td>
+                                <td style="text-align:right;"><b>'.$cuadro_lista[0]['insatisfactorio'].'</b></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>';
 
+        return $tabla;
+    }
 
 
 

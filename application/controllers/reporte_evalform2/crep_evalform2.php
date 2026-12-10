@@ -11,8 +11,8 @@ class Crep_evalform2 extends CI_Controller {
         $this->load->model('programacion/model_producto');
         $this->load->model('programacion/model_componente');
 
-        $this->load->model('reporte_eval/model_evalunidad'); /// Model Evaluacion Unidad
-        $this->load->model('reporte_eval/model_evalinstitucional'); /// Model Evaluacion Institucional
+        //$this->load->model('reporte_eval/model_evalunidad'); /// Model Evaluacion Unidad
+        //$this->load->model('reporte_eval/model_evalinstitucional'); /// Model Evaluacion Institucional
         $this->load->model('mantenimiento/model_ptto_sigep');
         $this->load->model('ejecucion/model_evaluacion');
         $this->load->model('ejecucion/model_certificacion');

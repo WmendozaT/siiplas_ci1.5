@@ -428,13 +428,13 @@ class Model_evaluacionpoa extends CI_Model{
 
 
 
-    ////// EVALUACION POA REGIONAL / DISTRITAL
+    ////// MODULO EVALUACION POA
 
-    //// cuadro consolidado de Evaluacion por Institucional 2027 ID=1
+    //// INSTITUCIONAL
+    //// cuadro consolidado de Evaluacion por Institucional 2027 
     public function lista_consolidado_evaluacion_trimestral_Institucional(){
         $sql = "
         SELECT 
-            
             c.trm_id,
             c.poa_prog,
             c.poa_cumplidos,
@@ -510,6 +510,308 @@ class Model_evaluacionpoa extends CI_Model{
         return $query->result_array();
     }
 
+    //// Cuadro Nro de cumplimiento Institucional 2027 - lista de Regionales // Mod Evaluacion POA
+    public function lista_consolidado_evaluacion_lista_trimestral_Institucional($trm_id){
+        $sql = "
+        WITH consolidado_proyecto AS (
+            SELECT 
+                eval.dep_id,
+                eval.dist_id,
+                poa.dist_distrital,
+                eval.trm_id,
+                COALESCE(SUM(eval.poa_prog), 0) AS poa_prog,
+                COALESCE(SUM(eval.poa_cumplidos), 0) AS poa_cumplidos,
+                COALESCE(SUM(eval.poa_proceso), 0) AS poa_proceso,
+                COALESCE(SUM(eval.poa_no_cumplidos), 0) AS poa_no_cumplidos
+            FROM detalle_evaluacion_poa_trimestral eval
+            INNER JOIN fn_lista_poa_nacional_sp($this->gestion) AS poa ON poa.proy_id = eval.proy_id
+
+              AND eval.g_id = $this->gestion
+              AND eval.trm_id = $trm_id
+            GROUP BY 
+                eval.dep_id,
+                eval.dist_id,
+                poa.dist_distrital,
+                eval.trm_id
+        ),
+        calculo_porcentajes AS (
+            SELECT 
+                *,
+                CASE WHEN poa_prog = 0 THEN 0.00 ELSE ROUND((poa_cumplidos * 100.0) / poa_prog, 2) END AS porcentaje_cumplimiento,
+                CASE WHEN poa_prog = 0 THEN 0.00 ELSE ROUND((poa_proceso * 100.0) / poa_prog, 2) END AS porcentaje_proceso,
+                CASE WHEN poa_prog = 0 THEN 0.00 ELSE ROUND((poa_no_cumplidos * 100.0) / poa_prog, 2) END AS porcentaje_no_cumplimiento,
+                CASE WHEN poa_prog = 0 THEN 0.00 ELSE ROUND(((poa_proceso + poa_no_cumplidos) * 100.0) / poa_prog, 2) END AS porcentaje_no_cumplimiento_total
+            FROM consolidado_proyecto
+        )
+        SELECT 
+            dep_id,
+            dist_id,
+            UPPER(dist_distrital) AS distrital,
+            trm_id,
+            poa_prog,
+            poa_cumplidos,
+            poa_proceso,
+            poa_no_cumplidos,
+            porcentaje_cumplimiento,
+            porcentaje_proceso,
+            porcentaje_no_cumplimiento,
+            porcentaje_no_cumplimiento_total,
+
+            -- Nombre del Trimestre
+            CASE trm_id
+                WHEN 1 THEN 'PRIMER TRIMESTRE'
+                WHEN 2 THEN 'SEGUNDO TRIMESTRE'
+                WHEN 3 THEN 'TERCER TRIMESTRE'
+                WHEN 4 THEN 'CUARTO TRIMESTRE'
+                ELSE 'SIN RANGO'
+            END AS trimestre,
+
+            -- Matriz de Parámetros Calibrada (Rangos continuos sin vacíos decimales)
+            CASE 
+                WHEN poa_prog = 0 THEN 'SIN PROGRAMACIÓN (0%)'
+                WHEN porcentaje_cumplimiento >= 0.00 AND porcentaje_cumplimiento <= 50.00 THEN 'INSATISFACTORIO (0% - 50%)'
+                WHEN porcentaje_cumplimiento > 50.00 AND porcentaje_cumplimiento <= 75.00 THEN 'REGULAR (51% - 75%)'
+                WHEN porcentaje_cumplimiento > 75.00 AND porcentaje_cumplimiento < 100.00 THEN 'BUENO (76% - 99%)'
+                WHEN porcentaje_cumplimiento >= 100.00 THEN 'ÓPTIMO (100%)'
+                ELSE 'SIN RANGO'
+            END AS parametro,
+
+            -- Colores del Semáforo Nativos
+            CASE 
+                WHEN poa_prog = 0 OR porcentaje_cumplimiento <= 50.00 THEN 'danger'
+                WHEN porcentaje_cumplimiento > 50.00 AND porcentaje_cumplimiento <= 75.00 THEN 'warning'
+                WHEN porcentaje_cumplimiento > 75.00 AND porcentaje_cumplimiento < 100.00 THEN 'info'
+                WHEN porcentaje_cumplimiento >= 100.00 THEN 'success'
+                ELSE 'danger'
+            END AS color_semaforo
+
+        FROM calculo_porcentajes
+        ORDER BY dep_id ASC, dist_id ASC;";
+
+        $query = $this->db->query($sql);
+        return $query->result_array();
+    }
+
+
+    //// Cuadro Nro de cumplimiento Institucional 2027  // Mod Evaluacion POA
+    public function cuadro_consolidado_evaluacion_lista_trimestral_Institucional($trm_id){
+        $sql = "
+                WITH consolidado_distrital AS (
+                    SELECT 
+                        eval.dep_id,
+                        eval.dist_id,
+                        poa.dist_distrital,
+                        eval.trm_id,
+                        COALESCE(SUM(eval.poa_prog), 0) AS poa_prog,
+                        COALESCE(SUM(eval.poa_cumplidos), 0) AS poa_cumplidos
+                    FROM detalle_evaluacion_poa_trimestral eval
+                    INNER JOIN fn_lista_poa_nacional_sp($this->gestion) AS poa 
+                        ON poa.proy_id = eval.proy_id
+                    WHERE eval.g_id = $this->gestion
+                      AND eval.trm_id = $trm_id
+                    GROUP BY 
+                        eval.dep_id,
+                        eval.dist_id,
+                        poa.dist_distrital,
+                        eval.trm_id
+                ),
+                porcentajes_distrital AS (
+                    SELECT 
+                        dist_id,
+                        poa_prog,
+                        CASE 
+                            WHEN poa_prog = 0 THEN 0.00 
+                            ELSE ROUND((poa_cumplidos * 100.0) / poa_prog, 2) 
+                        END AS porc_cump
+                    FROM consolidado_distrital
+                ),
+                conteos_parametros AS (
+                    SELECT 
+                        COUNT(dist_id) AS total,
+
+                        -- Conteo exacto por cada parámetro de calificación
+                        COUNT(*) FILTER (WHERE poa_prog > 0 AND porc_cump >= 100.00) AS optimo,
+                        COUNT(*) FILTER (WHERE poa_prog > 0 AND porc_cump > 75.00 AND porc_cump < 100.00) AS bueno,
+                        COUNT(*) FILTER (WHERE poa_prog > 0 AND porc_cump > 50.00 AND porc_cump <= 75.00) AS regular,
+                        COUNT(*) FILTER (WHERE poa_prog >= 0 AND porc_cump >= 0.00 AND porc_cump <= 50.00) AS insatisfactorio
+                    FROM porcentajes_distrital
+                )
+                SELECT 
+                    total,
+                    optimo,
+                    bueno,
+                    regular,
+                    insatisfactorio,
+
+                    -- Porcentajes calculados sobre el total
+                    CASE WHEN total = 0 THEN 0.00 ELSE ROUND((optimo * 100.0) / total, 2) END AS porc_optimo,
+                    CASE WHEN total = 0 THEN 0.00 ELSE ROUND((bueno * 100.0) / total, 2) END AS porc_bueno,
+                    CASE WHEN total = 0 THEN 0.00 ELSE ROUND((regular * 100.0) / total, 2) END AS porc_regular,
+                    CASE WHEN total = 0 THEN 0.00 ELSE ROUND((insatisfactorio * 100.0) / total, 2) END AS porc_insatisfactorio
+
+                FROM conteos_parametros;";
+
+        $query = $this->db->query($sql);
+        return $query->result_array();
+    }
+
+    //// lista consolidado de Evaluacion por Programa Institucional 2027 - lista de programas // Mod Evaluacion POA
+    public function lista_consolidado_evaluacion_programas_trimestral_Institucional($trm_id){
+        $sql = "
+        WITH consolidado_proyecto AS (
+            SELECT 
+                poa.aper_programa,
+                eval.trm_id,
+                COALESCE(SUM(eval.poa_prog), 0) AS poa_prog,
+                COALESCE(SUM(eval.poa_cumplidos), 0) AS poa_cumplidos,
+                COALESCE(SUM(eval.poa_proceso), 0) AS poa_proceso,
+                COALESCE(SUM(eval.poa_no_cumplidos), 0) AS poa_no_cumplidos
+            FROM detalle_evaluacion_poa_trimestral eval
+            INNER JOIN fn_lista_poa_nacional_sp($this->gestion) AS poa ON poa.proy_id = eval.proy_id
+            WHERE eval.g_id = $this->gestion
+              AND eval.trm_id = $trm_id
+            GROUP BY 
+              
+                poa.aper_programa,
+                eval.trm_id
+        ),
+        calculo_porcentajes AS (
+            SELECT 
+                *,
+                CASE WHEN poa_prog = 0 THEN 0.00 ELSE ROUND((poa_cumplidos * 100.0) / poa_prog, 2) END AS porcentaje_cumplimiento,
+                CASE WHEN poa_prog = 0 THEN 0.00 ELSE ROUND((poa_proceso * 100.0) / poa_prog, 2) END AS porcentaje_proceso,
+                CASE WHEN poa_prog = 0 THEN 0.00 ELSE ROUND((poa_no_cumplidos * 100.0) / poa_prog, 2) END AS porcentaje_no_cumplimiento,
+                CASE WHEN poa_prog = 0 THEN 0.00 ELSE ROUND(((poa_proceso + poa_no_cumplidos) * 100.0) / poa_prog, 2) END AS porcentaje_no_cumplimiento_total
+            FROM consolidado_proyecto
+        )
+        SELECT 
+            trm_id,
+            aper_programa,
+            poa_prog,
+            poa_cumplidos,
+            poa_proceso,
+            poa_no_cumplidos,
+            porcentaje_cumplimiento,
+            porcentaje_proceso,
+            porcentaje_no_cumplimiento,
+            porcentaje_no_cumplimiento_total,
+
+            -- Nombre del Trimestre
+            CASE trm_id
+                WHEN 1 THEN 'PRIMER TRIMESTRE'
+                WHEN 2 THEN 'SEGUNDO TRIMESTRE'
+                WHEN 3 THEN 'TERCER TRIMESTRE'
+                WHEN 4 THEN 'CUARTO TRIMESTRE'
+                ELSE 'SIN RANGO'
+            END AS trimestre,
+
+            -- Matriz de Parámetros Calibrada (Rangos continuos sin vacíos decimales)
+            CASE 
+                WHEN poa_prog = 0 THEN 'SIN PROGRAMACIÓN (0%)'
+                WHEN porcentaje_cumplimiento >= 0.00 AND porcentaje_cumplimiento <= 50.00 THEN 'INSATISFACTORIO (0% - 50%)'
+                WHEN porcentaje_cumplimiento > 50.00 AND porcentaje_cumplimiento <= 75.00 THEN 'REGULAR (51% - 75%)'
+                WHEN porcentaje_cumplimiento > 75.00 AND porcentaje_cumplimiento < 100.00 THEN 'BUENO (76% - 99%)'
+                WHEN porcentaje_cumplimiento >= 100.00 THEN 'ÓPTIMO (100%)'
+                ELSE 'SIN RANGO'
+            END AS parametro,
+
+            -- Colores del Semáforo Nativos
+            CASE 
+                WHEN poa_prog = 0 OR porcentaje_cumplimiento <= 50.00 THEN 'danger'
+                WHEN porcentaje_cumplimiento > 50.00 AND porcentaje_cumplimiento <= 75.00 THEN 'warning'
+                WHEN porcentaje_cumplimiento > 75.00 AND porcentaje_cumplimiento < 100.00 THEN 'info'
+                WHEN porcentaje_cumplimiento >= 100.00 THEN 'success'
+                ELSE 'danger'
+            END AS color_semaforo
+
+        FROM calculo_porcentajes
+        ORDER BY aper_programa ASC;";
+
+        $query = $this->db->query($sql);
+        return $query->result_array();
+    }
+
+
+    //// Cuadro consolidado de Evaluacion por Programas Institucional 2027 - lista de programas // Mod Evaluacion POA
+    public function cuadro_consolidado_evaluacion_programas_trimestral_Institucional($trm_id){
+        $sql = "
+              WITH consolidado_programa AS (
+                SELECT 
+                    poa.aper_programa,
+                    eval.trm_id,
+                    COALESCE(SUM(eval.poa_prog), 0) AS poa_prog,
+                    COALESCE(SUM(eval.poa_cumplidos), 0) AS poa_cumplidos
+                FROM detalle_evaluacion_poa_trimestral eval
+                INNER JOIN fn_lista_poa_nacional_sp($this->gestion) AS poa ON poa.proy_id = eval.proy_id
+                WHERE eval.g_id = $this->gestion
+                  AND eval.trm_id = $trm_id
+                GROUP BY 
+                    poa.aper_programa,
+                    eval.trm_id
+            ),
+            porcentajes_programa AS (
+                SELECT 
+                    aper_programa,
+                    poa_prog,
+                    CASE 
+                        WHEN poa_prog = 0 THEN 0.00 
+                        ELSE ROUND((poa_cumplidos * 100.0) / poa_prog, 2) 
+                    END AS porc_cump
+                FROM consolidado_programa
+            ),
+            conteos_parametros AS (
+                SELECT 
+                    COUNT(aper_programa) AS total,
+
+                    -- Conteo exacto de programas por cada parámetro de calificación
+                    COUNT(*) FILTER (WHERE poa_prog > 0 AND porc_cump >= 100.00) AS optimo,
+                    COUNT(*) FILTER (WHERE poa_prog > 0 AND porc_cump > 75.00 AND porc_cump < 100.00) AS bueno,
+                    COUNT(*) FILTER (WHERE poa_prog > 0 AND porc_cump > 50.00 AND porc_cump <= 75.00) AS regular,
+                    COUNT(*) FILTER (WHERE poa_prog >= 0 AND porc_cump >= 0.00 AND porc_cump <= 50.00) AS insatisfactorio
+                FROM porcentajes_programa
+                
+            )
+            SELECT 
+                total,
+
+                -- Cantidades absolutas
+                optimo,
+                bueno,
+                regular,
+                insatisfactorio,
+
+                -- Porcentajes para el gráfico de pastel
+                CASE WHEN total = 0 THEN 0.00 ELSE ROUND((optimo * 100.0) / total, 2) END AS porc_optimo,
+                CASE WHEN total = 0 THEN 0.00 ELSE ROUND((bueno * 100.0) / total, 2) END AS porc_bueno,
+                CASE WHEN total = 0 THEN 0.00 ELSE ROUND((regular * 100.0) / total, 2) END AS porc_regular,
+                CASE WHEN total = 0 THEN 0.00 ELSE ROUND((insatisfactorio * 100.0) / total, 2) END AS porc_insatisfactorio
+
+            FROM conteos_parametros;";
+
+
+        $query = $this->db->query($sql);
+        return $query->result_array();
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    ////  REGIONAL
     //// Cuadro consolidado de Evaluacion por Regional 2027 // Mod Evaluacion POA
     public function lista_consolidado_evaluacion_trimestral_Regional($dep_id){
         $sql = "
@@ -691,7 +993,80 @@ class Model_evaluacionpoa extends CI_Model{
     }
 
 
-    //// Cuadro consolidado de Evaluacion por Regional 2027 - lista de programas // Mod Evaluacion POA
+    //// Cuadro Nro de cumplimiento por Regional 2027 - lista de unidades // Mod Evaluacion POA
+    public function cuadro_consolidado_evaluacion_lista_trimestral_Regional($dep_id,$trm_id){
+        $sql = "
+        WITH consolidado_proyecto AS (
+            SELECT 
+                eval.dep_id,
+                poa.dep_departamento,
+                eval.proy_id,
+                eval.trm_id,
+                COALESCE(SUM(eval.poa_prog), 0) AS poa_prog,
+                COALESCE(SUM(eval.poa_cumplidos), 0) AS poa_cumplidos
+            FROM detalle_evaluacion_poa_trimestral eval
+            INNER JOIN fn_lista_poa_nacional_sp($this->gestion) AS poa ON poa.proy_id = eval.proy_id
+            WHERE eval.g_id = $this->gestion
+              AND eval.trm_id = $trm_id
+              AND eval.dep_id = $dep_id
+            GROUP BY 
+                eval.dep_id, 
+                poa.dep_departamento, 
+                eval.proy_id, 
+                eval.trm_id
+        ),
+        porcentajes_proyecto AS (
+            SELECT 
+                dep_id,
+                dep_departamento,
+                proy_id,
+                poa_prog,
+                CASE 
+                    WHEN poa_prog = 0 THEN 0.00 
+                    ELSE ROUND((poa_cumplidos * 100.0) / poa_prog, 2) 
+                END AS porc_cump
+            FROM consolidado_proyecto
+        ),
+        conteos_parametros AS (
+            SELECT 
+                dep_id,
+                UPPER(dep_departamento) AS regional,
+                COUNT(proy_id) AS total,
+
+                -- Conteo exacto por cada parámetro de calificación
+                COUNT(*) FILTER (WHERE poa_prog > 0 AND porc_cump >= 100.00) AS optimo,
+                COUNT(*) FILTER (WHERE poa_prog > 0 AND porc_cump > 75.00 AND porc_cump < 100.00) AS bueno,
+                COUNT(*) FILTER (WHERE poa_prog > 0 AND porc_cump > 50.00 AND porc_cump <= 75.00) AS regular,
+                COUNT(*) FILTER (WHERE poa_prog >= 0 AND porc_cump >= 0.00 AND porc_cump <= 50.00) AS insatisfactorio
+            FROM porcentajes_proyecto
+            GROUP BY dep_id, dep_departamento
+        )
+        SELECT 
+            dep_id,
+            regional,
+            total,
+
+            -- Cantidades absolutas
+            optimo,
+            bueno,
+            regular,
+            insatisfactorio,
+
+            -- Porcentajes para el gráfico de pastel (con control de división por cero)
+            CASE WHEN total = 0 THEN 0.00 ELSE ROUND((optimo * 100.0) / total, 2) END AS porc_optimo,
+            CASE WHEN total = 0 THEN 0.00 ELSE ROUND((bueno * 100.0) / total, 2) END AS porc_bueno,
+            CASE WHEN total = 0 THEN 0.00 ELSE ROUND((regular * 100.0) / total, 2) END AS porc_regular,
+            CASE WHEN total = 0 THEN 0.00 ELSE ROUND((insatisfactorio * 100.0) / total, 2) END AS porc_insatisfactorio
+
+        FROM conteos_parametros
+        ORDER BY dep_id ASC;";
+
+        $query = $this->db->query($sql);
+        return $query->result_array();
+    }
+
+
+    //// lista consolidado de Evaluacion por Programa Regional 2027 - lista de programas // Mod Evaluacion POA
     public function lista_consolidado_evaluacion_programas_trimestral_Regional($dep_id,$trm_id){
         $sql = "
         WITH consolidado_proyecto AS (
@@ -771,6 +1146,78 @@ class Model_evaluacionpoa extends CI_Model{
     }
 
 
+    //// Cuadro consolidado de Evaluacion por Programas por Regional 2027 - lista de programas // Mod Evaluacion POA
+    public function cuadro_consolidado_evaluacion_programas_trimestral_Regional($dep_id,$trm_id){
+        $sql = "
+            WITH consolidado_programa AS (
+                SELECT 
+                    eval.dep_id,
+                    poa.dep_departamento,
+                    poa.aper_programa,
+                    eval.trm_id,
+                    COALESCE(SUM(eval.poa_prog), 0) AS poa_prog,
+                    COALESCE(SUM(eval.poa_cumplidos), 0) AS poa_cumplidos
+                FROM detalle_evaluacion_poa_trimestral eval
+                INNER JOIN fn_lista_poa_nacional_sp(" . intval($this->gestion) . ") AS poa ON poa.proy_id = eval.proy_id
+                WHERE eval.dep_id = " . intval($dep_id) . "
+                  AND eval.g_id = " . intval($this->gestion) . "
+                  AND eval.trm_id = " . intval($trm_id) . "
+                GROUP BY 
+                    eval.dep_id, 
+                    poa.dep_departamento,
+                    poa.aper_programa,
+                    eval.trm_id
+            ),
+            porcentajes_programa AS (
+                SELECT 
+                    dep_id,
+                    dep_departamento,
+                    aper_programa,
+                    poa_prog,
+                    CASE 
+                        WHEN poa_prog = 0 THEN 0.00 
+                        ELSE ROUND((poa_cumplidos * 100.0) / poa_prog, 2) 
+                    END AS porc_cump
+                FROM consolidado_programa
+            ),
+            conteos_parametros AS (
+                SELECT 
+                    dep_id,
+                    UPPER(dep_departamento) AS regional,
+                    COUNT(aper_programa) AS total,
+
+                    -- Conteo exacto de programas por cada parámetro de calificación
+                    COUNT(*) FILTER (WHERE poa_prog > 0 AND porc_cump >= 100.00) AS optimo,
+                    COUNT(*) FILTER (WHERE poa_prog > 0 AND porc_cump > 75.00 AND porc_cump < 100.00) AS bueno,
+                    COUNT(*) FILTER (WHERE poa_prog > 0 AND porc_cump > 50.00 AND porc_cump <= 75.00) AS regular,
+                    COUNT(*) FILTER (WHERE poa_prog >= 0 AND porc_cump >= 0.00 AND porc_cump <= 50.00) AS insatisfactorio
+                FROM porcentajes_programa
+                GROUP BY dep_id, dep_departamento
+            )
+            SELECT 
+                dep_id,
+                regional,
+                total,
+
+                -- Cantidades absolutas
+                optimo,
+                bueno,
+                regular,
+                insatisfactorio,
+
+                -- Porcentajes para el gráfico de pastel
+                CASE WHEN total = 0 THEN 0.00 ELSE ROUND((optimo * 100.0) / total, 2) END AS porc_optimo,
+                CASE WHEN total = 0 THEN 0.00 ELSE ROUND((bueno * 100.0) / total, 2) END AS porc_bueno,
+                CASE WHEN total = 0 THEN 0.00 ELSE ROUND((regular * 100.0) / total, 2) END AS porc_regular,
+                CASE WHEN total = 0 THEN 0.00 ELSE ROUND((insatisfactorio * 100.0) / total, 2) END AS porc_insatisfactorio
+
+            FROM conteos_parametros
+            ORDER BY dep_id ASC;";
+
+
+        $query = $this->db->query($sql);
+        return $query->result_array();
+    }
 
 
 
@@ -958,6 +1405,79 @@ class Model_evaluacionpoa extends CI_Model{
     }
 
 
+    //// Cuadro Nro de cumplimiento por Distrital 2027 - lista de unidades // Mod Evaluacion POA
+    public function cuadro_consolidado_evaluacion_lista_trimestral_Distrital($dist_id,$trm_id){
+        $sql = "
+            WITH consolidado_proyecto AS (
+                SELECT 
+                    eval.dist_id,
+                    poa.dist_distrital,
+                    eval.proy_id,
+                    eval.trm_id,
+                    COALESCE(SUM(eval.poa_prog), 0) AS poa_prog,
+                    COALESCE(SUM(eval.poa_cumplidos), 0) AS poa_cumplidos
+                FROM detalle_evaluacion_poa_trimestral eval
+                INNER JOIN fn_lista_poa_nacional_sp(" . intval($this->gestion) . ") AS poa ON poa.proy_id = eval.proy_id
+                WHERE eval.g_id = " . intval($this->gestion) . "
+                  AND eval.trm_id = " . intval($trm_id) . "
+                  AND eval.dist_id = " . intval($dist_id) . "
+                GROUP BY 
+                    eval.dist_id, 
+                    poa.dist_distrital, 
+                    eval.proy_id, 
+                    eval.trm_id
+            ),
+            porcentajes_proyecto AS (
+                SELECT 
+                    dist_id,
+                    dist_distrital,
+                    proy_id,
+                    poa_prog,
+                    CASE 
+                        WHEN poa_prog = 0 THEN 0.00 
+                        ELSE ROUND((poa_cumplidos * 100.0) / poa_prog, 2) 
+                    END AS porc_cump
+                FROM consolidado_proyecto
+            ),
+            conteos_parametros AS (
+                SELECT 
+                    dist_id,
+                    UPPER(dist_distrital) AS distrital,
+                    COUNT(proy_id) AS total,
+
+                    -- Conteo exacto por cada parámetro de calificación
+                    COUNT(*) FILTER (WHERE poa_prog > 0 AND porc_cump >= 100.00) AS optimo,
+                    COUNT(*) FILTER (WHERE poa_prog > 0 AND porc_cump > 75.00 AND porc_cump < 100.00) AS bueno,
+                    COUNT(*) FILTER (WHERE poa_prog > 0 AND porc_cump > 50.00 AND porc_cump <= 75.00) AS regular,
+                    COUNT(*) FILTER (WHERE poa_prog >= 0 AND porc_cump >= 0.00 AND porc_cump <= 50.00) AS insatisfactorio
+                FROM porcentajes_proyecto
+                GROUP BY dist_id, dist_distrital
+            )
+            SELECT 
+                dist_id,
+                distrital,
+                total,
+
+                -- Cantidades absolutas
+                optimo,
+                bueno,
+                regular,
+                insatisfactorio,
+
+                -- Porcentajes para el gráfico de pastel (con control de división por cero)
+                CASE WHEN total = 0 THEN 0.00 ELSE ROUND((optimo * 100.0) / total, 2) END AS porc_optimo,
+                CASE WHEN total = 0 THEN 0.00 ELSE ROUND((bueno * 100.0) / total, 2) END AS porc_bueno,
+                CASE WHEN total = 0 THEN 0.00 ELSE ROUND((regular * 100.0) / total, 2) END AS porc_regular,
+                CASE WHEN total = 0 THEN 0.00 ELSE ROUND((insatisfactorio * 100.0) / total, 2) END AS porc_insatisfactorio
+
+            FROM conteos_parametros
+            ORDER BY dist_id ASC;";
+
+        $query = $this->db->query($sql);
+        return $query->result_array();
+    }
+
+
     //// Cuadro consolidado de Evaluacion por distrital 2027 - lista de programas // Mod Evaluacion POA
     public function lista_consolidado_evaluacion_programas_trimestral_Distrital($dist_id,$trm_id){
         $sql = "
@@ -1038,12 +1558,77 @@ class Model_evaluacionpoa extends CI_Model{
     }
 
 
+    //// Cuadro consolidado de Evaluacion por Programas por distrital 2027 - lista de programas // Mod Evaluacion POA
+    public function cuadro_consolidado_evaluacion_programas_trimestral_Distrital($dist_id,$trm_id){
+        $sql = "
+        WITH consolidado_programa AS (
+            SELECT 
+                eval.dist_id,
+                poa.dist_distrital,
+                poa.aper_programa,
+                eval.trm_id,
+                COALESCE(SUM(eval.poa_prog), 0) AS poa_prog,
+                COALESCE(SUM(eval.poa_cumplidos), 0) AS poa_cumplidos
+            FROM detalle_evaluacion_poa_trimestral eval
+            INNER JOIN fn_lista_poa_nacional_sp($this->gestion) AS poa ON poa.proy_id = eval.proy_id
+            WHERE eval.dist_id = $dist_id
+              AND eval.g_id = $this->gestion
+              AND eval.trm_id = $trm_id
+            GROUP BY 
+                eval.dist_id, 
+                poa.dist_distrital,
+                poa.aper_programa,
+                eval.trm_id
+        ),
+        porcentajes_programa AS (
+            SELECT 
+                dist_id,
+                dist_distrital,
+                aper_programa,
+                poa_prog,
+                CASE 
+                    WHEN poa_prog = 0 THEN 0.00 
+                    ELSE ROUND((poa_cumplidos * 100.0) / poa_prog, 2) 
+                END AS porc_cump
+            FROM consolidado_programa
+        ),
+        conteos_parametros AS (
+            SELECT 
+                dist_id,
+                UPPER(dist_distrital) AS distrital,
+                COUNT(aper_programa) AS total,
 
+                -- Conteo exacto de programas por cada parámetro de calificación
+                COUNT(*) FILTER (WHERE poa_prog > 0 AND porc_cump >= 100.00) AS optimo,
+                COUNT(*) FILTER (WHERE poa_prog > 0 AND porc_cump > 75.00 AND porc_cump < 100.00) AS bueno,
+                COUNT(*) FILTER (WHERE poa_prog > 0 AND porc_cump > 50.00 AND porc_cump <= 75.00) AS regular,
+                COUNT(*) FILTER (WHERE poa_prog >= 0 AND porc_cump >= 0.00 AND porc_cump <= 50.00) AS insatisfactorio
+            FROM porcentajes_programa
+            GROUP BY dist_id, dist_distrital
+        )
+        SELECT 
+            dist_id,
+            distrital,
+            total,
 
+            -- Cantidades absolutas
+            optimo,
+            bueno,
+            regular,
+            insatisfactorio,
 
+            -- Porcentajes para el gráfico de pastel
+            CASE WHEN total = 0 THEN 0.00 ELSE ROUND((optimo * 100.0) / total, 2) END AS porc_optimo,
+            CASE WHEN total = 0 THEN 0.00 ELSE ROUND((bueno * 100.0) / total, 2) END AS porc_bueno,
+            CASE WHEN total = 0 THEN 0.00 ELSE ROUND((regular * 100.0) / total, 2) END AS porc_regular,
+            CASE WHEN total = 0 THEN 0.00 ELSE ROUND((insatisfactorio * 100.0) / total, 2) END AS porc_insatisfactorio
 
+        FROM conteos_parametros
+        ORDER BY dist_id ASC;";
 
-
+        $query = $this->db->query($sql);
+        return $query->result_array();
+    }
 
 
 }
