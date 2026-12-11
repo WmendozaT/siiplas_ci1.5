@@ -423,13 +423,13 @@ $route['mis_solicitudes_cpoa/(:any)'] = 'ejecucion/ccertificacion_poa/mis_solici
 
 
 /*-- Aprobar Solicitud Certificacion POA ---*/
-$route['ejec/mis_solicitudes_certpoa'] = 'ejecucion/ccertificacion_poa/ver_mis_solicitudes_certpoa';  ///// VER MIS SOLICITUDES DE CERTIFICACION POA
+//$route['ejec/mis_solicitudes_certpoa'] = 'ejecucion/ccertificacion_poa/ver_mis_solicitudes_certpoa';  ///// VER MIS SOLICITUDES DE CERTIFICACION POA
 $route['reporte_solicitud_poa_aprobado/(:any)'] = 'ejecucion/ccertificacion_poa/reporte_solicitud_probado_certpoa/$1';  /// REPORTE SOLICITUD CERTIFICADO POA (APROBADO)
 
 //====== REPORTE EVALUACION POA 
 /*---------- EVALUACION POA INSTITUCIONAL FORM 4  a borrar ----------*/
 //$route['menu_eval_poa'] = 'reporte_evalform4/crep_evalinstitucional/menu_eval_poa';  /// MENU EVALUACION POA 
-$route['rep_eval_poa/iframe_rep_evaluacionpoa/(:any)'] = 'reporte_evalform4/crep_evalinstitucional/iframe_evaluacion_poa/$1/$2/$3';  /// IFRAME NACIONA, REGIONAL, DISTRITAL 2021
+//$route['rep_eval_poa/iframe_rep_evaluacionpoa/(:any)'] = 'reporte_evalform4/crep_evalinstitucional/iframe_evaluacion_poa/$1/$2/$3';  /// IFRAME NACIONA, REGIONAL, DISTRITAL 2021
 
 $route['menu_eval_poa'] = 'reporte_evalform4/crep_evalform4/menu_eval_poa';  /// MENU EVALUACION POA 2027
 

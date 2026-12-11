@@ -1737,7 +1737,7 @@ class Programacionpoa extends CI_Controller{
     $titulo_rep = '';
     $titulo_form = '';
     $estado = '';
-        if ($datos_poa[0]['aper_proy_estado'] == 1) {
+        if ($datos_prog_bolsa[0]['aper_proy_estado'] == 1) {
             $estado = '(ANTEPROYECTO)';
         } 
         $titulo_rep  = 'REQUERIMIENTOS ' . $estado;

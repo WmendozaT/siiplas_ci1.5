@@ -60,12 +60,9 @@ class C_consultas extends CI_Controller {
     //// CONSULTA POA A NIVEL NACIONAL
     public function consulta_poa_nacional(){
       $data['menu']=$this->genera_informacion->menu(10);
-      //$data['list']=$this->menu_nacional();
       $data['style']=$this->genera_informacion->style();
       $data['tmes']=$this->model_evaluacion->trimestre(); /// Datos del Trimestre
 
-      //$data['mensaje']='<div class="jumbotron"><h1>RESUMEN POA '.$this->gestion.'</h1><p>Reporte Resumen consolidado de Programación POA a nivel Regional, segun la siguiente Clasificación :</p><ol style="font-size:16px;"><li>Genera informacion de Programación, Modificacion, Evaluación y Certificacion POA, segun el tipo de Gasto</li><li>Genera Reporte Consolidado del Fornulario N° 4 (Actividades) por Regional.</li><li>Genera Reporte Consolidado del Fornulario N° 5 (requerimientos) por Regional.</li><li>Genera el listado de Certificaciones POA por Regional.</li><li>Genera Informacion sobre la Evaluación POA a nivel Regional</li></ol></div>';
-      
       $data['formulario'] = '
       ' . $this->menu_nacional() . '
       <article class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
@@ -200,7 +197,6 @@ class C_consultas extends CI_Controller {
           $salida.= "<option value='2'>2.- CONSOLIDADO FORMULARIO 4 (ACTIVIDADES)</option>";
           $salida.= "<option value='3'>3.- CONSOLIDADO FORMULARIO 5 (REQUERIMIENTOS)</option>";
           $salida.= "<option value='4'>4.- LISTA DE CERTIFICACIONES POA</option>";
-          $salida.= "<option value='5'>5.- CUADRO DE EVALUACION POA REGIONAL</option>";
 
         echo $salida; 
         //return $salida;
@@ -333,18 +329,13 @@ class C_consultas extends CI_Controller {
                         <li><a href="javascript:abreVentana(\'' . site_url("me/rep_form2/10") . '\');" title="REPORTE FORM 2 - OFICINA CENTRAL" style="font-weight: bold;"><i class="fa fa-building text-success"></i> OFICINA CENTRAL</a></li>
                     </ul>
                 </div>
-            </div>
-
-            <!-- BLOQUE DERECHO: ACCIÓN DE SALIDA DE MÓDULO -->
-            <div>
                 <a href="' . site_url("admin/dashboard") . '" 
                    class="btn btn-danger btn-sm" 
                    style="font-weight: bold; box-shadow: 0 1px 2px rgba(0,0,0,0.1); padding-left: 15px; padding-right: 15px;" 
                    title="VOLVER ATRÁS AL MENÚ PRINCIPAL">
-                    <i class="fa fa-arrow-left"></i> SALIR
+                    SALIR
                 </a>
             </div>
-            
         </div>
     </div>
 </article>';
@@ -517,9 +508,6 @@ class C_consultas extends CI_Controller {
         elseif ($tp_rep==4) {
           $salida=$this->genera_informacion->lista_certificaciones_poa($dep_id,$tp_id);
         }
-        elseif ($tp_rep==5) {
-          $salida='<hr><center><iframe id="ipdf" width="99%" height="1000px;" src="'.base_url().'index.php/rep_eval_poa/iframe_rep_evaluacionpoa/'.$dep_id.'/0/'.$tp_id.'"></iframe></center>';
-        }
 
         //$lista=$this->lista_certificaciones_poa($dist_id,$tp_id);
         $result = array(
@@ -569,6 +557,7 @@ class C_consultas extends CI_Controller {
         $cites_form5=$this->model_modrequerimiento->list_cites_requerimientos_proy($proy_id);
 
         $cites_form4=$this->model_modfisica->list_cites_modpoa_form4($proy_id);
+
 
         if($this->fun_id==399){
            $tabla.='
@@ -634,35 +623,18 @@ class C_consultas extends CI_Controller {
               <tbody>';
               $nro=0;
               foreach($cites_form4 as $cit){
-                if($cit['tp_reporte']==0){
-                    $ca=$this->model_modfisica->operaciones_adicionados($cit['cite_id']);
-                    $cm=$this->model_modfisica->operaciones_modificados($cit['cite_id']);
-                    $cd=$this->model_modfisica->operaciones_eliminados($cit['cite_id']);
-
-                    if(count($ca)!=0 || count($cm)!=0 || count($cd)!=0){
-                      $nro++;
-                      $tabla .='<tr>';
-                        $tabla .='<td align="center">'.$nro.'</td>';
-                        $tabla .='<td><b>'.$cit['cite_nota'].'</b></td>';
-                        $tabla .='<td align="center">'.date('d/m/Y',strtotime($cit['cite_fecha'])).'</td>';
-                        $tabla .='<td></td>';
-                        $tabla .='<td>'.$cit['com_componente'].'</td>';
-                        $tabla .='<td align=center><a href="'.site_url("").'/mod/reporte_modfis/'.$cit['cite_id'].'" target=_blank title="REPORTE CITES - MODIFICACION DE ACTIVIDADES"><img src="'.base_url().'assets/ifinal/requerimiento.png" WIDTH="25" HEIGHT="25"/></a></td>';
-                        //$tabla .='<td align=center><a href="javascript:abreVentana(\''.site_url("").'/mod/reporte_modfis/'.$cit['cite_id'].'\');" title="REPORTE CITES - MODIFICACION DE ACTIVIDADES"><img src="'.base_url().'assets/ifinal/requerimiento.png" WIDTH="25" HEIGHT="25"/></a></td>';
-                      $tabla .='</tr>';
-                    }
-                }
-                else{
-                    $nro++;
-                    $tabla .='<tr>';
-                      $tabla .='<td align="center">'.$nro.'</td>';
-                      $tabla .='<td><b>'.$cit['cite_nota'].'</b></td>';
-                      $tabla .='<td align="center">'.date('d/m/Y',strtotime($cit['cite_fecha'])).'</td>';
-                      $tabla .='<td></td>';
-                      $tabla .='<td>'.$cit['com_componente'].'</td>';
-                      $tabla .='<td align=center><a href="javascript:abreVentana(\''.site_url("").'/mod/reporte_modfis/'.$cit['cite_id'].'\');" title="REPORTE CITES - MODIFICACION DE OPERACIONES"><img src="'.base_url().'assets/ifinal/requerimiento.png" WIDTH="25" HEIGHT="25"/></a></td>';
-                    $tabla .='</tr>';
-                }
+                  $nro++;
+                  $citeId = $cit['cite_id'];
+                  $urlReporte = site_url("mod/reporte_modfis/".$citeId);
+                  
+                  $tabla .= '<tr>';
+                  $tabla .= '<td align="center">'.$nro.'</td>';
+                  $tabla .= '<td><b>'.htmlspecialchars($cit['cite_nota']).'</b></td>';
+                  $tabla .= '<td align="center">'.date('d/m/Y', strtotime($cit['cite_fecha'])).'</td>';
+                  $tabla .= '<td><b>'.htmlspecialchars($cit['cite_codigo']).'</b></td>';
+                  $tabla .= '<td>'.htmlspecialchars($cit['com_componente']).'</td>';
+                  $tabla .= '<td align="center"><a href="javascript:abreVentana(\''.$urlReporte.'\');" title="REPORTE"><img src="'.base_url('assets/ifinal/requerimiento.png').'" width="25" height="25"/></a></td>';
+                  $tabla .= '</tr>';
               }
               $tabla.='
               </tbody>

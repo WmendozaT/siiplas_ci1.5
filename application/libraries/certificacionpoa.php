@@ -520,174 +520,174 @@ class Certificacionpoa extends CI_Controller{
 
   ///// UNIDAD RESPONSABLE
   //// SELECCION DE FORMULARIO N 4 PARA SELECCIONAR REQUERIMIENTOS 
-  public function select_mis_productos($com_id,$titulo,$tp){
-    /// tp : 0 (Normal)
-    /// tp : 1 (Prog 72 - Bienes y Servicios)
+  // public function select_mis_productos($com_id,$titulo,$tp){
+  //   /// tp : 0 (Normal)
+  //   /// tp : 1 (Prog 72 - Bienes y Servicios)
 
-    if($tp==0){
-      $productos=$this->model_certificacion->get_operaciones_x_subactividad_ppto($com_id);
-    }
-    else{
-      $productos=$this->model_certificacion->get_operaciones_x_subactividad_ppto_bienes_servicios($com_id);
-    }
+  //   if($tp==0){
+  //     $productos=$this->model_certificacion->get_operaciones_x_subactividad_ppto($com_id);
+  //   }
+  //   else{
+  //     $productos=$this->model_certificacion->get_operaciones_x_subactividad_ppto_bienes_servicios($com_id);
+  //   }
 
-    $tabla='';
-    $tabla='
-      <form class="form-horizontal">
-        <input name="base" type="hidden" value="'.base_url().'">
-        <input name="tp" type="hidden" value="'.$tp.'">
-        <input name="com_id" type="hidden" value="'.$com_id.'">
-        <fieldset>
-          <legend><b>'.$titulo.'</b></legend>
-          <span class="badge bg-color-green" style="font-size: 35px;">Paso 1)</span> <span class="badge bg-color-green" style="font-size: 25px;"> Seleccione la Actividad donde se encuentre alineado el items a Certificar</span><hr>
-          <div class="form-group">
-            <label class="col-md-2 control-label"><b>ACTIVIDAD (FORMULARIO N° 4)</b></label>
-            <div class="col-md-6">
-              <select class="form-control" name="prod_id" id="prod_id">
-                <option value="0">Seleccione Actividad</option>';
-               foreach($productos as $row){
-                  $tabla.='<option value="'.$row['prod_id'].'">'.$row['prod_cod'].'.- '.$row['prod_producto'].'</option>';
-                }
-               $tabla.='
-              </select> 
-            </div>
-          </div>
-        </fieldset>
-      </form>';
-    return $tabla;
-  }
+  //   $tabla='';
+  //   $tabla='
+  //     <form class="form-horizontal">
+  //       <input name="base" type="hidden" value="'.base_url().'">
+  //       <input name="tp" type="hidden" value="'.$tp.'">
+  //       <input name="com_id" type="hidden" value="'.$com_id.'">
+  //       <fieldset>
+  //         <legend><b>'.$titulo.'</b></legend>
+  //         <span class="badge bg-color-green" style="font-size: 35px;">Paso 1)</span> <span class="badge bg-color-green" style="font-size: 25px;"> Seleccione la Actividad donde se encuentre alineado el items a Certificar</span><hr>
+  //         <div class="form-group">
+  //           <label class="col-md-2 control-label"><b>ACTIVIDAD (FORMULARIO N° 4)</b></label>
+  //           <div class="col-md-6">
+  //             <select class="form-control" name="prod_id" id="prod_id">
+  //               <option value="0">Seleccione Actividad</option>';
+  //              foreach($productos as $row){
+  //                 $tabla.='<option value="'.$row['prod_id'].'">'.$row['prod_cod'].'.- '.$row['prod_producto'].'</option>';
+  //               }
+  //              $tabla.='
+  //             </select> 
+  //           </div>
+  //         </div>
+  //       </fieldset>
+  //     </form>';
+  //   return $tabla;
+  // }
 
 
 /*------- LISTA DE REQUERIMIENTOS DISPONIBLES (DIST. UNICA Y DIST.) (2023) ------*/
-  public function list_requerimientos_disponibles_total($cpoa,$tp){
-    /// tp 0: lista de requerimientos por unidad responsable
-    /// tp 1: lista de requerimientos del prog 72 BIENES Y SERVICIOS
+  // public function list_requerimientos_disponibles_total($cpoa,$tp){
+  //   /// tp 0: lista de requerimientos por unidad responsable
+  //   /// tp 1: lista de requerimientos del prog 72 BIENES Y SERVICIOS
 
-    $tabla='';
-    $requerimientos=$this->model_certificacion->list_items_disponibles_paraCertificacion_total($cpoa[0]['prod_id']); /// Lista de Items Disponibles a Certificar
-    $tabla='<style>
-            input[type="checkbox"] {
-              display:inline-block;
-              width:20px;
-              height:20px;
-              margin:-1px 6px 0 0;
-              vertical-align:middle;
-              cursor:pointer;
-            }
-          </style>';
-    $tabla.='
-      <section class="col col-2">
-        <input id="searchTerm" type="text" onkeyup="doSearch()" class="form-control" placeholder="BUSCADOR DE ITEM...."/><br>
-      </section>
-      <table class="table table-bordered" style="width:97%;" align="center" id="datos">
-        <thead >
-          <tr>
-            <th style="width:1%;">#</th>
-            <th style="width:2%;"></th>
-            <th style="width:4%;">PARTIDA</th>
-            <th style="width:16%;">REQUERIMIENTO</th>
-            <th style="width:5%;">UNIDAD DE MEDIDA</th>
-            <th style="width:3%;">CANTIDAD</th>
-            <th style="width:5%;">PRECIO</th>
-            <th style="width:5%;">COSTO TOTAL</th>
-            <th style="width:4.5%;">ENE.</th>
-            <th style="width:4.5%;">FEB.</th>
-            <th style="width:4.5%;">MAR.</th>
-            <th style="width:4.5%;">ABR.</th>
-            <th style="width:4.5%;">MAY.</th>
-            <th style="width:4.5%;">JUN.</th>
-            <th style="width:4.5%;">JUL.</th>
-            <th style="width:4.5%;">AGO.</th>
-            <th style="width:4.5%;">SEPT.</th>
-            <th style="width:4.5%;">OCT.</th>
-            <th style="width:4.5%;">NOV.</th>
-            <th style="width:4.5%;">DIC.</th>
-            <th style="width:8%;">OBSERVACIÓN</th>
-          </tr>
-        </thead>
-        <tbody>';
-        $nro=0;
-        foreach($requerimientos as $row){
-          $monto_certificado=0;$verif=0; $color_tr=''; $tit='';
-              $temp=$this->model_certificacion->get_insumo_programado($row['ins_id']);
-              $nro++;
-              $tabla.='
-              <tr  title='.$row['ins_id'].' id="tr'.$nro.'" >
-                <td>'.$nro.'</td>
-                <td>';
-                  if($temp>1){
-                    $tabla.='<input type="checkbox" name="ins[]" id="check'.$row['ins_id'].'" value="'.$row['ins_id'].'" onclick="seleccionarFila(this.value, this.checked);"/><br>';
-                  }
-                  else{
-                    $tabla.='<input type="checkbox" name="ins[]" id="check'.$row['ins_id'].'" value="'.$row['ins_id'].'" onclick="add_item_cpoa(this.value,'.$cpoa[0]['cpoa_id'].','.$nro.',this.checked);"/><br>';
-                  }
-                $tabla.='
-                <input type="hidden" name="ins'.$row['ins_id'].'" id="ins'.$row['ins_id'].'" value="'.$row['ins_id'].'">
-                </td>
-                <td style="font-size: 17px;" align=center><b>'.$row['par_codigo'].'</b></td>
-                <td style="font-size: 11px;"><b>'.$row['ins_detalle'].'</b></td>
-                <td style="font-size: 11px;">'.$row['ins_unidad_medida'].'</td>
-                <td style="font-size: 11px;" align=right>'.round($row['ins_cant_requerida'],2).'</td>
-                <td style="font-size: 11px;" align=right>'.number_format($row['ins_costo_unitario'], 2, ',', '.').'</td>
-                <td style="font-size: 11px;" align=right>'.number_format($row['ins_costo_total'], 2, ',', '.').'</td>';
-                if($temp>1){
-                  for ($i=1; $i <=12; $i++) {
-                    $color=''; 
-                    $m=$this->model_certificacion->get_insumo_programado_mes($row['ins_id'],$i);
-                    $tabla.='
-                    <td style="width:4.5%;" align=right>
-                      <table align=right border=0>
-                        <tr>
-                          <td>
-                            <div id="m'.$i.''.$row['ins_id'].'" style="display: none; text-align:right" >';
-                            if(count($m)!=0){
-                              if($m[0]['estado_cert']==0){
-                                $tabla.='<input type="checkbox" name="ipm'.$i.''.$row['ins_id'].'" title="Item Seleccionado" value="'.$m[0]['tins_id'].'" onclick="seleccionar_temporalidad(this.value,'.$cpoa[0]['cpoa_id'].',this.checked);"/>';
-                              }
-                              else{
-                                $color='green';
-                              }
-                            }
-                    $tabla.='
-                          </td>
-                          <td style="font-size: 11px;" align=right>';
-                          if(count($m)!=0){
-                            $tabla.='<font color="'.$color.'"><b>'.number_format($m[0]['ipm_fis'], 2, ',', '.').'</b></font>';
-                          }
-                          else{
-                            $tabla.='<b>0,00</b>';
-                          }
-                    $tabla.='
-                          </td>
+  //   $tabla='';
+  //   $requerimientos=$this->model_certificacion->list_items_disponibles_paraCertificacion_total($cpoa[0]['prod_id']); /// Lista de Items Disponibles a Certificar
+  //   $tabla='<style>
+  //           input[type="checkbox"] {
+  //             display:inline-block;
+  //             width:20px;
+  //             height:20px;
+  //             margin:-1px 6px 0 0;
+  //             vertical-align:middle;
+  //             cursor:pointer;
+  //           }
+  //         </style>';
+  //   $tabla.='
+  //     <section class="col col-2">
+  //       <input id="searchTerm" type="text" onkeyup="doSearch()" class="form-control" placeholder="BUSCADOR DE ITEM...."/><br>
+  //     </section>
+  //     <table class="table table-bordered" style="width:97%;" align="center" id="datos">
+  //       <thead >
+  //         <tr>
+  //           <th style="width:1%;">#</th>
+  //           <th style="width:2%;"></th>
+  //           <th style="width:4%;">PARTIDA</th>
+  //           <th style="width:16%;">REQUERIMIENTO</th>
+  //           <th style="width:5%;">UNIDAD DE MEDIDA</th>
+  //           <th style="width:3%;">CANTIDAD</th>
+  //           <th style="width:5%;">PRECIO</th>
+  //           <th style="width:5%;">COSTO TOTAL</th>
+  //           <th style="width:4.5%;">ENE.</th>
+  //           <th style="width:4.5%;">FEB.</th>
+  //           <th style="width:4.5%;">MAR.</th>
+  //           <th style="width:4.5%;">ABR.</th>
+  //           <th style="width:4.5%;">MAY.</th>
+  //           <th style="width:4.5%;">JUN.</th>
+  //           <th style="width:4.5%;">JUL.</th>
+  //           <th style="width:4.5%;">AGO.</th>
+  //           <th style="width:4.5%;">SEPT.</th>
+  //           <th style="width:4.5%;">OCT.</th>
+  //           <th style="width:4.5%;">NOV.</th>
+  //           <th style="width:4.5%;">DIC.</th>
+  //           <th style="width:8%;">OBSERVACIÓN</th>
+  //         </tr>
+  //       </thead>
+  //       <tbody>';
+  //       $nro=0;
+  //       foreach($requerimientos as $row){
+  //         $monto_certificado=0;$verif=0; $color_tr=''; $tit='';
+  //             $temp=$this->model_certificacion->get_insumo_programado($row['ins_id']);
+  //             $nro++;
+  //             $tabla.='
+  //             <tr  title='.$row['ins_id'].' id="tr'.$nro.'" >
+  //               <td>'.$nro.'</td>
+  //               <td>';
+  //                 if($temp>1){
+  //                   $tabla.='<input type="checkbox" name="ins[]" id="check'.$row['ins_id'].'" value="'.$row['ins_id'].'" onclick="seleccionarFila(this.value, this.checked);"/><br>';
+  //                 }
+  //                 else{
+  //                   $tabla.='<input type="checkbox" name="ins[]" id="check'.$row['ins_id'].'" value="'.$row['ins_id'].'" onclick="add_item_cpoa(this.value,'.$cpoa[0]['cpoa_id'].','.$nro.',this.checked);"/><br>';
+  //                 }
+  //               $tabla.='
+  //               <input type="hidden" name="ins'.$row['ins_id'].'" id="ins'.$row['ins_id'].'" value="'.$row['ins_id'].'">
+  //               </td>
+  //               <td style="font-size: 17px;" align=center><b>'.$row['par_codigo'].'</b></td>
+  //               <td style="font-size: 11px;"><b>'.$row['ins_detalle'].'</b></td>
+  //               <td style="font-size: 11px;">'.$row['ins_unidad_medida'].'</td>
+  //               <td style="font-size: 11px;" align=right>'.round($row['ins_cant_requerida'],2).'</td>
+  //               <td style="font-size: 11px;" align=right>'.number_format($row['ins_costo_unitario'], 2, ',', '.').'</td>
+  //               <td style="font-size: 11px;" align=right>'.number_format($row['ins_costo_total'], 2, ',', '.').'</td>';
+  //               if($temp>1){
+  //                 for ($i=1; $i <=12; $i++) {
+  //                   $color=''; 
+  //                   $m=$this->model_certificacion->get_insumo_programado_mes($row['ins_id'],$i);
+  //                   $tabla.='
+  //                   <td style="width:4.5%;" align=right>
+  //                     <table align=right border=0>
+  //                       <tr>
+  //                         <td>
+  //                           <div id="m'.$i.''.$row['ins_id'].'" style="display: none; text-align:right" >';
+  //                           if(count($m)!=0){
+  //                             if($m[0]['estado_cert']==0){
+  //                               $tabla.='<input type="checkbox" name="ipm'.$i.''.$row['ins_id'].'" title="Item Seleccionado" value="'.$m[0]['tins_id'].'" onclick="seleccionar_temporalidad(this.value,'.$cpoa[0]['cpoa_id'].',this.checked);"/>';
+  //                             }
+  //                             else{
+  //                               $color='green';
+  //                             }
+  //                           }
+  //                   $tabla.='
+  //                         </td>
+  //                         <td style="font-size: 11px;" align=right>';
+  //                         if(count($m)!=0){
+  //                           $tabla.='<font color="'.$color.'"><b>'.number_format($m[0]['ipm_fis'], 2, ',', '.').'</b></font>';
+  //                         }
+  //                         else{
+  //                           $tabla.='<b>0,00</b>';
+  //                         }
+  //                   $tabla.='
+  //                         </td>
 
-                        </tr>
-                      </table>
-                    </td>';
-                  }
-                }
-                else{
-                  $temp=$this->model_insumo->list_temporalidad_insumo($row['ins_id']);
-                  for ($j=1; $j <=12 ; $j++) {
-                    $bgcolor='';
-                    if($temp[0]['mes'.$j.'']!=0){
-                      $bgcolor='#d5f5f0';
-                    }
-                    $tabla.='
-                    <td style="font-size: 11px;" align="right" bgcolor='.$bgcolor.'>
-                      '.number_format($temp[0]['mes'.$j.''], 2, ',', '.').'
-                    </td>';
-                  }
-                }
-                $tabla.='
-                <td style="font-size: 11px;">'.$row['ins_observacion'].'</td>
-              </tr>';
-        }
-      $tabla.='
-        </tbody>
-      </table> ';
+  //                       </tr>
+  //                     </table>
+  //                   </td>';
+  //                 }
+  //               }
+  //               else{
+  //                 $temp=$this->model_insumo->list_temporalidad_insumo($row['ins_id']);
+  //                 for ($j=1; $j <=12 ; $j++) {
+  //                   $bgcolor='';
+  //                   if($temp[0]['mes'.$j.'']!=0){
+  //                     $bgcolor='#d5f5f0';
+  //                   }
+  //                   $tabla.='
+  //                   <td style="font-size: 11px;" align="right" bgcolor='.$bgcolor.'>
+  //                     '.number_format($temp[0]['mes'.$j.''], 2, ',', '.').'
+  //                   </td>';
+  //                 }
+  //               }
+  //               $tabla.='
+  //               <td style="font-size: 11px;">'.$row['ins_observacion'].'</td>
+  //             </tr>';
+  //       }
+  //     $tabla.='
+  //       </tbody>
+  //     </table> ';
 
-    return $tabla;
-  }
+  //   return $tabla;
+  // }
 
 
 /*------- ITEMS DISPONIBLES A CERTIFICAR (rapido)------*/
@@ -1932,303 +1932,303 @@ class Certificacionpoa extends CI_Controller{
 
 
 /*------ LISTA DE SOLICITUDES CERTIFICACION POA REALIZADAS POR REGIONAL -------*/
-  public function lista_solicitudes_certificacionespoa_regional($dep_id){
+  // public function lista_solicitudes_certificacionespoa_regional($dep_id){
     
-    $tabla='';
-    $tabla.='
-      <script src = "'.base_url().'mis_js/programacion/programacion/tablas.js"></script>
-      <style>
-        table{font-size: 10px;
-        width: 100%;
-        max-width:1550px;
-        overflow-x: scroll;
-        }
-        th{
-          padding: 1.4px;
-          text-align: center;
-          font-size: 10px;
-        }
-      </style>
+  //   $tabla='';
+  //   $tabla.='
+  //     <script src = "'.base_url().'mis_js/programacion/programacion/tablas.js"></script>
+  //     <style>
+  //       table{font-size: 10px;
+  //       width: 100%;
+  //       max-width:1550px;
+  //       overflow-x: scroll;
+  //       }
+  //       th{
+  //         padding: 1.4px;
+  //         text-align: center;
+  //         font-size: 10px;
+  //       }
+  //     </style>
 
-      <div class="jarviswidget" id="wid-id-8" data-widget-colorbutton="false" data-widget-editbutton="false" data-widget-togglebutton="false" data-widget-deletebutton="false" data-widget-fullscreenbutton="false" data-widget-custombutton="false" data-widget-sortable="false">
-        <header>
-          <h2></h2>
-          <ul class="nav nav-tabs pull-right in">
-            <li class="active">
-              <a data-toggle="tab" href="#hb1"> <i class="fa fa-lg fa-arrow-circle-o-down"></i> <span class="hidden-mobile hidden-tablet"> SOLICITUDES POA EN PROCESO </span> </a>
-            </li>
-            <li>
-              <a data-toggle="tab" href="#hb2"> <i class="fa fa-lg fa-arrow-circle-o-up"></i> <span class="hidden-mobile hidden-tablet"> SOLICITUDES POA APROBADOS </span> </a>
-            </li>
-          </ul>
-        </header>
-      <div>
+  //     <div class="jarviswidget" id="wid-id-8" data-widget-colorbutton="false" data-widget-editbutton="false" data-widget-togglebutton="false" data-widget-deletebutton="false" data-widget-fullscreenbutton="false" data-widget-custombutton="false" data-widget-sortable="false">
+  //       <header>
+  //         <h2></h2>
+  //         <ul class="nav nav-tabs pull-right in">
+  //           <li class="active">
+  //             <a data-toggle="tab" href="#hb1"> <i class="fa fa-lg fa-arrow-circle-o-down"></i> <span class="hidden-mobile hidden-tablet"> SOLICITUDES POA EN PROCESO </span> </a>
+  //           </li>
+  //           <li>
+  //             <a data-toggle="tab" href="#hb2"> <i class="fa fa-lg fa-arrow-circle-o-up"></i> <span class="hidden-mobile hidden-tablet"> SOLICITUDES POA APROBADOS </span> </a>
+  //           </li>
+  //         </ul>
+  //       </header>
+  //     <div>
     
-      <div class="jarviswidget-editbox"></div>
-          <div class="widget-body">
-            <div class="tab-content">
-            <input name="base" type="hidden" value="'.base_url().'">
-              <div class="tab-pane active" id="hb1">
-                <div class="table-responsive">  
-                  <table id="dt_basic" class="table table-bordered" style="width:100%;">
-                    <thead>
-                      <tr style="height:35px;">
-                        <th style="width:1%;">#</th>
-                        <th style="width:5%;">CITE SOLICITUD</th>
-                        <th style="width:5%;">FECHA SOLICITUD</th>
-                        <th style="width:10%;">UNIDAD SOLICITANTE</th>
-                        <th style="width:15%;">DESCRIPCIÓN ACTIVIDAD</th>
-                        <th style="width:5%;">ESTADO</th>
-                        <th style="width:20%;">OBSERVACIÓN</th>
-                        <th style="width:10%;">SOLICITUD</th>
-                        <th style="width:10%;">APROBAR SOLICITUD</th>
-                        <th style="width:10%;">ANULAR SOLICITUD</th>
-                      </tr>
-                    </thead>
-                    <tbody>';
-                    $nro=0;
-                    $solicitudes=$this->model_certificacion->lista_solicitudes_cpoa_regional($dep_id);
-                    foreach($solicitudes as $row){
-                      $nro++;
-                      $color='#d9f9f5';
-                      $estado='APROBADO';
-                      if($row['estado']==0){
-                        $color='#fdeded';
-                        $estado='EN REVISIÓN';
-                      }
-                      elseif($row['estado']==2){
-                        $color='#fbecdb';
-                        $estado='RECHAZADO';
-                      }
-                      $tabla.='
-                      <tr bgcolor='.$color.'>
-                        <td title="'.$row['sol_id'].'">'.$nro.'</td>
-                        <td>'.$row['cite'].'</td>
-                        <td>'.date('d-m-Y',strtotime($row['fecha'])).'</td>
-                        <td>'.$row['serv_cod'].'.- '.$row['tipo_subactividad'].' '.$row['serv_descripcion'].' '.$row['abrev'].'</td>
-                        <td>'.$row['prod_cod'].'.- '.$row['prod_producto'].'</td>
-                        <td align=center><b>'.$estado.'</b></td>
-                        <td><b>'.$row['aclaracion'].'</b></td>
-                        <td align=center>
-                          <a href="javascript:abreVentana_sol(\''.site_url("").'/reporte_solicitud_poa/'.$row['sol_id'].'\');" class="btn btn-default" style="width:50%;" title="VER SOLICITUD DE CERTIFICACION POA" name="'.$row['sol_id'].'" id="0">
-                            <img src="'.base_url().'assets/ifinal/requerimiento.png" width="22" height="22"/>
-                          </a>
-                        </td>
-                        <td align=center>';
-                          if($row['estado']==0){
-                            $tabla.='
-                            <a href="#" class="btn btn-default" data-toggle="modal" data-target="#modal_aprobar_solcert" onclick="aprobar_solicitud('.$row['sol_id'].');" style="width:50%;" title="APROBAR SOLICITUD CERTIFICACION POA">
-                              <img src="'.base_url().'assets/img/ok1.jpg" width="22" height="22"/>
-                            </a>';
-                          }
-                        $tabla.='
+  //     <div class="jarviswidget-editbox"></div>
+  //         <div class="widget-body">
+  //           <div class="tab-content">
+  //           <input name="base" type="hidden" value="'.base_url().'">
+  //             <div class="tab-pane active" id="hb1">
+  //               <div class="table-responsive">  
+  //                 <table id="dt_basic" class="table table-bordered" style="width:100%;">
+  //                   <thead>
+  //                     <tr style="height:35px;">
+  //                       <th style="width:1%;">#</th>
+  //                       <th style="width:5%;">CITE SOLICITUD</th>
+  //                       <th style="width:5%;">FECHA SOLICITUD</th>
+  //                       <th style="width:10%;">UNIDAD SOLICITANTE</th>
+  //                       <th style="width:15%;">DESCRIPCIÓN ACTIVIDAD</th>
+  //                       <th style="width:5%;">ESTADO</th>
+  //                       <th style="width:20%;">OBSERVACIÓN</th>
+  //                       <th style="width:10%;">SOLICITUD</th>
+  //                       <th style="width:10%;">APROBAR SOLICITUD</th>
+  //                       <th style="width:10%;">ANULAR SOLICITUD</th>
+  //                     </tr>
+  //                   </thead>
+  //                   <tbody>';
+  //                   $nro=0;
+  //                   $solicitudes=$this->model_certificacion->lista_solicitudes_cpoa_regional($dep_id);
+  //                   foreach($solicitudes as $row){
+  //                     $nro++;
+  //                     $color='#d9f9f5';
+  //                     $estado='APROBADO';
+  //                     if($row['estado']==0){
+  //                       $color='#fdeded';
+  //                       $estado='EN REVISIÓN';
+  //                     }
+  //                     elseif($row['estado']==2){
+  //                       $color='#fbecdb';
+  //                       $estado='RECHAZADO';
+  //                     }
+  //                     $tabla.='
+  //                     <tr bgcolor='.$color.'>
+  //                       <td title="'.$row['sol_id'].'">'.$nro.'</td>
+  //                       <td>'.$row['cite'].'</td>
+  //                       <td>'.date('d-m-Y',strtotime($row['fecha'])).'</td>
+  //                       <td>'.$row['serv_cod'].'.- '.$row['tipo_subactividad'].' '.$row['serv_descripcion'].' '.$row['abrev'].'</td>
+  //                       <td>'.$row['prod_cod'].'.- '.$row['prod_producto'].'</td>
+  //                       <td align=center><b>'.$estado.'</b></td>
+  //                       <td><b>'.$row['aclaracion'].'</b></td>
+  //                       <td align=center>
+  //                         <a href="javascript:abreVentana_sol(\''.site_url("").'/reporte_solicitud_poa/'.$row['sol_id'].'\');" class="btn btn-default" style="width:50%;" title="VER SOLICITUD DE CERTIFICACION POA" name="'.$row['sol_id'].'" id="0">
+  //                           <img src="'.base_url().'assets/ifinal/requerimiento.png" width="22" height="22"/>
+  //                         </a>
+  //                       </td>
+  //                       <td align=center>';
+  //                         if($row['estado']==0){
+  //                           $tabla.='
+  //                           <a href="#" class="btn btn-default" data-toggle="modal" data-target="#modal_aprobar_solcert" onclick="aprobar_solicitud('.$row['sol_id'].');" style="width:50%;" title="APROBAR SOLICITUD CERTIFICACION POA">
+  //                             <img src="'.base_url().'assets/img/ok1.jpg" width="22" height="22"/>
+  //                           </a>';
+  //                         }
+  //                       $tabla.='
                           
-                        </td>
-                        <td align=center>';
-                          if($row['estado']==0){
-                            $tabla.='
-                            <a href="#" class="btn btn-default" data-toggle="modal" data-target="#modal_anular_solcert"  onclick="anular_solicitud('.$row['sol_id'].');" style="width:50%;" title="ELIMINAR SOLICITUD CERTIFICACION POA"  name="'.$row['sol_id'].'">
-                              <img src="'.base_url().'assets/img/delete.png" width="22" height="22"/>
-                            </a>';
-                          }
-                        $tabla.='
-                        </td>
-                      </tr>';
-                    }
-                    $tabla.='
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-              <div class="tab-pane" id="hb2">
-                <div class="table-responsive">
-                  <table id="dt_basic2" class="table2 table-bordered" style="width:100%;">
-                    <thead>
-                      <tr style="height:40px;" bgcolor="#f6f6f6">
-                        <th style="width:1%;">#</th>
-                        <th style="width:12%;">UNIDAD SOLICITANTE</th>
-                        <th style="width:8%;">CITE SOLICITUD</th>
-                        <th style="width:8%;">FECHA SOLICITUD</th>
-                        <th style="width:8%;">FECHA DE APROBACI&Oacute;N</th>
-                        <th style="width:20%;">CODIGO CERTIFICACI&Oacute;N POA</th>
-                        <th style="width:10%;">RESPONSABLE DE APROBACI&Oacute;N</th>
-                        <th style="width:10%;">SUBACTIVIDAD</th>
-                        <th style="width:10%;">REPORTE CERT. POA</th>
-                      </tr>
-                    </thead>
-                    <tbody>';
-                    $nro=0;
-                    $solicitudes=$this->model_certificacion->lista_solicitudes_cpoa_regional_aprobados($dep_id);
-                    foreach($solicitudes as $row){
-                      $nro++;
-                      $tabla.='
-                      <tr bgcolor="#f6fbf4">
-                        <td title="'.$row['cpoa_id'].'" style="height:35px;">'.$nro.'</td>
-                        <td>'.$row['serv_cod'].'.- '.$row['serv_descripcion'].' '.$row['abrev'].'</td>
-                        <td>'.$row['cite'].'</td>
-                        <td>'.date('d-m-Y',strtotime($row['fecha'])).'</td>
-                        <td>'.date('d-m-Y',strtotime($row['cite_fecha'])).'</td>
-                        <td><b>'.$row['cpoa_codigo'].'</b></td>
-                        <td><b>'.$row['fun_nombre'].' '.$row['fun_paterno'].' '.$row['fun_materno'].'</b></td>
-                        <td><b>'.$row['serv_cod'].' '.$row['tipo_subactividad'].' '.$row['serv_descripcion'].'</b></td>
-                        <td align=center>
-                          <a href="javascript:abreVentana_sol(\''.site_url("").'/reporte_solicitud_poa_aprobado/'.$row['cpoa_id'].'\');" class="btn btn-default" style="width:50%;" title="VER SOLICITUD DE CERTIFICACION POA" name="'.$row['sol_id'].'" id="0">
-                            <img src="'.base_url().'assets/ifinal/requerimiento.png" width="22" height="22"/>
-                          </a>
-                        </td>
-                      </tr>';
-                    }
-                    $tabla.='
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>';
+  //                       </td>
+  //                       <td align=center>';
+  //                         if($row['estado']==0){
+  //                           $tabla.='
+  //                           <a href="#" class="btn btn-default" data-toggle="modal" data-target="#modal_anular_solcert"  onclick="anular_solicitud('.$row['sol_id'].');" style="width:50%;" title="ELIMINAR SOLICITUD CERTIFICACION POA"  name="'.$row['sol_id'].'">
+  //                             <img src="'.base_url().'assets/img/delete.png" width="22" height="22"/>
+  //                           </a>';
+  //                         }
+  //                       $tabla.='
+  //                       </td>
+  //                     </tr>';
+  //                   }
+  //                   $tabla.='
+  //                   </tbody>
+  //                 </table>
+  //               </div>
+  //             </div>
+  //             <div class="tab-pane" id="hb2">
+  //               <div class="table-responsive">
+  //                 <table id="dt_basic2" class="table2 table-bordered" style="width:100%;">
+  //                   <thead>
+  //                     <tr style="height:40px;" bgcolor="#f6f6f6">
+  //                       <th style="width:1%;">#</th>
+  //                       <th style="width:12%;">UNIDAD SOLICITANTE</th>
+  //                       <th style="width:8%;">CITE SOLICITUD</th>
+  //                       <th style="width:8%;">FECHA SOLICITUD</th>
+  //                       <th style="width:8%;">FECHA DE APROBACI&Oacute;N</th>
+  //                       <th style="width:20%;">CODIGO CERTIFICACI&Oacute;N POA</th>
+  //                       <th style="width:10%;">RESPONSABLE DE APROBACI&Oacute;N</th>
+  //                       <th style="width:10%;">SUBACTIVIDAD</th>
+  //                       <th style="width:10%;">REPORTE CERT. POA</th>
+  //                     </tr>
+  //                   </thead>
+  //                   <tbody>';
+  //                   $nro=0;
+  //                   $solicitudes=$this->model_certificacion->lista_solicitudes_cpoa_regional_aprobados($dep_id);
+  //                   foreach($solicitudes as $row){
+  //                     $nro++;
+  //                     $tabla.='
+  //                     <tr bgcolor="#f6fbf4">
+  //                       <td title="'.$row['cpoa_id'].'" style="height:35px;">'.$nro.'</td>
+  //                       <td>'.$row['serv_cod'].'.- '.$row['serv_descripcion'].' '.$row['abrev'].'</td>
+  //                       <td>'.$row['cite'].'</td>
+  //                       <td>'.date('d-m-Y',strtotime($row['fecha'])).'</td>
+  //                       <td>'.date('d-m-Y',strtotime($row['cite_fecha'])).'</td>
+  //                       <td><b>'.$row['cpoa_codigo'].'</b></td>
+  //                       <td><b>'.$row['fun_nombre'].' '.$row['fun_paterno'].' '.$row['fun_materno'].'</b></td>
+  //                       <td><b>'.$row['serv_cod'].' '.$row['tipo_subactividad'].' '.$row['serv_descripcion'].'</b></td>
+  //                       <td align=center>
+  //                         <a href="javascript:abreVentana_sol(\''.site_url("").'/reporte_solicitud_poa_aprobado/'.$row['cpoa_id'].'\');" class="btn btn-default" style="width:50%;" title="VER SOLICITUD DE CERTIFICACION POA" name="'.$row['sol_id'].'" id="0">
+  //                           <img src="'.base_url().'assets/ifinal/requerimiento.png" width="22" height="22"/>
+  //                         </a>
+  //                       </td>
+  //                     </tr>';
+  //                   }
+  //                   $tabla.='
+  //                   </tbody>
+  //                 </table>
+  //               </div>
+  //             </div>
+  //           </div>
+  //         </div>
+  //       </div>
+  //     </div>';
 
-    return $tabla;
-  }
+  //   return $tabla;
+  // }
 
 /*------ LISTA DE SOLICITUDES CERTIFICACION POA REALIZADAS POR SUBACTIVIDAD -------*/
-  public function lista_solicitudes_certificacionespoa($com_id){
-    $solicitudes=$this->model_certificacion->lista_solicitudes_cpoa($com_id);
-    $tabla='';
-    $tabla.=' 
-      <style>
-        table{font-size: 10px;
-        width: 100%;
-        max-width:1550px;
-        overflow-x: scroll;
-        }
-        th{
-          padding: 1.4px;
-          text-align: center;
-          font-size: 10px;
-        }
-      </style>
-      <div class="jarviswidget jarviswidget-color-darken" >
-        <header>
-            <span class="widget-icon"> <i class="fa fa-arrows-v"></i> </span>
-            <h2 class="font-md"><strong>MIS SOLICITUDES DE CERTIFICACIÓN POA</strong></h2>  
-        </header>
-          <div>
-              <input name="base" type="hidden" value="'.base_url().'">
-              <div class="widget-body no-padding">
-                 <table id="dt_basic" class="table table-bordered" style="width:100%;">
-                  <thead>
-                    <tr style="height:35px;">
-                      <th style="width:1%;">#</th>
-                      <th style="width:5%;">CITE SOLICITUD</th>
-                      <th style="width:5%;">FECHA SOLICTUD</th>
-                      <th style="width:5%;">UNIDAD RESPONSABLE</th>
-                      <th style="width:15%;">DETALLE ACTIVIDAD</th>
-                      <th style="width:6%;">ESTADO</th>
-                      <th style="width:8%;">CERTIFICACIÓN POA</th>
-                      <th style="width:12%;">OBSERVACIÓN</th>
-                      <th style="width:6%;">SOLICITUD</th>
-                      <th style="width:6%;">ANULAR</th>
-                    </tr>
-                  </thead>
-                  <tbody>';
-                  $nro=0;
-                  foreach($solicitudes as $row){
-                    $nro++;
-                    $codigo_cpoa='';
-                    $color='#f7cbcb';
-                    $estado='EN REVISIÓN';
+  // public function lista_solicitudes_certificacionespoa($com_id){
+  //   $solicitudes=$this->model_certificacion->lista_solicitudes_cpoa($com_id);
+  //   $tabla='';
+  //   $tabla.=' 
+  //     <style>
+  //       table{font-size: 10px;
+  //       width: 100%;
+  //       max-width:1550px;
+  //       overflow-x: scroll;
+  //       }
+  //       th{
+  //         padding: 1.4px;
+  //         text-align: center;
+  //         font-size: 10px;
+  //       }
+  //     </style>
+  //     <div class="jarviswidget jarviswidget-color-darken" >
+  //       <header>
+  //           <span class="widget-icon"> <i class="fa fa-arrows-v"></i> </span>
+  //           <h2 class="font-md"><strong>MIS SOLICITUDES DE CERTIFICACIÓN POA</strong></h2>  
+  //       </header>
+  //         <div>
+  //             <input name="base" type="hidden" value="'.base_url().'">
+  //             <div class="widget-body no-padding">
+  //                <table id="dt_basic" class="table table-bordered" style="width:100%;">
+  //                 <thead>
+  //                   <tr style="height:35px;">
+  //                     <th style="width:1%;">#</th>
+  //                     <th style="width:5%;">CITE SOLICITUD</th>
+  //                     <th style="width:5%;">FECHA SOLICTUD</th>
+  //                     <th style="width:5%;">UNIDAD RESPONSABLE</th>
+  //                     <th style="width:15%;">DETALLE ACTIVIDAD</th>
+  //                     <th style="width:6%;">ESTADO</th>
+  //                     <th style="width:8%;">CERTIFICACIÓN POA</th>
+  //                     <th style="width:12%;">OBSERVACIÓN</th>
+  //                     <th style="width:6%;">SOLICITUD</th>
+  //                     <th style="width:6%;">ANULAR</th>
+  //                   </tr>
+  //                 </thead>
+  //                 <tbody>';
+  //                 $nro=0;
+  //                 foreach($solicitudes as $row){
+  //                   $nro++;
+  //                   $codigo_cpoa='';
+  //                   $color='#f7cbcb';
+  //                   $estado='EN REVISIÓN';
 
-                    if($row['estado']==1){
-                      $certpoa=$this->model_certificacion->get_solicitud_certificado($row['sol_id']);
-                      $codigo_cpoa=$certpoa[0]['cpoa_codigo'];
-                      $color='#d9f9f5';
-                      $estado='APROBADO';
-                    }
-                    elseif($row['estado']==2){
-                      $color='#fbecdb';
-                      $estado='RECHAZADO';
-                    }
-                    $tabla.='
-                    <tr bgcolor='.$color.'>
-                      <td title="'.$row['sol_id'].'">'.$nro.'</td>
-                      <td>'.$row['cite'].'</td>
-                      <td>'.date('d-m-Y',strtotime($row['fecha'])).'</td>
-                      <td><b>'.$row['tipo_subactividad'].'.- '.$row['com_componente'].'</b></td>
-                      <td>'.$row['prod_cod'].'.- '.$row['prod_producto'].'</td>
-                      <td align=center><b>'.$estado.'</b></td>
-                      <td><b>'.$codigo_cpoa.'</b></td>
-                      <td>'.$row['aclaracion'].'</td>
-                      <td align=center>
-                        <a href="#" class="btn btn-default ver_solicitud" style="width:100%;" title="VER SOLICITUD DE CERTIFICACION POA" name="'.$row['sol_id'].'">
-                          <img src="'.base_url().'assets/ifinal/requerimiento.png" width="22" height="22"/>
-                        </a>
-                      </td>
-                      <td align=center>';
-                        if($row['estado']==0 || $row['estado']==2){
-                          $tabla.='
-                          <a href="#" class="btn btn-default del_solicitud" style="width:100%;" title="ELIMINAR SOLICITUD CERTIFICACION POA"  name="'.$row['sol_id'].'">
-                            <img src="'.base_url().'assets/img/delete.png" width="22" height="22"/>
-                          </a>';
-                        }
-                      $tabla.='
-                      </td>
-                    </tr>';
-                  }
+  //                   if($row['estado']==1){
+  //                     $certpoa=$this->model_certificacion->get_solicitud_certificado($row['sol_id']);
+  //                     $codigo_cpoa=$certpoa[0]['cpoa_codigo'];
+  //                     $color='#d9f9f5';
+  //                     $estado='APROBADO';
+  //                   }
+  //                   elseif($row['estado']==2){
+  //                     $color='#fbecdb';
+  //                     $estado='RECHAZADO';
+  //                   }
+  //                   $tabla.='
+  //                   <tr bgcolor='.$color.'>
+  //                     <td title="'.$row['sol_id'].'">'.$nro.'</td>
+  //                     <td>'.$row['cite'].'</td>
+  //                     <td>'.date('d-m-Y',strtotime($row['fecha'])).'</td>
+  //                     <td><b>'.$row['tipo_subactividad'].'.- '.$row['com_componente'].'</b></td>
+  //                     <td>'.$row['prod_cod'].'.- '.$row['prod_producto'].'</td>
+  //                     <td align=center><b>'.$estado.'</b></td>
+  //                     <td><b>'.$codigo_cpoa.'</b></td>
+  //                     <td>'.$row['aclaracion'].'</td>
+  //                     <td align=center>
+  //                       <a href="#" class="btn btn-default ver_solicitud" style="width:100%;" title="VER SOLICITUD DE CERTIFICACION POA" name="'.$row['sol_id'].'">
+  //                         <img src="'.base_url().'assets/ifinal/requerimiento.png" width="22" height="22"/>
+  //                       </a>
+  //                     </td>
+  //                     <td align=center>';
+  //                       if($row['estado']==0 || $row['estado']==2){
+  //                         $tabla.='
+  //                         <a href="#" class="btn btn-default del_solicitud" style="width:100%;" title="ELIMINAR SOLICITUD CERTIFICACION POA"  name="'.$row['sol_id'].'">
+  //                           <img src="'.base_url().'assets/img/delete.png" width="22" height="22"/>
+  //                         </a>';
+  //                       }
+  //                     $tabla.='
+  //                     </td>
+  //                   </tr>';
+  //                 }
 
-                  /*-----  Lista de Solicitudes filtrando a Bienes y servicios  -----*/
-                  $solicitudes=$this->model_certificacion->lista_solicitudes_cpoa_bienes_servicios($com_id);
-                  foreach($solicitudes as $row){
-                    $nro++;
-                    $codigo_cpoa='';
-                    $color='#f7cbcb';
-                    $estado='EN REVISIÓN';
+  //                 /*-----  Lista de Solicitudes filtrando a Bienes y servicios  -----*/
+  //                 $solicitudes=$this->model_certificacion->lista_solicitudes_cpoa_bienes_servicios($com_id);
+  //                 foreach($solicitudes as $row){
+  //                   $nro++;
+  //                   $codigo_cpoa='';
+  //                   $color='#f7cbcb';
+  //                   $estado='EN REVISIÓN';
 
-                    if($row['estado']==1){
-                      $certpoa=$this->model_certificacion->get_solicitud_certificado($row['sol_id']);
-                      $codigo_cpoa=$certpoa[0]['cpoa_codigo'];
-                      $color='#d9f9f5';
-                      $estado='APROBADO';
-                    }
-                    elseif($row['estado']==2){
-                      $color='#fbecdb';
-                      $estado='RECHAZADO';
-                    }
-                    $tabla.='
-                    <tr bgcolor='.$color.'>
-                      <td title="'.$row['sol_id'].'">'.$nro.'</td>
-                      <td>'.$row['cite'].'</td>
-                      <td>'.date('d-m-Y',strtotime($row['fecha'])).'</td>
-                      <td><b>72 - BIENES Y SERVICIOS</b></td>
-                      <td>'.$row['prod_cod'].'.- '.$row['prod_producto'].'</td>
-                      <td align=center><b>'.$estado.'</b></td>
-                      <td><b>'.$codigo_cpoa.'</b></td>
-                      <td>'.$row['aclaracion'].'</td>
-                      <td align=center>
-                        <a href="#" class="btn btn-default ver_solicitud" style="width:100%;" title="VER SOLICITUD DE CERTIFICACION POA" name="'.$row['sol_id'].'">
-                          <img src="'.base_url().'assets/ifinal/requerimiento.png" width="22" height="22"/>
-                        </a>
-                      </td>
-                      <td align=center>';
-                        if($row['estado']==0 || $row['estado']==2){
-                          $tabla.='
-                          <a href="#" class="btn btn-default del_solicitud" style="width:100%;" title="ELIMINAR SOLICITUD CERTIFICACION POA"  name="'.$row['sol_id'].'">
-                            <img src="'.base_url().'assets/img/delete.png" width="22" height="22"/>
-                          </a>';
-                        }
-                      $tabla.='
-                      </td>
-                    </tr>';
-                  }
-                  $tabla.='
-                  </tbody>
-                </table>
-              </div>
-          </div>
-      </div>';
+  //                   if($row['estado']==1){
+  //                     $certpoa=$this->model_certificacion->get_solicitud_certificado($row['sol_id']);
+  //                     $codigo_cpoa=$certpoa[0]['cpoa_codigo'];
+  //                     $color='#d9f9f5';
+  //                     $estado='APROBADO';
+  //                   }
+  //                   elseif($row['estado']==2){
+  //                     $color='#fbecdb';
+  //                     $estado='RECHAZADO';
+  //                   }
+  //                   $tabla.='
+  //                   <tr bgcolor='.$color.'>
+  //                     <td title="'.$row['sol_id'].'">'.$nro.'</td>
+  //                     <td>'.$row['cite'].'</td>
+  //                     <td>'.date('d-m-Y',strtotime($row['fecha'])).'</td>
+  //                     <td><b>72 - BIENES Y SERVICIOS</b></td>
+  //                     <td>'.$row['prod_cod'].'.- '.$row['prod_producto'].'</td>
+  //                     <td align=center><b>'.$estado.'</b></td>
+  //                     <td><b>'.$codigo_cpoa.'</b></td>
+  //                     <td>'.$row['aclaracion'].'</td>
+  //                     <td align=center>
+  //                       <a href="#" class="btn btn-default ver_solicitud" style="width:100%;" title="VER SOLICITUD DE CERTIFICACION POA" name="'.$row['sol_id'].'">
+  //                         <img src="'.base_url().'assets/ifinal/requerimiento.png" width="22" height="22"/>
+  //                       </a>
+  //                     </td>
+  //                     <td align=center>';
+  //                       if($row['estado']==0 || $row['estado']==2){
+  //                         $tabla.='
+  //                         <a href="#" class="btn btn-default del_solicitud" style="width:100%;" title="ELIMINAR SOLICITUD CERTIFICACION POA"  name="'.$row['sol_id'].'">
+  //                           <img src="'.base_url().'assets/img/delete.png" width="22" height="22"/>
+  //                         </a>';
+  //                       }
+  //                     $tabla.='
+  //                     </td>
+  //                   </tr>';
+  //                 }
+  //                 $tabla.='
+  //                 </tbody>
+  //               </table>
+  //             </div>
+  //         </div>
+  //     </div>';
 
-    return $tabla;
-  }
+  //   return $tabla;
+  // }
 
 //// REPORTE MODIFICACION POA
   //// Cabecera Modifcacion poa
@@ -2683,72 +2683,72 @@ class Certificacionpoa extends CI_Controller{
   }
 
   /// Menu Seguimiento POA (Sub Actividad)
-   public function menu_segpoa($com_id,$tp){
-      $tabla='';
-      $tabla.='
-      <aside id="left-panel">
-        <div class="login-info">
-          <span>
-            <a href="javascript:void(0);" id="show-shortcut" data-action="toggleShortcut">
-              <span>
-                <i class="fa fa-user" aria-hidden="true"></i>&nbsp;&nbsp;'.$this->session->userdata("user_name").'
-              </span>
-              <i class="fa fa-angle-down"></i>
-            </a>
-          </span>
-        </div>
-        <nav>
-          <ul>
-            <li class="">
-            <a href="'.site_url("").'/dashboar_seguimiento_poa" title="MENÚ PRINCIPAL"><i class="fa fa-lg fa-fw fa-home"></i> <span class="menu-item-parent">MEN&Uacute; PRINCIPAL</span></a>
-            </li>';
-              if($tp==1){
-                $tabla.='
-                <li class="text-center">
-                  <a href="#" title="REGISTRO DE SEGUIMIENTO"> <span class="menu-item-parent">SEG. EVAL. POA</span></a>
-                </li>
-                <li>
-                  <a href="#"><i class="fa fa-lg fa-fw fa-pencil-square-o"></i> <span class="menu-item-parent">Seg. y eval. POA</span></a>
-                </li>';
-              }
-              elseif ($tp==2) {
-                $tabla.='
-                <li class="text-center">
-                  <a href="#" title="SOLICITUD DE CERTIFICACION POA"> <span class="menu-item-parent">CERTIFICACIÓN POA</span></a>
-                </li>
-                <li>
-                  <a href="#"><i class="fa fa-lg fa-fw fa-pencil-square-o"></i> <span class="menu-item-parent">Certificación POA</span></a>
-                  <ul>
-                    <li>
-                      <a href="'.site_url("").'/solicitar_certpoa/'.$com_id.'">Solicitar Certificación POA<span class="badge pull-right inbox-badge bg-color-yellow">nuevo</span></a>
-                    </li>
-                    <li>
-                      <a href="'.site_url("").'/solicitar_certpoa_bservicios/'.$com_id.'">Solicitar Certificación POA (72 Bienes y Servicios)<span class="badge pull-right inbox-badge bg-color-yellow">nuevo</span></a>
-                    </li>
-                    <li>
-                      <a href="'.site_url("").'/mis_solicitudes_cpoa/'.$com_id.'">Mis Solicitudes POA<span class="badge pull-right inbox-badge bg-color-yellow">nuevo</span></a>
-                    </li>
-                  </ul>
-                </li>';
-              }
-              elseif ($tp==3) {
-                $tabla.='
-                <li class="text-center">
-                  <a href="#" title="REPORTE POA"> <span class="menu-item-parent">REPORTES POA</span></a>
-                </li>
-                <li>
-                  <a href="#"><i class="fa fa-lg fa-fw fa-pencil-square-o"></i> <span class="menu-item-parent">Reportes POA</span></a>
-                </li>';
-              }
-            $tabla.='
+   // public function menu_segpoa($com_id,$tp){
+   //    $tabla='';
+   //    $tabla.='
+   //    <aside id="left-panel">
+   //      <div class="login-info">
+   //        <span>
+   //          <a href="javascript:void(0);" id="show-shortcut" data-action="toggleShortcut">
+   //            <span>
+   //              <i class="fa fa-user" aria-hidden="true"></i>&nbsp;&nbsp;'.$this->session->userdata("user_name").'
+   //            </span>
+   //            <i class="fa fa-angle-down"></i>
+   //          </a>
+   //        </span>
+   //      </div>
+   //      <nav>
+   //        <ul>
+   //          <li class="">
+   //          <a href="'.site_url("").'/dashboar_seguimiento_poa" title="MENÚ PRINCIPAL"><i class="fa fa-lg fa-fw fa-home"></i> <span class="menu-item-parent">MEN&Uacute; PRINCIPAL</span></a>
+   //          </li>';
+   //            if($tp==1){
+   //              $tabla.='
+   //              <li class="text-center">
+   //                <a href="#" title="REGISTRO DE SEGUIMIENTO"> <span class="menu-item-parent">SEG. EVAL. POA</span></a>
+   //              </li>
+   //              <li>
+   //                <a href="#"><i class="fa fa-lg fa-fw fa-pencil-square-o"></i> <span class="menu-item-parent">Seg. y eval. POA</span></a>
+   //              </li>';
+   //            }
+   //            elseif ($tp==2) {
+   //              $tabla.='
+   //              <li class="text-center">
+   //                <a href="#" title="SOLICITUD DE CERTIFICACION POA"> <span class="menu-item-parent">CERTIFICACIÓN POA</span></a>
+   //              </li>
+   //              <li>
+   //                <a href="#"><i class="fa fa-lg fa-fw fa-pencil-square-o"></i> <span class="menu-item-parent">Certificación POA</span></a>
+   //                <ul>
+   //                  <li>
+   //                    <a href="'.site_url("").'/solicitar_certpoa/'.$com_id.'">Solicitar Certificación POA<span class="badge pull-right inbox-badge bg-color-yellow">nuevo</span></a>
+   //                  </li>
+   //                  <li>
+   //                    <a href="'.site_url("").'/solicitar_certpoa_bservicios/'.$com_id.'">Solicitar Certificación POA (72 Bienes y Servicios)<span class="badge pull-right inbox-badge bg-color-yellow">nuevo</span></a>
+   //                  </li>
+   //                  <li>
+   //                    <a href="'.site_url("").'/mis_solicitudes_cpoa/'.$com_id.'">Mis Solicitudes POA<span class="badge pull-right inbox-badge bg-color-yellow">nuevo</span></a>
+   //                  </li>
+   //                </ul>
+   //              </li>';
+   //            }
+   //            elseif ($tp==3) {
+   //              $tabla.='
+   //              <li class="text-center">
+   //                <a href="#" title="REPORTE POA"> <span class="menu-item-parent">REPORTES POA</span></a>
+   //              </li>
+   //              <li>
+   //                <a href="#"><i class="fa fa-lg fa-fw fa-pencil-square-o"></i> <span class="menu-item-parent">Reportes POA</span></a>
+   //              </li>';
+   //            }
+   //          $tabla.='
             
-          </ul>
-        </nav>
-        <span class="minifyme" data-action="minifyMenu"> <i class="fa fa-arrow-circle-left hit"></i> </span>
-      </aside>';
+   //        </ul>
+   //      </nav>
+   //      <span class="minifyme" data-action="minifyMenu"> <i class="fa fa-arrow-circle-left hit"></i> </span>
+   //    </aside>';
 
-      return $tabla;
-    }
+   //    return $tabla;
+   //  }
 
 
 

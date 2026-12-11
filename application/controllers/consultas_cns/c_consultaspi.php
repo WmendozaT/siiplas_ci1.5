@@ -108,6 +108,7 @@ class C_consultaspi extends CI_Controller {
                         <div class="widget-body">
                             <!-- content -->
                             <div id="myTabContent" class="tab-content">
+                                
                                 <br>
                                 <div id="efi">'.$calificacion.'</div>
                                 <div class="tab-pane fade active in padding-10 no-padding-bottom" id="s1">

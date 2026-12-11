@@ -6,13 +6,13 @@ class Ccertificacion_poa extends CI_Controller {
       if($this->session->userdata('fun_id')!=null & $this->session->userdata('fun_estado')!=3){
       $this->load->library('pdf2');
       $this->load->model('programacion/model_proyecto');
-      $this->load->model('programacion/model_faseetapa');
+      //$this->load->model('programacion/model_faseetapa');
   
       $this->load->model('programacion/model_producto');
       $this->load->model('programacion/model_componente');
       $this->load->model('programacion/model_mantenimiento');
       $this->load->model('ejecucion/model_certificacion');
-      $this->load->model('ejecucion/model_ejecucion');
+      //$this->load->model('ejecucion/model_ejecucion');
      // $this->load->model('programacion/insumos/minsumos');
       $this->load->model('mestrategico/model_mestrategico');
       $this->load->model('mantenimiento/model_partidas');
@@ -333,6 +333,7 @@ class Ccertificacion_poa extends CI_Controller {
     else{
       $this->lista_requerimientos_cpoa2($cpoa_id); //// Generacion normal de Certificacion POA
     }
+    
   }
 
   //// lista de Requerimientos a Certificar de Manera Rapida
@@ -1344,19 +1345,13 @@ class Ccertificacion_poa extends CI_Controller {
           $data['datos']=$this->model_certificacion->get_datos_unidad_prod($data['cpoa'][0]['prod_id']); // Datos completos hasta apertura
           $data['items']=$this->mis_items_certificados($cpoa_id);
           $data['nro']=count($this->model_certificacion->lista_items_certificados($cpoa_id));
-     
-          if($this->gestion==2020){ /// Gestion 2020
-            $this->load->view('admin/ejecucion/certificacion_poa/form_cpoa/reporte_cert_poa_2020', $data);
-          }
-          else{ /// Gestion 2023
-            if(strtotime($data['cpoa'][0]['cpoa_fecha'])>$this->fecha_entrada){
-              redirect('reporte_solicitud_poa_aprobado/'.$cpoa_id); /// Reporte nuevo
-            }
-            else{
-              $this->load->view('admin/ejecucion/certificacion_poa/form_cpoa/reporte_cert_poa', $data);  
-            }
-          }
-          
+           redirect('reporte_solicitud_poa_aprobado/'.$cpoa_id); /// Reporte nuevo
+          // if(strtotime($data['cpoa'][0]['cpoa_fecha'])>$this->fecha_entrada){
+          //     redirect('reporte_solicitud_poa_aprobado/'.$cpoa_id); /// Reporte nuevo
+          // }
+          // else{
+          //     $this->load->view('admin/ejecucion/certificacion_poa/form_cpoa/reporte_cert_poa', $data);  
+          // }
       }
       else{
         echo "Error !!!";
@@ -1680,472 +1675,472 @@ class Ccertificacion_poa extends CI_Controller {
   //// VALIDAR SOLICITUD DE CERTIFICIÓN POA (ADMINISTRADOR)
 
   /*-- VALIDAR SOLICITUD DE CERTIFICACIÓN POA --*/
-  public function ver_mis_solicitudes_certpoa(){
-    $data['menu']=$this->certificacionpoa->menu(4);
-    $data['titulo']='<h1>RESPONSABLE : '.$this->session->userdata('funcionario').' -> <small>'.$this->certificacionpoa->tp_resp().'</small></h1>
-                    <input type="hidden" name="resp" id="resp" value="'.$this->session->userdata('funcionario').'">';
+  // public function ver_mis_solicitudes_certpoa(){
+  //   $data['menu']=$this->certificacionpoa->menu(4);
+  //   $data['titulo']='<h1>RESPONSABLE : '.$this->session->userdata('funcionario').' -> <small>'.$this->certificacionpoa->tp_resp().'</small></h1>
+  //                   <input type="hidden" name="resp" id="resp" value="'.$this->session->userdata('funcionario').'">';
 
-    $data['alert']='<h2 class="alert alert-success"><center>LISTA DE SOLICITUDES DE CERTIFICACIÓN POA '.$this->gestion.'</center></h2>';
-    $data['opcion']='Hola Mundo';
-    if($this->tp_adm==1){ /// Nacional
-      $data['regional']=$this->select_regionales(); /// Lista de regionales
-      $data['items']='';
-    }
-    else{ /// Regional
-      $data['regional']='';
-      $data['items']=$this->certificacionpoa->lista_solicitudes_certificacionespoa_regional($this->dep_id);
-    }
+  //   $data['alert']='<h2 class="alert alert-success"><center>LISTA DE SOLICITUDES DE CERTIFICACIÓN POA '.$this->gestion.'</center></h2>';
+  //   $data['opcion']='Hola Mundo';
+  //   if($this->tp_adm==1){ /// Nacional
+  //     $data['regional']=$this->select_regionales(); /// Lista de regionales
+  //     $data['items']='';
+  //   }
+  //   else{ /// Regional
+  //     $data['regional']='';
+  //     $data['items']=$this->certificacionpoa->lista_solicitudes_certificacionespoa_regional($this->dep_id);
+  //   }
 
-    $data['loading']='<div id="loading" style="display:none;" style="width:20%;"><section id="widget-grid" class="well" align="center"><img src="'.base_url().'/assets/img/cargando-loading-039.gif" width="40%" height="30%"></section></div>';
+  //   $data['loading']='<div id="loading" style="display:none;" style="width:20%;"><section id="widget-grid" class="well" align="center"><img src="'.base_url().'/assets/img/cargando-loading-039.gif" width="40%" height="30%"></section></div>';
 
-    $this->load->view('admin/ejecucion/certificacion_poa/form_cpoa/mis_solicitudes_cpoa', $data);
-  }
+  //   $this->load->view('admin/ejecucion/certificacion_poa/form_cpoa/mis_solicitudes_cpoa', $data);
+  // }
 
 
 
   //// Seleccion de Regionales
-  public function select_regionales(){
-    $regionales=$this->model_proyecto->list_departamentos();
-    $tabla='';
-    $tabla='
-      <form class="form-horizontal">
-        <input name="base" type="hidden" value="'.base_url().'">
-        <fieldset>
-          <div class="form-group">
-            <label class="col-md-2 control-label">SELECCIONE REGIONAL</label>
-            <div class="col-md-2">
-              <select class="form-control" id="dep_id" name="dep_id" title="SELECCIONE REGIONAL">
-                <option value="0">SELECCIONE REGIONAL</option>';
-                foreach($regionales as $row){
-                  if($row['dep_id']!=0){
-                    $tabla.='<option value="'.$row['dep_id'].'">'.$row['dep_id'].'.- '.strtoupper($row['dep_departamento']).'</option>';
-                  }
-                }
-                $tabla.='
-              </select>
-            </div>
-          </div>
-        </fieldset>
-      </form>';
-    return $tabla;
-  }
+  // public function select_regionales(){
+  //   $regionales=$this->model_proyecto->list_departamentos();
+  //   $tabla='';
+  //   $tabla='
+  //     <form class="form-horizontal">
+  //       <input name="base" type="hidden" value="'.base_url().'">
+  //       <fieldset>
+  //         <div class="form-group">
+  //           <label class="col-md-2 control-label">SELECCIONE REGIONAL</label>
+  //           <div class="col-md-2">
+  //             <select class="form-control" id="dep_id" name="dep_id" title="SELECCIONE REGIONAL">
+  //               <option value="0">SELECCIONE REGIONAL</option>';
+  //               foreach($regionales as $row){
+  //                 if($row['dep_id']!=0){
+  //                   $tabla.='<option value="'.$row['dep_id'].'">'.$row['dep_id'].'.- '.strtoupper($row['dep_departamento']).'</option>';
+  //                 }
+  //               }
+  //               $tabla.='
+  //             </select>
+  //           </div>
+  //         </div>
+  //       </fieldset>
+  //     </form>';
+  //   return $tabla;
+  // }
 
   /*-------- GET CUADRO SOLICITUDES DE CERTIFICACION POA --------*/
-  public function get_cuadro_solicitudes_certificacionpoa(){
-    if($this->input->is_ajax_request() && $this->input->post()){
-      $post = $this->input->post();
-      $dep_id = $this->security->xss_clean($post['dep_id']); // dep id
+  // public function get_cuadro_solicitudes_certificacionpoa(){
+  //   if($this->input->is_ajax_request() && $this->input->post()){
+  //     $post = $this->input->post();
+  //     $dep_id = $this->security->xss_clean($post['dep_id']); // dep id
 
-      $tabla='<hr>'.$this->certificacionpoa->lista_solicitudes_certificacionespoa_regional($dep_id); /// Lista de Solicitudes POA por Regional
+  //     $tabla='<hr>'.$this->certificacionpoa->lista_solicitudes_certificacionespoa_regional($dep_id); /// Lista de Solicitudes POA por Regional
 
-      $result = array(
-        'respuesta' => 'correcto',
-        'tabla'=>$tabla,
-      );
+  //     $result = array(
+  //       'respuesta' => 'correcto',
+  //       'tabla'=>$tabla,
+  //     );
 
-      echo json_encode($result);
-    }else{
-        show_404();
-    }
-  }
+  //     echo json_encode($result);
+  //   }else{
+  //       show_404();
+  //   }
+  // }
 
 
 
 
   //// CERTIFICACION POA POR SUBACTIVIDAD (UNIDAD RESPONSABLE)
   /*------ SOLICITAR CERTIFICACION POA  -------*/
-  public function solicitar_certpoa($com_id){
+  // public function solicitar_certpoa($com_id){
 
-    $componente = $this->model_componente->get_componente($com_id,$this->gestion);
-    if(count($componente)!=0){
+  //   $componente = $this->model_componente->get_componente($com_id,$this->gestion);
+  //   if(count($componente)!=0){
 
-      $data['menu'] = $this->certificacionpoa->menu_segpoa($com_id,2);
-      $proyecto = $this->model_proyecto->get_UnidadOrganizacional($componente[0]['proy_id']);
-      $titulo='<div style="font-family: new times roman;">'.$proyecto[0]['tipo'].' '.$proyecto[0]['act_descripcion'].' '.$proyecto[0]['abrev'].' / '.$componente[0]['tipo_subactividad'].' '.$componente[0]['serv_descripcion'].'</div>';
+  //     $data['menu'] = $this->certificacionpoa->menu_segpoa($com_id,2);
+  //     $proyecto = $this->model_proyecto->get_UnidadOrganizacional($componente[0]['proy_id']);
+  //     $titulo='<div style="font-family: new times roman;">'.$proyecto[0]['tipo'].' '.$proyecto[0]['act_descripcion'].' '.$proyecto[0]['abrev'].' / '.$componente[0]['tipo_subactividad'].' '.$componente[0]['serv_descripcion'].'</div>';
       
-      $presupuesto=$this->model_certificacion->saldo_presupuesto_unidad($componente[0]['proy_id']);
-      if(($presupuesto[0]['saldo']>0 || $presupuesto[0]['saldo']==0) & count($presupuesto)!=0){
-        $data['select_ope']=$this->certificacionpoa->select_mis_productos($com_id,$titulo,0); /// Seleccion de productos
-      }
-      else{
-        $data['select_ope']='
-          <div class="alert alert-danger" role="alert">
-            SE DEBE AJUSTAR EL PRESUPUESTO POA DEBIDO A QUE EXISTE UN SOBREGIRO NEGATIVO : '.number_format($presupuesto[0]['saldo'], 2, ',', '.').' Bs.
-          </div>';
-      }
+  //     $presupuesto=$this->model_certificacion->saldo_presupuesto_unidad($componente[0]['proy_id']);
+  //     if(($presupuesto[0]['saldo']>0 || $presupuesto[0]['saldo']==0) & count($presupuesto)!=0){
+  //       $data['select_ope']=$this->certificacionpoa->select_mis_productos($com_id,$titulo,0); /// Seleccion de productos
+  //     }
+  //     else{
+  //       $data['select_ope']='
+  //         <div class="alert alert-danger" role="alert">
+  //           SE DEBE AJUSTAR EL PRESUPUESTO POA DEBIDO A QUE EXISTE UN SOBREGIRO NEGATIVO : '.number_format($presupuesto[0]['saldo'], 2, ',', '.').' Bs.
+  //         </div>';
+  //     }
 
-      $data['loading']='
-        <div id="loading" style="display:none;" style="width:20%;"><section id="widget-grid" class="well" align="center"><img src="'.base_url().'/assets/img/cargando-loading-039.gif" width="40%" height="30%"></section></div>';
+  //     $data['loading']='
+  //       <div id="loading" style="display:none;" style="width:20%;"><section id="widget-grid" class="well" align="center"><img src="'.base_url().'/assets/img/cargando-loading-039.gif" width="40%" height="30%"></section></div>';
       
-      $data['paso3']='
-        <div class="well" align="Left" id="paso3" style="display: none">
-          <fieldset>
-            <span class="badge bg-color-green" style="font-size: 35px;">Paso 3)</span> <span class="badge bg-color-green" style="font-size: 25px;"> Porfavor verifique los datos de los items seleccionados, como:</span><br><br>
-            <p class="alert alert-info" style="font-size: 20px;">
-              <strong>
-              Detalle de Requerimiento, Unidad de medida, Precio unitario, Costo Total y el mes programado a certificar.
-              </strong>
-            </p>
-          </fieldset>
+  //     $data['paso3']='
+  //       <div class="well" align="Left" id="paso3" style="display: none">
+  //         <fieldset>
+  //           <span class="badge bg-color-green" style="font-size: 35px;">Paso 3)</span> <span class="badge bg-color-green" style="font-size: 25px;"> Porfavor verifique los datos de los items seleccionados, como:</span><br><br>
+  //           <p class="alert alert-info" style="font-size: 20px;">
+  //             <strong>
+  //             Detalle de Requerimiento, Unidad de medida, Precio unitario, Costo Total y el mes programado a certificar.
+  //             </strong>
+  //           </p>
+  //         </fieldset>
 
-          <fieldset class="demo-switcher-1">
-            <div class="form-group">
-              <label class="col-md-6 control-label" >
-               <div style="font-family: new times roman; font-size: 19px;"><b>ESTA SEGURO EN GENERAR LA SOLICITUD DE CERTIFICACIÓN POA ?</b></div>
-              </label>
-              <div class="col-md-6">
-                <label class="radio radio-inline" style="font-family: new times roman; font-size: 18px;">
-                  <input type="radio" class="paso3" id="check1" name="paso3" style="width: 20px; height: 20px" value="si">
-                  <span>&nbsp;SI</span>
-                </label>
-                <label class="radio radio-inline" style="font-family: new times roman; font-size: 18px;">
-                  <input type="radio" class="paso3" id="check2" name="paso3" style="width: 20px; height: 20px" value="no">
-                  <span>&nbsp;NO</span>  
-                </label>
-              </div>
-            </div>
-          </fieldset>
-        </div>';
+  //         <fieldset class="demo-switcher-1">
+  //           <div class="form-group">
+  //             <label class="col-md-6 control-label" >
+  //              <div style="font-family: new times roman; font-size: 19px;"><b>ESTA SEGURO EN GENERAR LA SOLICITUD DE CERTIFICACIÓN POA ?</b></div>
+  //             </label>
+  //             <div class="col-md-6">
+  //               <label class="radio radio-inline" style="font-family: new times roman; font-size: 18px;">
+  //                 <input type="radio" class="paso3" id="check1" name="paso3" style="width: 20px; height: 20px" value="si">
+  //                 <span>&nbsp;SI</span>
+  //               </label>
+  //               <label class="radio radio-inline" style="font-family: new times roman; font-size: 18px;">
+  //                 <input type="radio" class="paso3" id="check2" name="paso3" style="width: 20px; height: 20px" value="no">
+  //                 <span>&nbsp;NO</span>  
+  //               </label>
+  //             </div>
+  //           </div>
+  //         </fieldset>
+  //       </div>';
 
-      $data['loading_form']='<div id="load" style="display: none" align="center">
-                              <br><img  src="'.base_url().'/assets/img_v1.1/preloader.gif" width="100"><br><b>GENERANDO SOLICITUD DE CERTIFICACI&Oacute;N POA ....</b>
-                            </div>';
+  //     $data['loading_form']='<div id="load" style="display: none" align="center">
+  //                             <br><img  src="'.base_url().'/assets/img_v1.1/preloader.gif" width="100"><br><b>GENERANDO SOLICITUD DE CERTIFICACI&Oacute;N POA ....</b>
+  //                           </div>';
 
-      $this->load->view('admin/ejecucion/certpoa_unidad/formulario_certificacionpoa', $data);
-    }
-    else{
-      echo "Error !!!";
-    }
-  }
+  //     $this->load->view('admin/ejecucion/certpoa_unidad/formulario_certificacionpoa', $data);
+  //   }
+  //   else{
+  //     echo "Error !!!";
+  //   }
+  // }
 
 
   /*---- SOLICITAR CERTIFICACION POA - PROG. 72 BIENES Y SERVICIOS (2022) ----*/
-  public function solicitar_certpoa_prog72($com_id){
+  // public function solicitar_certpoa_prog72($com_id){
 
-    $componente = $this->model_componente->get_componente($com_id,$this->gestion);
-    if(count($componente)!=0){
+  //   $componente = $this->model_componente->get_componente($com_id,$this->gestion);
+  //   if(count($componente)!=0){
 
-      $data['menu'] = $this->certificacionpoa->menu_segpoa($com_id,2);
-      $proyecto = $this->model_proyecto->get_UnidadOrganizacional(2651);/// ID PROG 72 (GESTION 2022)
-      $titulo='<div style="font-family: new times roman;">PROGRAMA '.$proyecto[0]['aper_programa'].' : '.$proyecto[0]['tipo'].' '.$proyecto[0]['act_descripcion'].' '.$proyecto[0]['abrev'].' / '.$componente[0]['tipo_subactividad'].' '.$componente[0]['serv_descripcion'].'</div>';
+  //     $data['menu'] = $this->certificacionpoa->menu_segpoa($com_id,2);
+  //     $proyecto = $this->model_proyecto->get_UnidadOrganizacional(2651);/// ID PROG 72 (GESTION 2022)
+  //     $titulo='<div style="font-family: new times roman;">PROGRAMA '.$proyecto[0]['aper_programa'].' : '.$proyecto[0]['tipo'].' '.$proyecto[0]['act_descripcion'].' '.$proyecto[0]['abrev'].' / '.$componente[0]['tipo_subactividad'].' '.$componente[0]['serv_descripcion'].'</div>';
       
-      $presupuesto=$this->model_certificacion->saldo_presupuesto_unidad($componente[0]['proy_id']);
-      if(($presupuesto[0]['saldo']>0 || $presupuesto[0]['saldo']==0) & count($presupuesto)!=0){
-        $data['select_ope']=$this->certificacionpoa->select_mis_productos($com_id,$titulo,1); /// Seleccion de productos
-      }
-      else{
-        $data['select_ope']='
-          <div class="alert alert-danger" role="alert">
-            SE DEBE AJUSTAR EL PRESUPUESTO POA DEBIDO A QUE EXISTE UN SOBREGIRO NEGATIVO : '.number_format($presupuesto[0]['saldo'], 2, ',', '.').' Bs.
-          </div>';
-      }
+  //     $presupuesto=$this->model_certificacion->saldo_presupuesto_unidad($componente[0]['proy_id']);
+  //     if(($presupuesto[0]['saldo']>0 || $presupuesto[0]['saldo']==0) & count($presupuesto)!=0){
+  //       $data['select_ope']=$this->certificacionpoa->select_mis_productos($com_id,$titulo,1); /// Seleccion de productos
+  //     }
+  //     else{
+  //       $data['select_ope']='
+  //         <div class="alert alert-danger" role="alert">
+  //           SE DEBE AJUSTAR EL PRESUPUESTO POA DEBIDO A QUE EXISTE UN SOBREGIRO NEGATIVO : '.number_format($presupuesto[0]['saldo'], 2, ',', '.').' Bs.
+  //         </div>';
+  //     }
 
-      $data['loading']='
-        <div id="loading" style="display:none;" style="width:20%;"><section id="widget-grid" class="well" align="center"><img src="'.base_url().'/assets/img/cargando-loading-039.gif" width="40%" height="30%"></section></div>';
+  //     $data['loading']='
+  //       <div id="loading" style="display:none;" style="width:20%;"><section id="widget-grid" class="well" align="center"><img src="'.base_url().'/assets/img/cargando-loading-039.gif" width="40%" height="30%"></section></div>';
       
-      $data['paso3']='
-        <div class="well" align="Left" id="paso3" style="display: none">
-          <fieldset>
-            <span class="badge bg-color-green" style="font-size: 35px;">Paso 3)</span> <span class="badge bg-color-green" style="font-size: 25px;"> Porfavor verifique los datos de los items seleccionados, como:</span><br><br>
-            <p class="alert alert-info" style="font-size: 20px;">
-              <strong>
-              Detalle de Requerimiento, Unidad de medida, Precio unitario, Costo Total y el mes programado a certificar.
-              </strong>
-            </p>
-          </fieldset>
+  //     $data['paso3']='
+  //       <div class="well" align="Left" id="paso3" style="display: none">
+  //         <fieldset>
+  //           <span class="badge bg-color-green" style="font-size: 35px;">Paso 3)</span> <span class="badge bg-color-green" style="font-size: 25px;"> Porfavor verifique los datos de los items seleccionados, como:</span><br><br>
+  //           <p class="alert alert-info" style="font-size: 20px;">
+  //             <strong>
+  //             Detalle de Requerimiento, Unidad de medida, Precio unitario, Costo Total y el mes programado a certificar.
+  //             </strong>
+  //           </p>
+  //         </fieldset>
 
-          <fieldset class="demo-switcher-1">
-            <div class="form-group">
-              <label class="col-md-6 control-label" >
-               <div style="font-family: new times roman; font-size: 19px;"><b>ESTA SEGURO EN GENERAR LA SOLICITUD DE CERTIFICACIÓN POA ?</b></div>
-              </label>
-              <div class="col-md-6">
-                <label class="radio radio-inline" style="font-family: new times roman; font-size: 18px;">
-                  <input type="radio" class="paso3" id="check1" name="paso3" style="width: 20px; height: 20px" value="si">
-                  <span>&nbsp;SI</span>
-                </label>
-                <label class="radio radio-inline" style="font-family: new times roman; font-size: 18px;">
-                  <input type="radio" class="paso3" id="check2" name="paso3" style="width: 20px; height: 20px" value="no">
-                  <span>&nbsp;NO</span>  
-                </label>
-              </div>
-            </div>
-          </fieldset>
-        </div>';
+  //         <fieldset class="demo-switcher-1">
+  //           <div class="form-group">
+  //             <label class="col-md-6 control-label" >
+  //              <div style="font-family: new times roman; font-size: 19px;"><b>ESTA SEGURO EN GENERAR LA SOLICITUD DE CERTIFICACIÓN POA ?</b></div>
+  //             </label>
+  //             <div class="col-md-6">
+  //               <label class="radio radio-inline" style="font-family: new times roman; font-size: 18px;">
+  //                 <input type="radio" class="paso3" id="check1" name="paso3" style="width: 20px; height: 20px" value="si">
+  //                 <span>&nbsp;SI</span>
+  //               </label>
+  //               <label class="radio radio-inline" style="font-family: new times roman; font-size: 18px;">
+  //                 <input type="radio" class="paso3" id="check2" name="paso3" style="width: 20px; height: 20px" value="no">
+  //                 <span>&nbsp;NO</span>  
+  //               </label>
+  //             </div>
+  //           </div>
+  //         </fieldset>
+  //       </div>';
 
-      $data['loading_form']='<div id="load" style="display: none" align="center">
-                              <br><img  src="'.base_url().'/assets/img_v1.1/preloader.gif" width="100"><br><b>GENERANDO SOLICITUD DE CERTIFICACI&Oacute;N POA ....</b>
-                            </div>';
+  //     $data['loading_form']='<div id="load" style="display: none" align="center">
+  //                             <br><img  src="'.base_url().'/assets/img_v1.1/preloader.gif" width="100"><br><b>GENERANDO SOLICITUD DE CERTIFICACI&Oacute;N POA ....</b>
+  //                           </div>';
 
-   // $tabla=$this->formulario_certpoa(66458,1);
-      $this->load->view('admin/ejecucion/certpoa_unidad/formulario_certificacionpoa', $data);
-    }
-    else{
-      echo "Error !!!";
-    }
-  }
+  //  // $tabla=$this->formulario_certpoa(66458,1);
+  //     $this->load->view('admin/ejecucion/certpoa_unidad/formulario_certificacionpoa', $data);
+  //   }
+  //   else{
+  //     echo "Error !!!";
+  //   }
+  // }
 
   /*-------- GET CUADRO CERTIFICACION POA --------*/
-  public function get_cuadro_certificacionpoa(){
-    if($this->input->is_ajax_request() && $this->input->post()){
-      $post = $this->input->post();
-      $prod_id = $this->security->xss_clean($post['prod_id']); // prod id
-      $tp = $this->security->xss_clean($post['tp']); // tp
-      if($tp==0){
-        $producto=$this->model_producto->get_producto_id($prod_id);
-        $com_id = $producto[0]['com_id']; // filtro normal
-      }
-      else{
-        $com_id = $this->security->xss_clean($post['com_id']); // com id  del servicio a buscar en el programa 72
-      }
+  // public function get_cuadro_certificacionpoa(){
+  //   if($this->input->is_ajax_request() && $this->input->post()){
+  //     $post = $this->input->post();
+  //     $prod_id = $this->security->xss_clean($post['prod_id']); // prod id
+  //     $tp = $this->security->xss_clean($post['tp']); // tp
+  //     if($tp==0){
+  //       $producto=$this->model_producto->get_producto_id($prod_id);
+  //       $com_id = $producto[0]['com_id']; // filtro normal
+  //     }
+  //     else{
+  //       $com_id = $this->security->xss_clean($post['com_id']); // com id  del servicio a buscar en el programa 72
+  //     }
 
       
-      $tabla=$this->formulario_certpoa($prod_id,$tp,$com_id);
+  //     $tabla=$this->formulario_certpoa($prod_id,$tp,$com_id);
       
-      $result = array(
-        'respuesta' => 'correcto',
-        'requerimientos'=>$tabla,
-      );
+  //     $result = array(
+  //       'respuesta' => 'correcto',
+  //       'requerimientos'=>$tabla,
+  //     );
 
-      echo json_encode($result);
-    }else{
-        show_404();
-    }
-  }
+  //     echo json_encode($result);
+  //   }else{
+  //       show_404();
+  //   }
+  // }
 
 
 
   /*------ FORMULARIO CERTIFICACION POA (SOLICITUD) -------*/
-  public function formulario_certpoa($prod_id,$tp,$com_id){
-     /// para listas mayores a 500
-    $tabla='';
-    $tabla.='
-        <div class="well">
-        <input type="hidden" name="tot" id="tot" value="0">
-        <input type="hidden" name="tot_temp" id="tot_temp" value="0">
-        <input type="hidden" name="prod_id" id="prod_id" value="'.$prod_id.'">
-        <input type="hidden" name="com_id" id="com_id" value="'.$com_id.'">
-        <input type="hidden" name="tp" id="tp" value="'.$tp.'">
-        <fieldset>
-          <span class="badge bg-color-green" style="font-size: 35px;">Paso 2)</span> <span class="badge bg-color-green" style="font-size: 25px;"> Seleccione Items a certificar </span><hr>
-        </fieldset>
-        <fieldset>
-          <section class="col col-4">
-            <input id="searchTerm" type="text" onkeyup="doSearch()" style="width:35%;" class="form-control" placeholder="Buscador de Requerimientos...."/><br>
-          </section>
-          <div class="row" align="center">
-            <div class="table-responsive" align="center">
-              <center>
-                '.$this->certificacionpoa->list_requerimientos_2022($prod_id,$tp,$com_id).'
-              </center>
-            </div>
-          </div>
-        </fieldset>
-        </div>';
-    return  $tabla;
-  }
+  // public function formulario_certpoa($prod_id,$tp,$com_id){
+  //    /// para listas mayores a 500
+  //   $tabla='';
+  //   $tabla.='
+  //       <div class="well">
+  //       <input type="hidden" name="tot" id="tot" value="0">
+  //       <input type="hidden" name="tot_temp" id="tot_temp" value="0">
+  //       <input type="hidden" name="prod_id" id="prod_id" value="'.$prod_id.'">
+  //       <input type="hidden" name="com_id" id="com_id" value="'.$com_id.'">
+  //       <input type="hidden" name="tp" id="tp" value="'.$tp.'">
+  //       <fieldset>
+  //         <span class="badge bg-color-green" style="font-size: 35px;">Paso 2)</span> <span class="badge bg-color-green" style="font-size: 25px;"> Seleccione Items a certificar </span><hr>
+  //       </fieldset>
+  //       <fieldset>
+  //         <section class="col col-4">
+  //           <input id="searchTerm" type="text" onkeyup="doSearch()" style="width:35%;" class="form-control" placeholder="Buscador de Requerimientos...."/><br>
+  //         </section>
+  //         <div class="row" align="center">
+  //           <div class="table-responsive" align="center">
+  //             <center>
+  //               '.$this->certificacionpoa->list_requerimientos_2022($prod_id,$tp,$com_id).'
+  //             </center>
+  //           </div>
+  //         </div>
+  //       </fieldset>
+  //       </div>';
+  //   return  $tabla;
+  // }
 
     /*--- VERIFICANDO MES CERTIFICADO ---*/
-    function verif_mes_certificado(){
-      if($this->input->is_ajax_request()){
-          $post = $this->input->post();
-          $tins_id = $post['tins_id']; /// tins id
+    // function verif_mes_certificado(){
+    //   if($this->input->is_ajax_request()){
+    //       $post = $this->input->post();
+    //       $tins_id = $post['tins_id']; /// tins id
 
-          if(count($this->model_certificacion->get_mes_certificado($tins_id))==0){
-            echo "true"; /////  Se puede certificar el mes
-          }
-          else{
-            echo "false"; //// ya se encuentra certificado
-          }
+    //       if(count($this->model_certificacion->get_mes_certificado($tins_id))==0){
+    //         echo "true"; /////  Se puede certificar el mes
+    //       }
+    //       else{
+    //         echo "false"; //// ya se encuentra certificado
+    //       }
  
-      }else{
-        show_404();
-      }
-    }
+    //   }else{
+    //     show_404();
+    //   }
+    // }
 
   /*------ VALIDA SOLICITUD DE CERTIFICACION POA (2020 - 2021) ------*/
-  public function valida_solicitud(){
-    if ($this->input->post()) {
-      $post = $this->input->post();
-      $prod_id = $this->security->xss_clean($post['prod_id']);
-      $com_id = $this->security->xss_clean($post['com_id']);
-      $tp = $this->security->xss_clean($post['tp']);
-      $total = $this->security->xss_clean($post['tot']);
-      $producto=$this->model_producto->get_producto_id($post['prod_id']);
-      $verif_nro_cite=$this->model_modrequerimiento->verif_modificaciones_distrital($producto[0]['dist_id']);
-      $nro_cite='Sin Cite';
-      if(count($verif_nro_cite)!=0){
-        $nro_cite=$producto[0]['abrev'].'-'.($verif_nro_cite[0]['cite_certpoa']+1).'/'.$this->gestion;
+  // public function valida_solicitud(){
+  //   if ($this->input->post()) {
+  //     $post = $this->input->post();
+  //     $prod_id = $this->security->xss_clean($post['prod_id']);
+  //     $com_id = $this->security->xss_clean($post['com_id']);
+  //     $tp = $this->security->xss_clean($post['tp']);
+  //     $total = $this->security->xss_clean($post['tot']);
+  //     $producto=$this->model_producto->get_producto_id($post['prod_id']);
+  //     $verif_nro_cite=$this->model_modrequerimiento->verif_modificaciones_distrital($producto[0]['dist_id']);
+  //     $nro_cite='Sin Cite';
+  //     if(count($verif_nro_cite)!=0){
+  //       $nro_cite=$producto[0]['abrev'].'-'.($verif_nro_cite[0]['cite_certpoa']+1).'/'.$this->gestion;
 
-        /*---------------------------------------------*/
-          $update_mod = array(
-            'cite_certpoa' => ($verif_nro_cite[0]['cite_certpoa']+1)
-          );
-          $this->db->where('g_id', $this->gestion);
-          $this->db->where('dist_id', $producto[0]['dist_id']);
-          $this->db->update('conf_modificaciones_distrital', $update_mod);
-        /*---------------------------------------------*/
-      }
+  //       /*---------------------------------------------*/
+  //         $update_mod = array(
+  //           'cite_certpoa' => ($verif_nro_cite[0]['cite_certpoa']+1)
+  //         );
+  //         $this->db->where('g_id', $this->gestion);
+  //         $this->db->where('dist_id', $producto[0]['dist_id']);
+  //         $this->db->update('conf_modificaciones_distrital', $update_mod);
+  //       /*---------------------------------------------*/
+  //     }
 
-      /*---- insertando solicitud ---*/
-      $data_to_store = array( 
-        'com_id' => $com_id,
-        'prod_id' => $prod_id,
-        'g_id' => $this->gestion,
-        'cite' => $nro_cite,
-        'tp' => $tp, /// normal o prog 72
-        'num_ip' => $this->input->ip_address(), 
-        'nom_ip' => gethostbyaddr($_SERVER['REMOTE_ADDR']),
-      );
-      $this->db->insert('solicitud_cpoa_subactividad', $data_to_store);
-      $sol_id=$this->db->insert_id();
-      /*-----------------------------*/
+  //     /*---- insertando solicitud ---*/
+  //     $data_to_store = array( 
+  //       'com_id' => $com_id,
+  //       'prod_id' => $prod_id,
+  //       'g_id' => $this->gestion,
+  //       'cite' => $nro_cite,
+  //       'tp' => $tp, /// normal o prog 72
+  //       'num_ip' => $this->input->ip_address(), 
+  //       'nom_ip' => gethostbyaddr($_SERVER['REMOTE_ADDR']),
+  //     );
+  //     $this->db->insert('solicitud_cpoa_subactividad', $data_to_store);
+  //     $sol_id=$this->db->insert_id();
+  //     /*-----------------------------*/
 
 
-      if (!empty($_POST["ins"])) {
-        foreach (array_keys($_POST["ins"]) as $como){
-            $data_to_store = array( 
-              'sol_id' => $sol_id,
-              'ins_id' => $_POST["ins"][$como],
-            );
-            $this->db->insert('requerimiento_solicitado', $data_to_store);
-            $req_id=$this->db->insert_id();
+  //     if (!empty($_POST["ins"])) {
+  //       foreach (array_keys($_POST["ins"]) as $como){
+  //           $data_to_store = array( 
+  //             'sol_id' => $sol_id,
+  //             'ins_id' => $_POST["ins"][$como],
+  //           );
+  //           $this->db->insert('requerimiento_solicitado', $data_to_store);
+  //           $req_id=$this->db->insert_id();
 
-            $lista_temporalidad=$this->model_insumo->lista_prog_fin($_POST["ins"][$como]);
+  //           $lista_temporalidad=$this->model_insumo->lista_prog_fin($_POST["ins"][$como]);
               
-              if(count($lista_temporalidad)>1){
-                $nro=0;
-                for ($i=1; $i <=12 ; $i++) {
-                  if(!empty($_POST["ipm".$i."".$_POST["ins"][$como]])){
-                    /*-------- GUARDANDO ITEMS PROGRAMADOS -------*/
-                    $data_to_store = array(
-                      'req_id' => $req_id,
-                      'tins_id' => $_POST["ipm".$i."".$_POST["ins"][$como]],
-                    );
-                    $this->db->insert('temporalidad_req_solicitado', $data_to_store);
-                    $nro++;
-                    /*--------------------------------------------*/
-                  } 
-                }
+  //             if(count($lista_temporalidad)>1){
+  //               $nro=0;
+  //               for ($i=1; $i <=12 ; $i++) {
+  //                 if(!empty($_POST["ipm".$i."".$_POST["ins"][$como]])){
+  //                   /*-------- GUARDANDO ITEMS PROGRAMADOS -------*/
+  //                   $data_to_store = array(
+  //                     'req_id' => $req_id,
+  //                     'tins_id' => $_POST["ipm".$i."".$_POST["ins"][$como]],
+  //                   );
+  //                   $this->db->insert('temporalidad_req_solicitado', $data_to_store);
+  //                   $nro++;
+  //                   /*--------------------------------------------*/
+  //                 } 
+  //               }
 
-                if($nro==0){
-                  $this->db->where('req_id', $req_id);
-                  $this->db->delete('requerimiento_solicitado');
-                }
-              }
-              else{
-                /*-------- GUARDANDO ITEMS PROGRAMADOS -------*/
-                  $data_to_store = array(
-                    'req_id' => $req_id,
-                    'tins_id' => $lista_temporalidad[0]['tins_id'],
-                  );
-                  $this->db->insert('temporalidad_req_solicitado', $data_to_store);
-                /*--------------------------------------------*/
-              }
-        }
+  //               if($nro==0){
+  //                 $this->db->where('req_id', $req_id);
+  //                 $this->db->delete('requerimiento_solicitado');
+  //               }
+  //             }
+  //             else{
+  //               /*-------- GUARDANDO ITEMS PROGRAMADOS -------*/
+  //                 $data_to_store = array(
+  //                   'req_id' => $req_id,
+  //                   'tins_id' => $lista_temporalidad[0]['tins_id'],
+  //                 );
+  //                 $this->db->insert('temporalidad_req_solicitado', $data_to_store);
+  //               /*--------------------------------------------*/
+  //             }
+  //       }
 
-        $this->session->set_flashdata('danger','SE GENERO CORRECTAMNETE LA SOLCITUD DE CERTIFICACIÓN POA');
-        redirect('solicitud_poa/'.$sol_id.'');
+  //       $this->session->set_flashdata('danger','SE GENERO CORRECTAMNETE LA SOLCITUD DE CERTIFICACIÓN POA');
+  //       redirect('solicitud_poa/'.$sol_id.'');
       
-      }
-      else{
-        echo "No ingresa";
-      }
+  //     }
+  //     else{
+  //       echo "No ingresa";
+  //     }
 
-    }
-    else{
-      echo "Error !!!";
-    }
-  }
+  //   }
+  //   else{
+  //     echo "Error !!!";
+  //   }
+  // }
 
   /*------ SOLICITUD CERTIFICACION POA  -------*/
-  public function solicitud_certpoa($sol_id){
-    $solicitud = $this->model_certificacion->get_solicitud_cpoa_aux($sol_id);
-    if(count($solicitud)!=0){
-        $data['menu'] = $this->certificacionpoa->menu_segpoa($solicitud[0]['com_id'],2);
-        $data['li']='<li>Solicitar Certificación POA</li><li>Solicitud de Certificación POA</li>';
-        if(count($solicitud)!=0 & $solicitud[0]['estado']!=3){
+  // public function solicitud_certpoa($sol_id){
+  //   $solicitud = $this->model_certificacion->get_solicitud_cpoa_aux($sol_id);
+  //   if(count($solicitud)!=0){
+  //       $data['menu'] = $this->certificacionpoa->menu_segpoa($solicitud[0]['com_id'],2);
+  //       $data['li']='<li>Solicitar Certificación POA</li><li>Solicitud de Certificación POA</li>';
+  //       if(count($solicitud)!=0 & $solicitud[0]['estado']!=3){
           
-          $data['titulo']='<div style="font-size: 15px; font-family: Arial;"><b>SOLICITUD DE CERTIFICACIÓN POA GENERADO </b>(En menos de 24 horas se tendra aprobado su solicitud)</div>';
-          $data['opcion']='
-            <div class="btn-group btn-group-justified">
-              <a href="'.site_url("").'/solicitar_certpoa/'.$solicitud[0]['com_id'].'" class="btn btn-default" style="width:35%;" title="NUEVA SOLICITUD CERTIFICACION POA"  name="'.$sol_id.'">
-                <img src="'.base_url().'assets/img/add_icon.png" width="20" height="20"/>&nbsp;&nbsp;<b>NUEVA SOLICITUD</b>
-              </a>
+  //         $data['titulo']='<div style="font-size: 15px; font-family: Arial;"><b>SOLICITUD DE CERTIFICACIÓN POA GENERADO </b>(En menos de 24 horas se tendra aprobado su solicitud)</div>';
+  //         $data['opcion']='
+  //           <div class="btn-group btn-group-justified">
+  //             <a href="'.site_url("").'/solicitar_certpoa/'.$solicitud[0]['com_id'].'" class="btn btn-default" style="width:35%;" title="NUEVA SOLICITUD CERTIFICACION POA"  name="'.$sol_id.'">
+  //               <img src="'.base_url().'assets/img/add_icon.png" width="20" height="20"/>&nbsp;&nbsp;<b>NUEVA SOLICITUD</b>
+  //             </a>
          
-              <a href="#" class="btn btn-default del_solicitud" style="width:35%;" title="ELIMINAR SOLICITUD CERTIFICACION POA"  name="'.$sol_id.'">
-                <img src="'.base_url().'assets/img/delete.png" width="20" height="20"/>&nbsp;&nbsp;<b>ANULAR SOLICITUD</b>
-              </a>
+  //             <a href="#" class="btn btn-default del_solicitud" style="width:35%;" title="ELIMINAR SOLICITUD CERTIFICACION POA"  name="'.$sol_id.'">
+  //               <img src="'.base_url().'assets/img/delete.png" width="20" height="20"/>&nbsp;&nbsp;<b>ANULAR SOLICITUD</b>
+  //             </a>
 
-              <a href="'.site_url("").'/dashboar_seguimiento_poa" class="btn btn-success" style="width:30%;" title="SALIR A MENU">
-                <i class="fa fa-caret-square-o-left"></i>&nbsp;&nbsp;<b>SALIR A MENU</b>
-              </a>
-            </div>';
-          $data['cuerpo']='
-            <input name="base" type="hidden" value="'.base_url().'">
-            <article class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
-            <span class="badge bg-color-green" style="font-size: 35px;">Paso 5)</span> <span class="badge bg-color-green" style="font-size: 25px;"> Solicitud Generada Exitosamente, comuniquese con el Dpto. o Unidad de Planificación para su aprobación..</span><hr>
-              <iframe id="ipdf" width="100%"  height="1000px;" src="'.site_url().'/reporte_solicitud_poa/'.$sol_id.'"></iframe>
-            </article>';
-        }
-        else{
-          $data['titulo']='<div style="font-size: 15px; font-family: Arial;"><b>SOLICITUD DE CERTIFICACIÓN POA GENERADO </b>(En menos de 24 horas se tendra aprobado su solicitud)</div>';
-          $data['opcion']='<a href="'.base_url().'index.php/solicitar_certpoa/'.$solicitud[0]['com_id'].'" title="VOLVER ATRAS" class="btn btn-default" style="width:100%;"><img src="'.base_url().'assets/Iconos/arrow_turn_left.png" WIDTH="20" HEIGHT="20"/>&nbsp;GENERAR SOLICITUD</a>';
-          $data['cuerpo']='<article class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
-                            <div class="alert alert-danger" role="alert">
-                              LA SOLICITUD DE CERTIFICACION POA FUE ANULADA...
-                            </div>
-                          </article>';
-        }
+  //             <a href="'.site_url("").'/dashboar_seguimiento_poa" class="btn btn-success" style="width:30%;" title="SALIR A MENU">
+  //               <i class="fa fa-caret-square-o-left"></i>&nbsp;&nbsp;<b>SALIR A MENU</b>
+  //             </a>
+  //           </div>';
+  //         $data['cuerpo']='
+  //           <input name="base" type="hidden" value="'.base_url().'">
+  //           <article class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+  //           <span class="badge bg-color-green" style="font-size: 35px;">Paso 5)</span> <span class="badge bg-color-green" style="font-size: 25px;"> Solicitud Generada Exitosamente, comuniquese con el Dpto. o Unidad de Planificación para su aprobación..</span><hr>
+  //             <iframe id="ipdf" width="100%"  height="1000px;" src="'.site_url().'/reporte_solicitud_poa/'.$sol_id.'"></iframe>
+  //           </article>';
+  //       }
+  //       else{
+  //         $data['titulo']='<div style="font-size: 15px; font-family: Arial;"><b>SOLICITUD DE CERTIFICACIÓN POA GENERADO </b>(En menos de 24 horas se tendra aprobado su solicitud)</div>';
+  //         $data['opcion']='<a href="'.base_url().'index.php/solicitar_certpoa/'.$solicitud[0]['com_id'].'" title="VOLVER ATRAS" class="btn btn-default" style="width:100%;"><img src="'.base_url().'assets/Iconos/arrow_turn_left.png" WIDTH="20" HEIGHT="20"/>&nbsp;GENERAR SOLICITUD</a>';
+  //         $data['cuerpo']='<article class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+  //                           <div class="alert alert-danger" role="alert">
+  //                             LA SOLICITUD DE CERTIFICACION POA FUE ANULADA...
+  //                           </div>
+  //                         </article>';
+  //       }
 
-        $this->load->view('admin/ejecucion/certpoa_unidad/ver_solicitudpoa', $data);
-    }
-    else{
-      redirect('seguimiento_poa');
-    }
-  }
+  //       $this->load->view('admin/ejecucion/certpoa_unidad/ver_solicitudpoa', $data);
+  //   }
+  //   else{
+  //     redirect('seguimiento_poa');
+  //   }
+  // }
 
 
   /*------ REPORTE SOLICITUD CERTIFICACION POA  -------*/
-  public function reporte_solicitud_certpoa($sol_id){
-    /// solicitud: 0 -> revision
-    /// Solicitud: 1 -> Aprobado
-    /// Solicitud: 2 -> Rechazado
-    $data['solicitud'] = $this->model_certificacion->get_solicitud_cpoa($sol_id);
-    if($data['solicitud'][0]['estado']==0 || $data['solicitud'][0]['estado']==2){ /// Revision o Rechazado
-        $data['cabecera']=$this->certificacionpoa->cabecera_solicitudpoa($data['solicitud']);
-        $data['datos_unidad_articulacion']=$this->certificacionpoa->datos_unidad_organizacional($data['solicitud']); /// Datos de Articulacion POa
-        $data['items']=$this->certificacionpoa->lista_solicitud_requerimientos($sol_id); /// Requerimientos solicitados
-        $data['conformidad']=$this->certificacionpoa->conformidad_solicitud($data['solicitud']); /// firma unidad
+  // public function reporte_solicitud_certpoa($sol_id){
+  //   /// solicitud: 0 -> revision
+  //   /// Solicitud: 1 -> Aprobado
+  //   /// Solicitud: 2 -> Rechazado
+  //   $data['solicitud'] = $this->model_certificacion->get_solicitud_cpoa($sol_id);
+  //   if($data['solicitud'][0]['estado']==0 || $data['solicitud'][0]['estado']==2){ /// Revision o Rechazado
+  //       $data['cabecera']=$this->certificacionpoa->cabecera_solicitudpoa($data['solicitud']);
+  //       $data['datos_unidad_articulacion']=$this->certificacionpoa->datos_unidad_organizacional($data['solicitud']); /// Datos de Articulacion POa
+  //       $data['items']=$this->certificacionpoa->lista_solicitud_requerimientos($sol_id); /// Requerimientos solicitados
+  //       $data['conformidad']=$this->certificacionpoa->conformidad_solicitud($data['solicitud']); /// firma unidad
         
-        $data['verif_solicitud']=true;
-        $data['verif_certificacion']=false;
-        $data['pie_reporte']='Solicitud_Certificacion_Poa '.$data['solicitud'][0]['tipo_subactividad'].' '.$data['solicitud'][0]['serv_descripcion'].' '.$data['solicitud'][0]['abrev'];
-    }
-    else{ /// Aprobado
-        $certpoa=$this->model_certificacion->get_solicitud_certificado($sol_id);
-        $certificacion=$this->model_certificacion->get_datos_certificacion_poa($certpoa[0]['cpoa_id']); /// Datos Certificacion
-        if(count($certificacion)!=0){
-            $data['verif_solicitud']=false;
-            $data['verif_certificacion']=true;
+  //       $data['verif_solicitud']=true;
+  //       $data['verif_certificacion']=false;
+  //       $data['pie_reporte']='Solicitud_Certificacion_Poa '.$data['solicitud'][0]['tipo_subactividad'].' '.$data['solicitud'][0]['serv_descripcion'].' '.$data['solicitud'][0]['abrev'];
+  //   }
+  //   else{ /// Aprobado
+  //       $certpoa=$this->model_certificacion->get_solicitud_certificado($sol_id);
+  //       $certificacion=$this->model_certificacion->get_datos_certificacion_poa($certpoa[0]['cpoa_id']); /// Datos Certificacion
+  //       if(count($certificacion)!=0){
+  //           $data['verif_solicitud']=false;
+  //           $data['verif_certificacion']=true;
             
-            $data['cabecera_cpoa']=$this->certificacionpoa->cabecera_certpoa($certificacion,$certificacion[0]['cpoa_codigo']); /// Cabecera Certificacion POA
-            $data['items_certificados']=$this->certificacionpoa->items_certificados($certpoa[0]['cpoa_id']); /// Lista de items certificados
-            $data['pie_certpoa']=$this->certificacionpoa->pie_certificacion_poa($certificacion,1); /// Pie Certificacion POA
-            $data['pie_reporte']='Certificacion_Poa'.$certificacion[0]['tipo_subactividad'].' '.$certificacion[0]['serv_descripcion'].' '.$certificacion[0]['abrev'];
-        }
-        else{ /// No aparece la certificacion poa
-            $data['verif_solicitud']=false;
-            $data['verif_certificacion']=false;
-            $data['pie_reporte']='Certificacion_Poa no encontrada !!!';
-        }
-    }
+  //           $data['cabecera_cpoa']=$this->certificacionpoa->cabecera_certpoa($certificacion,$certificacion[0]['cpoa_codigo']); /// Cabecera Certificacion POA
+  //           $data['items_certificados']=$this->certificacionpoa->items_certificados($certpoa[0]['cpoa_id']); /// Lista de items certificados
+  //           $data['pie_certpoa']=$this->certificacionpoa->pie_certificacion_poa($certificacion,1); /// Pie Certificacion POA
+  //           $data['pie_reporte']='Certificacion_Poa'.$certificacion[0]['tipo_subactividad'].' '.$certificacion[0]['serv_descripcion'].' '.$certificacion[0]['abrev'];
+  //       }
+  //       else{ /// No aparece la certificacion poa
+  //           $data['verif_solicitud']=false;
+  //           $data['verif_certificacion']=false;
+  //           $data['pie_reporte']='Certificacion_Poa no encontrada !!!';
+  //       }
+  //   }
     
    
-    $this->load->view('admin/ejecucion/certpoa_unidad/reporte_solicitud_cpoa', $data);
-  }
+  //   $this->load->view('admin/ejecucion/certpoa_unidad/reporte_solicitud_cpoa', $data);
+  // }
 
-  
+    //// 2027
     public function reporte_solicitud_probado_certpoa($cpoa_id){
         // 1. Ampliación y control de recursos de hardware en el servidor
         ini_set('memory_limit', '2048M'); 
@@ -2212,40 +2207,40 @@ class Ccertificacion_poa extends CI_Controller {
 
 
   /*------ REPORTE SOLICITUD CERTIFICACION POA APROBADO -------*/
-  public function reporte_solicitud_probado_certpoa2($cpoa_id){
-    $certificacion=$this->model_certificacion->get_datos_certificacion_poa($cpoa_id); /// Datos Certificacion
-    // cpoa_ref: 0 (Certificacion normal)
-    // cpoa_ref: 1 (Certfiicacion editado)
+  // public function reporte_solicitud_probado_certpoa2($cpoa_id){
+  //   $certificacion=$this->model_certificacion->get_datos_certificacion_poa($cpoa_id); /// Datos Certificacion
+  //   // cpoa_ref: 0 (Certificacion normal)
+  //   // cpoa_ref: 1 (Certfiicacion editado)
 
-    if(count($certificacion)!=0){
-      if($certificacion[0]['cpoa_ref']==0){ /// Certificacion Normal
-          $data['verif_certificacion']=true;
-          $data['cabecera_cpoa']=$this->certificacionpoa->cabecera_certpoa($certificacion,$certificacion[0]['cpoa_codigo']); /// Cabecera Certificacion POA
-          $data['items_certificados']=$this->certificacionpoa->items_certificados($cpoa_id); /// Lista de items certificados
-          $data['pie_certpoa']=$this->certificacionpoa->pie_certificacion_poa($certificacion,1); /// Pie Certificacion POA
-          $data['pie_reporte']='Certificacion_Poa'.$certificacion[0]['tipo_subactividad'].' '.$certificacion[0]['serv_descripcion'].' '.$certificacion[0]['abrev'];
-          $data['verif_solicitud']=false;
+  //   if(count($certificacion)!=0){
+  //     if($certificacion[0]['cpoa_ref']==0){ /// Certificacion Normal
+  //         $data['verif_certificacion']=true;
+  //         $data['cabecera_cpoa']=$this->certificacionpoa->cabecera_certpoa($certificacion,$certificacion[0]['cpoa_codigo']); /// Cabecera Certificacion POA
+  //         $data['items_certificados']=$this->certificacionpoa->items_certificados($cpoa_id); /// Lista de items certificados
+  //         $data['pie_certpoa']=$this->certificacionpoa->pie_certificacion_poa($certificacion,1); /// Pie Certificacion POA
+  //         $data['pie_reporte']='Certificacion_Poa'.$certificacion[0]['tipo_subactividad'].' '.$certificacion[0]['serv_descripcion'].' '.$certificacion[0]['abrev'];
+  //         $data['verif_solicitud']=false;
 
-          if($certificacion[0]['sol_id']!=0){
-            $data['verif_solicitud']=true;
-            $data['solicitud'] = $this->model_certificacion->get_solicitud_cpoa($certificacion[0]['sol_id']);
-            $data['cabecera']=$this->certificacionpoa->cabecera_solicitudpoa($data['solicitud']);
-            $data['datos_unidad_articulacion']=$this->certificacionpoa->datos_unidad_organizacional($data['solicitud']); /// Datos de Articulacion POa
-            $data['items']=$this->certificacionpoa->lista_solicitud_requerimientos($certificacion[0]['sol_id']); /// Requerimientos solicitados
-            $data['conformidad']=$this->certificacionpoa->conformidad_solicitud($data['solicitud']); /// firma unidad
-            $data['pie_reporte']='Certificacion_Poa_Aprobado '.$data['solicitud'][0]['tipo_subactividad'].' '.$data['solicitud'][0]['serv_descripcion'].' '.$data['solicitud'][0]['abrev'];
-          }
+  //         if($certificacion[0]['sol_id']!=0){
+  //           $data['verif_solicitud']=true;
+  //           $data['solicitud'] = $this->model_certificacion->get_solicitud_cpoa($certificacion[0]['sol_id']);
+  //           $data['cabecera']=$this->certificacionpoa->cabecera_solicitudpoa($data['solicitud']);
+  //           $data['datos_unidad_articulacion']=$this->certificacionpoa->datos_unidad_organizacional($data['solicitud']); /// Datos de Articulacion POa
+  //           $data['items']=$this->certificacionpoa->lista_solicitud_requerimientos($certificacion[0]['sol_id']); /// Requerimientos solicitados
+  //           $data['conformidad']=$this->certificacionpoa->conformidad_solicitud($data['solicitud']); /// firma unidad
+  //           $data['pie_reporte']='Certificacion_Poa_Aprobado '.$data['solicitud'][0]['tipo_subactividad'].' '.$data['solicitud'][0]['serv_descripcion'].' '.$data['solicitud'][0]['abrev'];
+  //         }
 
-          $this->load->view('admin/ejecucion/certpoa_unidad/reporte_solicitud_cpoa', $data);
-      }
-      else{ //// Certificado Editado
-        redirect('cert/rep_cert_poa_editado/'.$cpoa_id.''); /// redireccionar al reporte
-      } 
-    }
-    else{
-      echo "Error !!!";
-    }
-  }
+  //         $this->load->view('admin/ejecucion/certpoa_unidad/reporte_solicitud_cpoa', $data);
+  //     }
+  //     else{ //// Certificado Editado
+  //       redirect('cert/rep_cert_poa_editado/'.$cpoa_id.''); /// redireccionar al reporte
+  //     } 
+  //   }
+  //   else{
+  //     echo "Error !!!";
+  //   }
+  // }
 
 
 
@@ -2292,319 +2287,319 @@ class Ccertificacion_poa extends CI_Controller {
 
 
   /*--- ANULA LA SOLICITUD DE CERTIFCACION POA ---*/
-  function anula_solicitud_cpoa(){
-    if ($this->input->is_ajax_request() && $this->input->post()) {
-      $post = $this->input->post();
-      $sol_id = $post['sol_id']; /// Solicitud Id
-      $solicitud=$this->model_certificacion->get_solicitud_cpoa($sol_id); // solicitud
-      $requerimientos=$this->model_certificacion->get_lista_requerimientos_solicitados($sol_id); // Requerimientos
+  // function anula_solicitud_cpoa(){
+  //   if ($this->input->is_ajax_request() && $this->input->post()) {
+  //     $post = $this->input->post();
+  //     $sol_id = $post['sol_id']; /// Solicitud Id
+  //     $solicitud=$this->model_certificacion->get_solicitud_cpoa($sol_id); // solicitud
+  //     $requerimientos=$this->model_certificacion->get_lista_requerimientos_solicitados($sol_id); // Requerimientos
 
-      foreach($requerimientos as $row){
-        $this->db->where('req_id', $row['req_id']);
-        $this->db->delete('temporalidad_req_solicitado');
+  //     foreach($requerimientos as $row){
+  //       $this->db->where('req_id', $row['req_id']);
+  //       $this->db->delete('temporalidad_req_solicitado');
 
-        $this->db->where('req_id', $row['req_id']);
-        $this->db->delete('requerimiento_solicitado');
-      }
+  //       $this->db->where('req_id', $row['req_id']);
+  //       $this->db->delete('requerimiento_solicitado');
+  //     }
 
-      $update_proy = array(
-        'estado' => 3,
-        'fecha_proceso' => date("d/m/Y H:i:s"),
-        'num_ip' => $this->input->ip_address(), 
-        'nom_ip' => gethostbyaddr($_SERVER['REMOTE_ADDR'])
-      );
-      $this->db->where('sol_id', $sol_id);
-      $this->db->update('solicitud_cpoa_subactividad', $update_proy);
+  //     $update_proy = array(
+  //       'estado' => 3,
+  //       'fecha_proceso' => date("d/m/Y H:i:s"),
+  //       'num_ip' => $this->input->ip_address(), 
+  //       'nom_ip' => gethostbyaddr($_SERVER['REMOTE_ADDR'])
+  //     );
+  //     $this->db->where('sol_id', $sol_id);
+  //     $this->db->update('solicitud_cpoa_subactividad', $update_proy);
 
 
-      $result = array(
-        'respuesta' => 'correcto'
-      );
+  //     $result = array(
+  //       'respuesta' => 'correcto'
+  //     );
 
-      echo json_encode($result);
-    }
-  }
+  //     echo json_encode($result);
+  //   }
+  // }
 
 
   /*------ MIS SOLICITUDES CERTIFICACION POA  -------*/
-  public function mis_solicitudes_certificacionespoa($com_id){
-    $componente = $this->model_componente->get_componente($com_id,$this->gestion);
-    if(count($componente)!=0){
-      $data['menu'] = $this->certificacionpoa->menu_segpoa($com_id,2);
-      $data['li']='<li>Mis Solicitudes de Certificación POA</li>';
-      $data['titulo']='<div style="font-size: x-large; font-variant: small-caps;"><b>MIS SOLICITUDES </b>(En menos de 24 horas se tendra aprobado su solicitud)</div>';
-      $data['opcion']='
-        <a href="'.base_url().'index.php/solicitar_certpoa/'.$com_id.'" title="GENERAR NUEVA SOLICITUD" class="btn btn-default" style="width:45%;"><img src="'.base_url().'assets/Iconos/add.png" WIDTH="20" HEIGHT="20"/>&nbsp;GENERAR SOLICITUD</a>
-        <a href="'.site_url().'/dashboar_seguimiento_poa" class="btn btn-success" style="width:45%;" title="SALIR A MENU">
-          <i class="fa fa-caret-square-o-left"></i>&nbsp;&nbsp;<b>SALIR A MENU</b>
-        </a>';
+  // public function mis_solicitudes_certificacionespoa($com_id){
+  //   $componente = $this->model_componente->get_componente($com_id,$this->gestion);
+  //   if(count($componente)!=0){
+  //     $data['menu'] = $this->certificacionpoa->menu_segpoa($com_id,2);
+  //     $data['li']='<li>Mis Solicitudes de Certificación POA</li>';
+  //     $data['titulo']='<div style="font-size: x-large; font-variant: small-caps;"><b>MIS SOLICITUDES </b>(En menos de 24 horas se tendra aprobado su solicitud)</div>';
+  //     $data['opcion']='
+  //       <a href="'.base_url().'index.php/solicitar_certpoa/'.$com_id.'" title="GENERAR NUEVA SOLICITUD" class="btn btn-default" style="width:45%;"><img src="'.base_url().'assets/Iconos/add.png" WIDTH="20" HEIGHT="20"/>&nbsp;GENERAR SOLICITUD</a>
+  //       <a href="'.site_url().'/dashboar_seguimiento_poa" class="btn btn-success" style="width:45%;" title="SALIR A MENU">
+  //         <i class="fa fa-caret-square-o-left"></i>&nbsp;&nbsp;<b>SALIR A MENU</b>
+  //       </a>';
       
-      $data['cuerpo']='<article class="col-xs-12 col-sm-12 col-md-6 col-lg-6">
-                        '.$this->certificacionpoa->lista_solicitudes_certificacionespoa($com_id).'<br>
-                      </article>
-                      <article class="col-xs-12 col-sm-12 col-md-6 col-lg-6">
-                        <div class="well" id="ver"></div>
-                      </article>';
+  //     $data['cuerpo']='<article class="col-xs-12 col-sm-12 col-md-6 col-lg-6">
+  //                       '.$this->certificacionpoa->lista_solicitudes_certificacionespoa($com_id).'<br>
+  //                     </article>
+  //                     <article class="col-xs-12 col-sm-12 col-md-6 col-lg-6">
+  //                       <div class="well" id="ver"></div>
+  //                     </article>';
 
-    // echo $com_id;
-      $this->load->view('admin/ejecucion/certpoa_unidad/ver_solicitudpoa', $data);
-    }
-    else{
-      echo "Error !!!";
-    }
-  }
+  //   // echo $com_id;
+  //     $this->load->view('admin/ejecucion/certpoa_unidad/ver_solicitudpoa', $data);
+  //   }
+  //   else{
+  //     echo "Error !!!";
+  //   }
+  // }
 
 
   /*-------- GET VER REPORTE DE SOLICITUD DE CERTIFICACION POA --------*/
-  public function get_ver_solicitudcpoa(){
-    if($this->input->is_ajax_request() && $this->input->post()){
-      $post = $this->input->post();
-      $sol_id = $this->security->xss_clean($post['sol_id']); // sol id
-      $solicitud=$this->model_certificacion->get_solicitud_cpoa($sol_id); // solicitud
-      $resp='error';
+  // public function get_ver_solicitudcpoa(){
+  //   if($this->input->is_ajax_request() && $this->input->post()){
+  //     $post = $this->input->post();
+  //     $sol_id = $this->security->xss_clean($post['sol_id']); // sol id
+  //     $solicitud=$this->model_certificacion->get_solicitud_cpoa($sol_id); // solicitud
+  //     $resp='error';
 
-      if(count($solicitud)!=0){
-        $resp='correcto';
-        if($solicitud[0]['estado']==0){
-          $tabla='
-          <div class="alert alert-warning alert-block">
-                <a class="close" data-dismiss="alert" href="#">×</a>
-                <h4 class="alert-heading">Solicitud de Certificación POA en proceso de Revisión</h4>
-              </div>
-          <iframe id="ipdf" width="100%"  height="1000px;" src="'.site_url().'/reporte_solicitud_poa/'.$sol_id.'"></iframe>';
-        }
-        elseif($solicitud[0]['estado']==1){
-          $tabla='
-          <div class="alert alert-success alert-block">
-                <a class="close" data-dismiss="alert" href="#">×</a>
-                <h4 class="alert-heading">Solicitud e Certificación POA aprobado !!!</h4>
-              </div>
-          <iframe id="ipdf" width="100%"  height="1000px;" src="'.site_url().'/reporte_solicitud_poa/'.$sol_id.'"></iframe>';
-        }
-        elseif($solicitud[0]['estado']==2){
-          $tabla='
-          <div class="alert alert-warning alert-block">
-                <a class="close" data-dismiss="alert" href="#">×</a>
-                <h4 class="alert-heading">la Solicitud fue rechazado !!!</h4>
-              </div>
-          <iframe id="ipdf" width="100%"  height="1000px;" src="'.site_url().'/reporte_solicitud_poa/'.$sol_id.'"></iframe>';
-        }
-        else{
-          $tabla='
-              <div class="alert alert-danger alert-block">
-                <a class="close" data-dismiss="alert" href="#">×</a>
-                <h4 class="alert-heading">Solicitud e Certificación POA no encontrado !!!</h4>
-              </div>';
-        }
-      }
+  //     if(count($solicitud)!=0){
+  //       $resp='correcto';
+  //       if($solicitud[0]['estado']==0){
+  //         $tabla='
+  //         <div class="alert alert-warning alert-block">
+  //               <a class="close" data-dismiss="alert" href="#">×</a>
+  //               <h4 class="alert-heading">Solicitud de Certificación POA en proceso de Revisión</h4>
+  //             </div>
+  //         <iframe id="ipdf" width="100%"  height="1000px;" src="'.site_url().'/reporte_solicitud_poa/'.$sol_id.'"></iframe>';
+  //       }
+  //       elseif($solicitud[0]['estado']==1){
+  //         $tabla='
+  //         <div class="alert alert-success alert-block">
+  //               <a class="close" data-dismiss="alert" href="#">×</a>
+  //               <h4 class="alert-heading">Solicitud e Certificación POA aprobado !!!</h4>
+  //             </div>
+  //         <iframe id="ipdf" width="100%"  height="1000px;" src="'.site_url().'/reporte_solicitud_poa/'.$sol_id.'"></iframe>';
+  //       }
+  //       elseif($solicitud[0]['estado']==2){
+  //         $tabla='
+  //         <div class="alert alert-warning alert-block">
+  //               <a class="close" data-dismiss="alert" href="#">×</a>
+  //               <h4 class="alert-heading">la Solicitud fue rechazado !!!</h4>
+  //             </div>
+  //         <iframe id="ipdf" width="100%"  height="1000px;" src="'.site_url().'/reporte_solicitud_poa/'.$sol_id.'"></iframe>';
+  //       }
+  //       else{
+  //         $tabla='
+  //             <div class="alert alert-danger alert-block">
+  //               <a class="close" data-dismiss="alert" href="#">×</a>
+  //               <h4 class="alert-heading">Solicitud e Certificación POA no encontrado !!!</h4>
+  //             </div>';
+  //       }
+  //     }
 
 
-      $result = array(
-        'respuesta' => $resp,
-        'tabla'=> $tabla,
-      );
+  //     $result = array(
+  //       'respuesta' => $resp,
+  //       'tabla'=> $tabla,
+  //     );
 
-      echo json_encode($result);
-    }else{
-        show_404();
-    }
-  }
+  //     echo json_encode($result);
+  //   }else{
+  //       show_404();
+  //   }
+  // }
 
 
   /*---- Obtiene Datos la solicitud de Certificacion POA ---*/
-  public function get_datos_solicitud(){
-    if($this->input->is_ajax_request() && $this->input->post()){
-        $post = $this->input->post();
-        $sol_id = $this->security->xss_clean($post['sol_id']);
+  // public function get_datos_solicitud(){
+  //   if($this->input->is_ajax_request() && $this->input->post()){
+  //       $post = $this->input->post();
+  //       $sol_id = $this->security->xss_clean($post['sol_id']);
 
-        $sol_poa=$this->model_certificacion->get_solicitud_cpoa($sol_id);
+  //       $sol_poa=$this->model_certificacion->get_solicitud_cpoa($sol_id);
 
-        if(count($sol_poa)!=0){
-          $result = array(
-            'respuesta' => 'correcto',
-            'solicitud' => $sol_poa
-          );
-        }
-        else{
-          $result = array(
-              'respuesta' => 'error'
-          );
-        }
+  //       if(count($sol_poa)!=0){
+  //         $result = array(
+  //           'respuesta' => 'correcto',
+  //           'solicitud' => $sol_poa
+  //         );
+  //       }
+  //       else{
+  //         $result = array(
+  //             'respuesta' => 'error'
+  //         );
+  //       }
 
-        echo json_encode($result);
-    }else{
-        show_404();
-    }
-  }
+  //       echo json_encode($result);
+  //   }else{
+  //       show_404();
+  //   }
+  // }
 
 
 
   /*--- APROBAR LA SOLICITUD DE CERTIFCACION POA ---*/
-  function aprobar_solicitud_cpoa(){
-    if ($this->input->is_ajax_request() && $this->input->post()) {
-      $post = $this->input->post();
-      $sol_id = $this->security->xss_clean($post['sol_id']); /// Solicitud Id
-      $recomendacion = $this->security->xss_clean($post['recomendacion']); /// Recomendacion
-      $sello = $this->security->xss_clean($post['sello']); /// sello
-      $solicitud=$this->model_certificacion->get_solicitud_cpoa($sol_id); // solicitud
-      $requerimientos=$this->model_certificacion->get_lista_requerimientos_solicitados($sol_id); // Requerimientos
+  // function aprobar_solicitud_cpoa(){
+  //   if ($this->input->is_ajax_request() && $this->input->post()) {
+  //     $post = $this->input->post();
+  //     $sol_id = $this->security->xss_clean($post['sol_id']); /// Solicitud Id
+  //     $recomendacion = $this->security->xss_clean($post['recomendacion']); /// Recomendacion
+  //     $sello = $this->security->xss_clean($post['sello']); /// sello
+  //     $solicitud=$this->model_certificacion->get_solicitud_cpoa($sol_id); // solicitud
+  //     $requerimientos=$this->model_certificacion->get_lista_requerimientos_solicitados($sol_id); // Requerimientos
 
-      /*------ GUARDANDO CERTIFICADO POA ------*/
-        $data_to_store = array( 
-          'proy_id' => $solicitud[0]['proy_id'],
-          'aper_id' => $solicitud[0]['aper_id'], /// aper del programa padre
-          'cpoa_fecha' => date("d/m/Y H:i:s"),
-          'cpoa_gestion' => $this->gestion,
-          'cpoa_estado' => 0, /// 0 : en proceso, 1 elaborado, 2, modificado, 3 Eliminado
-          'fun_id' => $this->fun_id,
-          'com_id' => $solicitud[0]['com_id'],
-          'cpoa_cite' => $solicitud[0]['cite'],
-          'cite_fecha' => $solicitud[0]['fecha'],
-          'prod_id' => $solicitud[0]['prod_id'],
-          'sol_id' => $solicitud[0]['sol_id'],
-          'cpoa_recomendacion' => $recomendacion,
-          'cpoa_sello' => $sello,
-        );
-        $this->db->insert('certificacionpoa', $data_to_store);
-        $cpoa_id=$this->db->insert_id();
-      /*-------------------------------------*/
+  //     /*------ GUARDANDO CERTIFICADO POA ------*/
+  //       $data_to_store = array( 
+  //         'proy_id' => $solicitud[0]['proy_id'],
+  //         'aper_id' => $solicitud[0]['aper_id'], /// aper del programa padre
+  //         'cpoa_fecha' => date("d/m/Y H:i:s"),
+  //         'cpoa_gestion' => $this->gestion,
+  //         'cpoa_estado' => 0, /// 0 : en proceso, 1 elaborado, 2, modificado, 3 Eliminado
+  //         'fun_id' => $this->fun_id,
+  //         'com_id' => $solicitud[0]['com_id'],
+  //         'cpoa_cite' => $solicitud[0]['cite'],
+  //         'cite_fecha' => $solicitud[0]['fecha'],
+  //         'prod_id' => $solicitud[0]['prod_id'],
+  //         'sol_id' => $solicitud[0]['sol_id'],
+  //         'cpoa_recomendacion' => $recomendacion,
+  //         'cpoa_sello' => $sello,
+  //       );
+  //       $this->db->insert('certificacionpoa', $data_to_store);
+  //       $cpoa_id=$this->db->insert_id();
+  //     /*-------------------------------------*/
 
-      foreach($requerimientos as $row){
-        $data_to_store = array( 
-          'cpoa_id' => $cpoa_id,
-          'ins_id' => $row['ins_id'],
-          'ifin_id' => 0,
-          'fun_id' => $this->fun_id,
-        );
-        $this->db->insert('certificacionpoadetalle', $data_to_store);
-        $cpoad_id=$this->db->insert_id();
+  //     foreach($requerimientos as $row){
+  //       $data_to_store = array( 
+  //         'cpoa_id' => $cpoa_id,
+  //         'ins_id' => $row['ins_id'],
+  //         'ifin_id' => 0,
+  //         'fun_id' => $this->fun_id,
+  //       );
+  //       $this->db->insert('certificacionpoadetalle', $data_to_store);
+  //       $cpoad_id=$this->db->insert_id();
 
-          /*---- Temporalidad ----*/
-          $temporalidad=$this->model_certificacion->get_lista_temporalidad_solicitados($row['req_id']);
-          foreach($temporalidad as $rowt){
-            $data_to_store = array(
-              'cpoad_id' => $cpoad_id,
-              'tins_id' => $rowt['tins_id'],
-            );
-            $this->db->insert('cert_temporalidad_prog_insumo', $data_to_store);
-          }
-          /*----------------------*/
+  //         /*---- Temporalidad ----*/
+  //         $temporalidad=$this->model_certificacion->get_lista_temporalidad_solicitados($row['req_id']);
+  //         foreach($temporalidad as $rowt){
+  //           $data_to_store = array(
+  //             'cpoad_id' => $cpoad_id,
+  //             'tins_id' => $rowt['tins_id'],
+  //           );
+  //           $this->db->insert('cert_temporalidad_prog_insumo', $data_to_store);
+  //         }
+  //         /*----------------------*/
       
-          /*--------- Update Req. estado -------*/
-          $update_solreq = array(
-            'req_estado' => 1
-          );
-          $this->db->where('req_id', $row['req_id']);
-          $this->db->update('requerimiento_solicitado', $update_solreq);
-          /*------------------------------------*/
-      }
+  //         /*--------- Update Req. estado -------*/
+  //         $update_solreq = array(
+  //           'req_estado' => 1
+  //         );
+  //         $this->db->where('req_id', $row['req_id']);
+  //         $this->db->update('requerimiento_solicitado', $update_solreq);
+  //         /*------------------------------------*/
+  //     }
 
-      /*--------- Update Solicitud -------*/
-        $update_solicitud = array(
-          'estado' => 1,
-          'fecha_proceso' => date("d/m/Y H:i:s")
-        );
-        $this->db->where('sol_id', $sol_id);
-        $this->db->update('solicitud_cpoa_subactividad', $update_solicitud);
-      /*------------------------------------*/
+  //     /*--------- Update Solicitud -------*/
+  //       $update_solicitud = array(
+  //         'estado' => 1,
+  //         'fecha_proceso' => date("d/m/Y H:i:s")
+  //       );
+  //       $this->db->where('sol_id', $sol_id);
+  //       $this->db->update('solicitud_cpoa_subactividad', $update_solicitud);
+  //     /*------------------------------------*/
 
-      $this->certificacionpoa->generar_certificacion_poa($cpoa_id);
+  //     $this->certificacionpoa->generar_certificacion_poa($cpoa_id);
 
 
-      $cert='<hr><iframe id="ipdf" width="100%"  height="1000px;" src="'.site_url().'/reporte_solicitud_poa_aprobado/'.$cpoa_id.'"></iframe>';
+  //     $cert='<hr><iframe id="ipdf" width="100%"  height="1000px;" src="'.site_url().'/reporte_solicitud_poa_aprobado/'.$cpoa_id.'"></iframe>';
 
-      $result = array(
-        'respuesta' => 'correcto',
-        'certpoa' => $cert
-      );
+  //     $result = array(
+  //       'respuesta' => 'correcto',
+  //       'certpoa' => $cert
+  //     );
 
-      echo json_encode($result);
-    }
-  }
+  //     echo json_encode($result);
+  //   }
+  // }
 
 
   /*--- RECHAZAR LA SOLICITUD DE CERTIFCACION POA (Administrador)---*/
-  function rechazar_solicitud_cpoa(){
-    if ($this->input->is_ajax_request() && $this->input->post()) {
-      $post = $this->input->post();
-      $sol_id = $post['sol_id']; /// Solicitud Id
-      $observacion = $post['observacion']; /// Observacion
-      $solicitud=$this->model_certificacion->get_solicitud_cpoa($sol_id); // solicitud
+  // function rechazar_solicitud_cpoa(){
+  //   if ($this->input->is_ajax_request() && $this->input->post()) {
+  //     $post = $this->input->post();
+  //     $sol_id = $post['sol_id']; /// Solicitud Id
+  //     $observacion = $post['observacion']; /// Observacion
+  //     $solicitud=$this->model_certificacion->get_solicitud_cpoa($sol_id); // solicitud
 
-      /*--------- Update Solicitud (Rechazar) -------*/
-        // estado : 0 (Solicitud)
-        // estado : 1 (Aprobado)
-        // estado : 2 (Rechazado)
-        // estado : 3 (Eliminado)
+  //     /*--------- Update Solicitud (Rechazar) -------*/
+  //       // estado : 0 (Solicitud)
+  //       // estado : 1 (Aprobado)
+  //       // estado : 2 (Rechazado)
+  //       // estado : 3 (Eliminado)
 
-        $update_solicitud = array(
-          'estado' => 2,
-          'aclaracion' => $observacion,
-        //  'fun_id' => $this->fun_id,
-          'fecha_proceso' => date("d/m/Y H:i:s")
-        );
-        $this->db->where('sol_id', $sol_id);
-        $this->db->update('solicitud_cpoa_subactividad', $update_solicitud);
-      /*------------------------------------*/
-      $cert='<hr><iframe id="ipdf" width="100%"  height="1000px;" src="'.site_url().'/reporte_solicitud_poa/'.$sol_id.'"></iframe>';
+  //       $update_solicitud = array(
+  //         'estado' => 2,
+  //         'aclaracion' => $observacion,
+  //       //  'fun_id' => $this->fun_id,
+  //         'fecha_proceso' => date("d/m/Y H:i:s")
+  //       );
+  //       $this->db->where('sol_id', $sol_id);
+  //       $this->db->update('solicitud_cpoa_subactividad', $update_solicitud);
+  //     /*------------------------------------*/
+  //     $cert='<hr><iframe id="ipdf" width="100%"  height="1000px;" src="'.site_url().'/reporte_solicitud_poa/'.$sol_id.'"></iframe>';
 
-     // $cert='Hola';
-      $result = array(
-        'respuesta' => 'correcto',
-        'certpoa' => $cert
-      );
+  //    // $cert='Hola';
+  //     $result = array(
+  //       'respuesta' => 'correcto',
+  //       'certpoa' => $cert
+  //     );
 
-      echo json_encode($result);
+  //     echo json_encode($result);
 
-    }
-  }
+  //   }
+  // }
 
 ////================== CERTIFICACION POA POR PARTIDAS
 
   /*--- lista de partidas globales ---*/
-  public function certificar_partidas($proy_id){
-  $proyecto = $this->model_proyecto->get_datos_proyecto_unidad($proy_id); /// Datos Proyecto
+//   public function certificar_partidas($proy_id){
+//   $proyecto = $this->model_proyecto->get_datos_proyecto_unidad($proy_id); /// Datos Proyecto
 
-/*    if(count($proyecto)!=0){
-        $insumos=$this->model_insumo->insumos_por_unidad($proyecto[0]['aper_id']);
-        foreach ($insumos as $ins){
-          echo $ins['ins_id'].' '.$ins['ins_detalle']."<br>";
-          $temp=$this->model_insumo->lista_prog_fin($ins['ins_id']);
-          foreach ($temp as $row){
-            $cert=''; $estado=0;
-            if(count($this->model_certificacion->get_mes_certificado($row['tins_id']))==1){
-              $estado=1;
-              $cert='CERTIFICADO';
-            }
+// /*    if(count($proyecto)!=0){
+//         $insumos=$this->model_insumo->insumos_por_unidad($proyecto[0]['aper_id']);
+//         foreach ($insumos as $ins){
+//           echo $ins['ins_id'].' '.$ins['ins_detalle']."<br>";
+//           $temp=$this->model_insumo->lista_prog_fin($ins['ins_id']);
+//           foreach ($temp as $row){
+//             $cert=''; $estado=0;
+//             if(count($this->model_certificacion->get_mes_certificado($row['tins_id']))==1){
+//               $estado=1;
+//               $cert='CERTIFICADO';
+//             }
 
-            /// Actualizando el estado de la temporalidad
-            $update_temp = array(
-              'estado_cert' => $estado
-            );
-            $this->db->where('tins_id', $row['tins_id']);
-            $this->db->update('temporalidad_prog_insumo', $update_temp);
+//             /// Actualizando el estado de la temporalidad
+//             $update_temp = array(
+//               'estado_cert' => $estado
+//             );
+//             $this->db->where('tins_id', $row['tins_id']);
+//             $this->db->update('temporalidad_prog_insumo', $update_temp);
 
-            echo "temp : ".$row['tins_id']." - ".$row['mes_id']." - ".$row['estado_cert']." - ".$cert."<br>";
-          }
+//             echo "temp : ".$row['tins_id']." - ".$row['mes_id']." - ".$row['estado_cert']." - ".$cert."<br>";
+//           }
 
-          echo "------------------------<br>";
+//           echo "------------------------<br>";
             
-            $m_cert=$this->model_insumo->lista_prog_fin_certificado($ins['ins_id']); /// Monto Certificado
-            if(count($m_cert)!=0){
-              /// Actualizando el estado de la temporalidad
-              $update_ins = array(
-                'ins_monto_certificado' => $m_cert[0]['monto_certificado']
-              );
-              $this->db->where('ins_id', $ins['ins_id']);
-              $this->db->update('insumos', $update_ins);
-            }
-          echo "------------------------<br>";
-        }
-    }
-    else{
-      redirect('cert/list_poas');
-    }*/
-  }
+//             $m_cert=$this->model_insumo->lista_prog_fin_certificado($ins['ins_id']); /// Monto Certificado
+//             if(count($m_cert)!=0){
+//               /// Actualizando el estado de la temporalidad
+//               $update_ins = array(
+//                 'ins_monto_certificado' => $m_cert[0]['monto_certificado']
+//               );
+//               $this->db->where('ins_id', $ins['ins_id']);
+//               $this->db->update('insumos', $update_ins);
+//             }
+//           echo "------------------------<br>";
+//         }
+//     }
+//     else{
+//       redirect('cert/list_poas');
+//     }*/
+//   }
 
 
 

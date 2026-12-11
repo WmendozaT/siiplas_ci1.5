@@ -828,102 +828,102 @@ class Model_certificacion extends CI_Model{
     //// ====== SOLICITUD DE CERTIFICACION POA
 
     /*---- Get Solicitud de Certificacion POA (datos completos)----*/
-    public function get_solicitud_cpoa($sol_id){
-        $sql = 'select *
-                from vista_solicitud_certificacionpoa s
-                where s.sol_id='.$sol_id.' and g_id='.$this->gestion.'';
-        $query = $this->db->query($sql);
-        return $query->result_array();
-    }
+    // public function get_solicitud_cpoa($sol_id){
+    //     $sql = 'select *
+    //             from vista_solicitud_certificacionpoa s
+    //             where s.sol_id='.$sol_id.' and g_id='.$this->gestion.'';
+    //     $query = $this->db->query($sql);
+    //     return $query->result_array();
+    // }
 
     /*---- Get Solicitud de Certificacion POA (simpel consulta)----*/
-    public function get_solicitud_cpoa_aux($sol_id){
-        $sql = 'select *
-                from solicitud_cpoa_subactividad s
-                where s.sol_id='.$sol_id.' and s.g_id='.$this->gestion.'';
-        $query = $this->db->query($sql);
-        return $query->result_array();
-    }
+    // public function get_solicitud_cpoa_aux($sol_id){
+    //     $sql = 'select *
+    //             from solicitud_cpoa_subactividad s
+    //             where s.sol_id='.$sol_id.' and s.g_id='.$this->gestion.'';
+    //     $query = $this->db->query($sql);
+    //     return $query->result_array();
+    // }
 
     /*---- Lista de Solicitud de Certificacion POA por subactividad----*/
-    public function lista_solicitudes_cpoa($com_id){
-        $sql = 'select *
-                from vista_solicitud_certificacionpoa s
-                where s.com_id='.$com_id.' and s.estado!=\'3\' and g_id='.$this->gestion.'
-                order by s.sol_id asc';
-        $query = $this->db->query($sql);
-        return $query->result_array();
-    }
+    // public function lista_solicitudes_cpoa($com_id){
+    //     $sql = 'select *
+    //             from vista_solicitud_certificacionpoa s
+    //             where s.com_id='.$com_id.' and s.estado!=\'3\' and g_id='.$this->gestion.'
+    //             order by s.sol_id asc';
+    //     $query = $this->db->query($sql);
+    //     return $query->result_array();
+    // }
 
     /*---- Lista de Solicitud de Certificacion POA de una unidad al Programa 72 - Bienes y SErvicios ----*/
-    public function lista_solicitudes_cpoa_bienes_servicios($com_id){
-        $sql = 'select sol.*,p.prod_cod,p.prod_producto,sa.*,tpsa.*
-                from solicitud_cpoa_subactividad sol
-                Inner Join _componentes as c On c.com_id=sol.com_id
-                Inner Join _productos as p On p.prod_id=sol.prod_id
-                Inner Join servicios_actividad as sa On sa.serv_id=c.serv_id
-                Inner Join tipo_subactividad as tpsa On tpsa.tp_sact = c.tp_sact
-                Inner Join _proyectofaseetapacomponente as pfe On pfe.pfec_id = c.pfec_id
-                where sol.tp=\'1\' and sol.com_id='.$com_id.' and sol.estado!=\'3\' and sol.g_id='.$this->gestion.' and c.estado!=\'3\' and pfe.pfec_estado=\'1\'
-                ORDER BY c.com_id, sol.sol_id';
-        $query = $this->db->query($sql);
-        return $query->result_array();
-    }
+    // public function lista_solicitudes_cpoa_bienes_servicios($com_id){
+    //     $sql = 'select sol.*,p.prod_cod,p.prod_producto,sa.*,tpsa.*
+    //             from solicitud_cpoa_subactividad sol
+    //             Inner Join _componentes as c On c.com_id=sol.com_id
+    //             Inner Join _productos as p On p.prod_id=sol.prod_id
+    //             Inner Join servicios_actividad as sa On sa.serv_id=c.serv_id
+    //             Inner Join tipo_subactividad as tpsa On tpsa.tp_sact = c.tp_sact
+    //             Inner Join _proyectofaseetapacomponente as pfe On pfe.pfec_id = c.pfec_id
+    //             where sol.tp=\'1\' and sol.com_id='.$com_id.' and sol.estado!=\'3\' and sol.g_id='.$this->gestion.' and c.estado!=\'3\' and pfe.pfec_estado=\'1\'
+    //             ORDER BY c.com_id, sol.sol_id';
+    //     $query = $this->db->query($sql);
+    //     return $query->result_array();
+    // }
 
     /*---- Lista de Solicitud de Certificacion POA por Regional (SOLICITUDES)----*/
-    public function lista_solicitudes_cpoa_regional($dep_id){
-        $sql = 'select *
-                from vista_solicitud_certificacionpoa s
-                where s.dep_id='.$dep_id.' and (s.estado!=\'3\' and s.estado=\'0\' or s.estado=\'2\') and g_id='.$this->gestion.'
-                order by s.sol_id asc';
-        $query = $this->db->query($sql);
-        return $query->result_array();
-    }
+    // public function lista_solicitudes_cpoa_regional($dep_id){
+    //     $sql = 'select *
+    //             from vista_solicitud_certificacionpoa s
+    //             where s.dep_id='.$dep_id.' and (s.estado!=\'3\' and s.estado=\'0\' or s.estado=\'2\') and g_id='.$this->gestion.'
+    //             order by s.sol_id asc';
+    //     $query = $this->db->query($sql);
+    //     return $query->result_array();
+    // }
 
     /*---- Lista de Solicitud de Certificacion POA por Distrital (SOLICITUDES)----*/
-    public function lista_solicitudes_cpoa_distrital($dist_id){
-        $sql = 'select *
-                from vista_solicitud_certificacionpoa s
-                where s.dist_id='.$dist_id.' and (s.estado!=\'3\' and s.estado=\'0\') and g_id='.$this->gestion.'
-                order by s.sol_id asc';
-        $query = $this->db->query($sql);
-        return $query->result_array();
-    }
+    // public function lista_solicitudes_cpoa_distrital($dist_id){
+    //     $sql = 'select *
+    //             from vista_solicitud_certificacionpoa s
+    //             where s.dist_id='.$dist_id.' and (s.estado!=\'3\' and s.estado=\'0\') and g_id='.$this->gestion.'
+    //             order by s.sol_id asc';
+    //     $query = $this->db->query($sql);
+    //     return $query->result_array();
+    // }
 
     /*---- Lista de Solicitud de Certificacion POA por Regional (APROBADOS)----*/
-    public function lista_solicitudes_cpoa_regional_aprobados($dep_id){
-        $sql = 'select *
-                from vista_solicitud_certificacionpoa s
-                Inner Join certificacionpoa as cpoa On cpoa.sol_id=s.sol_id
-                Inner Join funcionario as f On f.fun_id=cpoa.fun_id
-                where s.dep_id='.$dep_id.' and (s.estado!=\'3\' and s.estado=\'1\') and g_id='.$this->gestion.'
-                order by s.sol_id asc';
-        $query = $this->db->query($sql);
-        return $query->result_array();
-    }
+    // public function lista_solicitudes_cpoa_regional_aprobados($dep_id){
+    //     $sql = 'select *
+    //             from vista_solicitud_certificacionpoa s
+    //             Inner Join certificacionpoa as cpoa On cpoa.sol_id=s.sol_id
+    //             Inner Join funcionario as f On f.fun_id=cpoa.fun_id
+    //             where s.dep_id='.$dep_id.' and (s.estado!=\'3\' and s.estado=\'1\') and g_id='.$this->gestion.'
+    //             order by s.sol_id asc';
+    //     $query = $this->db->query($sql);
+    //     return $query->result_array();
+    // }
 
     /*---- Lista requerimientos solicitados a certificar ----*/
-    public function get_lista_requerimientos_solicitados($sol_id){
-        $sql = 'select *
-                from vista_requerimientos_solicitados
-                where sol_id='.$sol_id.'';
-        $query = $this->db->query($sql);
-        return $query->result_array();
-    }
+    // public function get_lista_requerimientos_solicitados($sol_id){
+    //     $sql = 'select *
+    //             from vista_requerimientos_solicitados
+    //             where sol_id='.$sol_id.'';
+    //     $query = $this->db->query($sql);
+    //     return $query->result_array();
+    // }
 
     /*---- Lista de meses solicitados por item ----*/
-    public function get_lista_temporalidad_solicitados($req_id){
-        $sql = 'select *
-                from temporalidad_req_solicitado temp_sol
-                Inner Join temporalidad_prog_insumo as ti On ti.tins_id=temp_sol.tins_id
-                Inner Join mes as m On m.m_id=ti.mes_id
-                where temp_sol.req_id='.$req_id.'
-                order by m.m_id asc';
-        $query = $this->db->query($sql);
-        return $query->result_array();
-    }
+    // public function get_lista_temporalidad_solicitados($req_id){
+    //     $sql = 'select *
+    //             from temporalidad_req_solicitado temp_sol
+    //             Inner Join temporalidad_prog_insumo as ti On ti.tins_id=temp_sol.tins_id
+    //             Inner Join mes as m On m.m_id=ti.mes_id
+    //             where temp_sol.req_id='.$req_id.'
+    //             order by m.m_id asc';
+    //     $query = $this->db->query($sql);
+    //     return $query->result_array();
+    // }
 
-    /*---- Get Requerimiento Solicitado ----*/
+    /*---- Get Requerimiento Solicitado Aun disponible en el modulo de cert poa ----*/
     public function get_items_solicitado($ins_id){
         $sql = 'select *
                 from requerimiento_solicitado rsol
@@ -934,13 +934,13 @@ class Model_certificacion extends CI_Model{
     }
 
     /*---- Get Solicitud ya certificado ----*/
-    public function get_solicitud_certificado($sol_id){
-        $sql = 'select *
-                from certificacionpoa
-                where sol_id='.$sol_id.' and cpoa_gestion='.$this->gestion.' and cpoa_estado!=\'3\'';
-        $query = $this->db->query($sql);
-        return $query->result_array();
-    }
+    // public function get_solicitud_certificado($sol_id){
+    //     $sql = 'select *
+    //             from certificacionpoa
+    //             where sol_id='.$sol_id.' and cpoa_gestion='.$this->gestion.' and cpoa_estado!=\'3\'';
+    //     $query = $this->db->query($sql);
+    //     return $query->result_array();
+    // }
 
 
     //// ======= PPTO EJECUTADO CERT POA POR PARTIDAS 

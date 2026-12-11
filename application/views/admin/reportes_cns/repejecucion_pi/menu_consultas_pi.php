@@ -52,7 +52,7 @@
                 </span>
                 <!-- breadcrumb -->
                 <ol class="breadcrumb">
-                    <li>Plan Operativo Anual <?php echo $this->session->userdata('gestion');?></li>
+                    <li><a href="<?php echo site_url("admin").'/dashboard';?>" title="MENÚ PRINCIPAL"><b>MENU PRINCIPAL</b></a> / Plan Operativo Anual <?php echo $this->session->userdata('gestion');?></li>
                 </ol>
             </div>
             <!-- MAIN CONTENT -->
