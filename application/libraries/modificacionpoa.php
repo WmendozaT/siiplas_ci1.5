@@ -22,8 +22,8 @@ class Modificacionpoa extends CI_Controller{
 
         $this->load->model('modificacion/model_modificacion');
 
-        $this->load->model('reporte_eval/model_evalunidad'); /// Model Evaluacion Unidad
-        $this->load->model('reporte_eval/model_evalinstitucional'); /// Model Evaluacion Institucional
+      //  $this->load->model('reporte_eval/model_evalunidad'); /// Model Evaluacion Unidad
+      //  $this->load->model('reporte_eval/model_evalinstitucional'); /// Model Evaluacion Institucional
         $this->load->model('ejecucion/model_certificacion');
 
         $this->load->model('menu_modelo');

@@ -537,38 +537,38 @@ class Model_objetivoregion extends CI_Model{
         return $query->result_array();
     }
 
-    /*---------- GET UNIDAD PROGRAMADO --------------*/
-    // public function get_unidad_programado($or_id,$act_id){
-    //     $sql = 'select *
-    //             from objetivo_regional_programado
-    //             where or_id='.$or_id.' and act_id='.$act_id.'';
+    /*---------- GET UNIDAD PROGRAMADO aun en uso en el modulo del pei--------------*/
+    public function get_unidad_programado($or_id,$act_id){
+        $sql = 'select *
+                from objetivo_regional_programado
+                where or_id='.$or_id.' and act_id='.$act_id.'';
 
-    //     $query = $this->db->query($sql);
-    //     return $query->result_array();
-    // }
+        $query = $this->db->query($sql);
+        return $query->result_array();
+    }
 
-    /*----- SUMA METAS POR OBJETIVO DE GESTION Y REGIONAL -----*/
-    // public function sum_meta_oregional($og_id,$dep_id){
-    //     $sql = 'select opg.og_id,opg.dep_id,SUM(oreg.or_meta) meta
-    //             from objetivo_programado_mensual opg
-    //             Inner Join objetivos_regionales as oreg On opg.pog_id=oreg.pog_id
-    //             where opg.og_id='.$og_id.' and opg.dep_id='.$dep_id.' and oreg.estado!=\'3\'
-    //             group by opg.og_id,opg.dep_id';
+    /*----- SUMA METAS POR OBJETIVO DE GESTION Y REGIONAL aun disponible en el modulo del pei-----*/
+    public function sum_meta_oregional($og_id,$dep_id){
+        $sql = 'select opg.og_id,opg.dep_id,SUM(oreg.or_meta) meta
+                from objetivo_programado_mensual opg
+                Inner Join objetivos_regionales as oreg On opg.pog_id=oreg.pog_id
+                where opg.og_id='.$og_id.' and opg.dep_id='.$dep_id.' and oreg.estado!=\'3\'
+                group by opg.og_id,opg.dep_id';
 
-    //     $query = $this->db->query($sql);
-    //     return $query->result_array();
-    // }
+        $query = $this->db->query($sql);
+        return $query->result_array();
+    }
 
-    // /*----- SUMA META OBJETIVO REGIONAL revisar a optimizar-----*/
-    // public function sum_oregional($or_id){
-    //     $sql = 'select or_id,SUM(prog_fis) suma_meta
-    //             from objetivo_regional_programado
-    //             where or_id='.$or_id.'
-    //             group by or_id';
+    // /*----- SUMA META OBJETIVO REGIONAL revisar a optimizar asun en uso en el modulo del pei-----*/
+    public function sum_oregional($or_id){
+        $sql = 'select or_id,SUM(prog_fis) suma_meta
+                from objetivo_regional_programado
+                where or_id='.$or_id.'
+                group by or_id';
 
-    //     $query = $this->db->query($sql);
-    //     return $query->result_array();
-    // }
+        $query = $this->db->query($sql);
+        return $query->result_array();
+    }
 
     /*----- LISTA DE ACTIVIDADES EN EL OBJETIVO REGIONAL revisar-----*/
     // public function list_actividades_oregional($or_id){

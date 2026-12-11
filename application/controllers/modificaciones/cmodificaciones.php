@@ -15,7 +15,7 @@ class Cmodificaciones extends CI_Controller {
           
             $this->load->model('programacion/model_producto');
             $this->load->model('programacion/model_componente');
-            $this->load->model('programacion/insumos/minsumos');
+            //$this->load->model('programacion/insumos/minsumos');
             $this->load->model('mestrategico/model_mestrategico');
             $this->load->model('mantenimiento/model_ptto_sigep');
             $this->load->model('modificacion/model_modrequerimiento'); /// Gestion 2020

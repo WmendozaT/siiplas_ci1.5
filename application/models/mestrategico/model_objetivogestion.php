@@ -235,17 +235,17 @@ class Model_objetivogestion extends CI_Model{
         return $query->result_array();
     }
 
-   /*---- LIST OBJETIVOS DE GESTION PARA FILTRAR LA SELECCION----*/
-    // public function list_form1_objetivosgestion($og_id){
-    //     $sql = 'select *
-    //             from objetivo_gestion og
-    //             Inner Join indicador as tp On og.indi_id=tp.indi_id
-    //             where og.estado!=\'3\' and og.g_id='.$this->gestion.' and og.og_id!='.$og_id.'
-    //             order by og.og_codigo asc';
+   /*---- LIST OBJETIVOS DE GESTION PARA FILTRAR LA SELECCION aun ahbilitado----*/
+    public function list_form1_objetivosgestion($og_id){
+        $sql = 'select *
+                from objetivo_gestion og
+                Inner Join indicador as tp On og.indi_id=tp.indi_id
+                where og.estado!=\'3\' and og.g_id='.$this->gestion.' and og.og_id!='.$og_id.'
+                order by og.og_codigo asc';
        
-    //     $query = $this->db->query($sql);
-    //     return $query->result_array();
-    // }
+        $query = $this->db->query($sql);
+        return $query->result_array();
+    }
 
     /*---- LIST OBJETIVOS DE GESTION SEGUN ACCION ESTRATEGICO ----*/
     // public function list_objetivosgestion($acc_id){
@@ -323,29 +323,29 @@ class Model_objetivogestion extends CI_Model{
         return $query->result_array();
     }*/
 
-    /*---------- LIST TEMPORALIDAD --------------*/
-    // public function list_temporalidad_regional($og_id){
-    //     $sql = 'select *
-    //             from objetivo_programado_mensual opg
-    //             Inner Join _departamentos as dep On dep.dep_id=opg.dep_id
-    //             where opg.og_id='.$og_id.'
-    //             order by opg.dep_id asc';
+    /*---------- LIST TEMPORALIDAD aun habilitado--------------*/
+    public function list_temporalidad_regional($og_id){
+        $sql = 'select *
+                from objetivo_programado_mensual opg
+                Inner Join _departamentos as dep On dep.dep_id=opg.dep_id
+                where opg.og_id='.$og_id.'
+                order by opg.dep_id asc';
 
-    //     $query = $this->db->query($sql);
-    //     return $query->result_array();
-    // }
+        $query = $this->db->query($sql);
+        return $query->result_array();
+    }
 
-    /*---------- GET TEMPORALIDAD PROGRAMADO REGIONAL --------------*/
-    // public function get_temporalidad_regional($og_id,$dep_id){
-    //     $sql = 'select *
-    //             from objetivo_programado_mensual opg
-    //             Inner Join _departamentos as dep On dep.dep_id=opg.dep_id
-    //             where opg.og_id='.$og_id.' and opg.dep_id='.$dep_id.'
-    //             order by opg.dep_id asc';
+    /*---------- GET TEMPORALIDAD PROGRAMADO REGIONAL aun en uso en el modulo del pei--------------*/
+    public function get_temporalidad_regional($og_id,$dep_id){
+        $sql = 'select *
+                from objetivo_programado_mensual opg
+                Inner Join _departamentos as dep On dep.dep_id=opg.dep_id
+                where opg.og_id='.$og_id.' and opg.dep_id='.$dep_id.'
+                order by opg.dep_id asc';
 
-    //     $query = $this->db->query($sql);
-    //     return $query->result_array();
-    // }
+        $query = $this->db->query($sql);
+        return $query->result_array();
+    }
 
     /*---------- GET TEMPORALIDAD PROGRAMADO --------------*/
     // public function get_objetivo_temporalidad($pog_id){

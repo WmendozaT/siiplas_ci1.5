@@ -31,7 +31,7 @@ class Crep_evalform4 extends CI_Controller {
             $this->tr_id = $this->session->userData('tr_id'); /// Trimestre Eficacia
             $this->tp_adm = $this->session->userData('tp_adm');
             $this->trimestre=$this->model_evaluacion->trimestre(); /// Datos del Trimestre
-            $this->load->library('lib_repform4');
+           // $this->load->library('lib_repform4');
         }
         else{
             redirect('/','refresh');
@@ -95,6 +95,42 @@ class Crep_evalform4 extends CI_Controller {
 
         $data['listado'] = $tabla;
         $this->load->view('admin/reportes_cns/repevaluacion_form4/rep_menu', $data);
+
+
+       
+
+                // $consolidado_form4                          = $this->model_evaluacionpoa->lista_consolidado_evaluacion_trimestral_Institucional();
+                // $listado_cumplimiento_unidades_form4        = $this->model_evaluacionpoa->lista_consolidado_evaluacion_lista_trimestral_Institucional($this->tmes);
+                // $cuadro_listado_cumplimiento_unidades_form4 = $this->model_evaluacionpoa->cuadro_consolidado_evaluacion_lista_trimestral_Institucional($this->tmes);
+
+                // $listado_cumplimiento_programas             = $this->model_evaluacionpoa->lista_consolidado_evaluacion_programas_trimestral_Institucional($this->tmes);
+                // $cuadro_listado_cumplimiento_programas      = $this->model_evaluacionpoa->cuadro_consolidado_evaluacion_programas_trimestral_Institucional($this->tmes);
+
+                // $titulo_ambito     = 'INSTITUCIONAL C.N.S.';
+                // $tit_graf_pastel = 'CUMPLIMIENTO POR DISTRITAL';
+        
+                // $consolidado_form4                          = $this->model_evaluacionpoa->lista_consolidado_evaluacion_trimestral_Regional(1);
+                // $listado_cumplimiento_unidades_form4        = $this->model_evaluacionpoa->lista_consolidado_evaluacion_lista_trimestral_Regional(1 ,$this->tmes);
+                // $cuadro_listado_cumplimiento_unidades_form4 = $this->model_evaluacionpoa->cuadro_consolidado_evaluacion_lista_trimestral_Regional(1 ,$this->tmes);
+                
+                // $listado_cumplimiento_programas             = $this->model_evaluacionpoa->lista_consolidado_evaluacion_programas_trimestral_Regional(1, $this->tmes);
+                // $cuadro_listado_cumplimiento_programas      = $this->model_evaluacionpoa->cuadro_consolidado_evaluacion_programas_trimestral_Regional(1, $this->tmes);
+                
+                // $reg           = $this->model_proyecto->get_departamento(1);
+                // $titulo_ambito = !empty($reg) ? 'REGIONAL ' . strtoupper($reg[0]['dep_departamento']) : 'REGIONAL';
+                // $tit_graf_pastel = 'CUMPLIMIENTO POR UNIDAD ORGANIZACIONAL';
+         
+                // $consolidado_form4                          = $this->model_evaluacionpoa->lista_consolidado_evaluacion_trimestral_Distrital(1);
+                // $listado_cumplimiento_unidades_form4        = $this->model_evaluacionpoa->lista_consolidado_evaluacion_lista_trimestral_Distrital(1, $this->tmes);
+                // $cuadro_listado_cumplimiento_unidades_form4 = $this->model_evaluacionpoa->cuadro_consolidado_evaluacion_lista_trimestral_Distrital(1, $this->tmes);
+                
+                // $listado_cumplimiento_programas             = $this->model_evaluacionpoa->lista_consolidado_evaluacion_programas_trimestral_Distrital(1, $this->tmes);
+                // $cuadro_listado_cumplimiento_programas      = $this->model_evaluacionpoa->cuadro_consolidado_evaluacion_programas_trimestral_Distrital(1, $this->tmes);
+
+                // $dist          = $this->model_proyecto->dep_dist(1);
+                // $titulo_ambito = !empty($dist) ? strtoupper($dist[0]['dist_distrital']) : 'DISTRITAL';
+                // $tit_graf_pastel = 'CUMPLIMIENTO POR UNIDAD ORGANIZACIONAL';
+         
     }
 
 

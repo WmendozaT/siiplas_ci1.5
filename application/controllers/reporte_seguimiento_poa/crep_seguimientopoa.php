@@ -14,8 +14,8 @@ class Crep_seguimientopoa extends CI_Controller {
             $this->load->model('ejecucion/model_certificacion');
             $this->load->model('mantenimiento/model_estructura_org');
             $this->load->model('ejecucion/model_seguimientopoa');
-            $this->load->model('reportes/mreporte_operaciones/mrep_operaciones');
-            $this->load->model('reporte_eval/model_evalunidad'); /// Model Evaluacion Unidad
+           // $this->load->model('reportes/mreporte_operaciones/mrep_operaciones');
+            //$this->load->model('reporte_eval/model_evalunidad'); /// Model Evaluacion Unidad
             $this->load->model('mantenimiento/model_configuracion');
 
             $this->gestion = $this->session->userData('gestion');
