@@ -86,7 +86,7 @@ $route['me/combo_oregional'] = 'mestrategico/cobjetivo_regional/combo_oregional'
 
 $route['me/exportar_oregional/(:any)'] = 'mestrategico/cobjetivo_regional/exportar_form2/$1'; //// Exportar Objetivo Regional
 $route['me/rep_oregionales/(:any)'] = 'mestrategico/cobjetivo_regional/reporte_objetivos_regionales/$1'; //// Reporte consolidado de Objetivos Regionales
-$route['me/rep_form2/(:any)'] = 'mestrategico/cobjetivo_regional/reporte_form2/$1'; ///// ver datos de la regional alineado al objetivo de Gestion form 2 2022
+//$route['me/rep_form2/(:any)'] = 'mestrategico/cobjetivo_regional/reporte_form2/$1'; ///// ver datos de la regional alineado al objetivo de Gestion form 2 2022
 
 //$route['me/objetivos_regionales/(:any)'] = 'mestrategico/cobjetivo_regional/rep_alineacion_acp/$1'; ///// ver datos de la regional alineado al objetivo de Gestion form 2 2022
 
@@ -484,9 +484,12 @@ $route['ejec/cert_poa_form2/(:any)'] = 'ejecucion/cert_poa/formulario_cpoa2/$1/$
 $route['ejec/certifica'] = 'ejecucion/cert_poa/valida_cpoa_operacion_requerimiento_certifica'; //// Valida Certificacion POA Form1
 /*--------------*/
 
-/*-- CERTIFICACIÓN POA 2020 ---*/
-$route['cert/list_poas'] = 'ejecucion/ccertificacion_poa/list_poas_aprobados'; //// Lista POA Aprobados 2020
+/*-- CERTIFICACIÓN POA 2027 trabajando---*/
+$route['cert/list_poas'] = 'ejecucion/ccertificacion_poa/list_poas_aprobados'; //// Lista POA Aprobados 2027
 $route['cert/form_items/(:any)'] = 'ejecucion/ccertificacion_poa/list_items_cert/$1'; //// Formulario Cite 
+
+
+
 $route['cert/lista_requerimientos/(:any)'] = 'ejecucion/ccertificacion_poa/lista_requerimientos_cpoa/$1'; //// Lista de Requerimientos a Certificar 
 $route['cert/ver_cpoa/(:any)'] = 'ejecucion/ccertificacion_poa/ver_certificacion_poa/$1'; //// Ver Certificacion Modificado POA 2025
 $route['cert/ver_cpoa_anulado/(:any)'] = 'ejecucion/ccertificacion_poa/ver_certificacion_poa_anulado/$1'; //// Ver Certificacion Modificado POA 2020

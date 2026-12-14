@@ -8,35 +8,34 @@ class Ccertificacion_poa extends CI_Controller {
       $this->load->model('programacion/model_proyecto');
       //$this->load->model('programacion/model_faseetapa');
   
-      $this->load->model('programacion/model_producto');
-      $this->load->model('programacion/model_componente');
-      $this->load->model('programacion/model_mantenimiento');
+      //$this->load->model('programacion/model_producto');
+      //$this->load->model('programacion/model_componente');
+      //$this->load->model('programacion/model_mantenimiento');
       $this->load->model('ejecucion/model_certificacion');
-      //$this->load->model('ejecucion/model_ejecucion');
-     // $this->load->model('programacion/insumos/minsumos');
-      $this->load->model('mestrategico/model_mestrategico');
-      $this->load->model('mantenimiento/model_partidas');
-      $this->load->model('mantenimiento/model_ptto_sigep');
-      $this->load->model('modificacion/model_modificacion');
-      $this->load->model('mantenimiento/model_configuracion');
-      $this->load->model('modificacion/model_modrequerimiento'); /// Gestion 2020
-      $this->load->model('programacion/insumos/model_insumo'); /// gestion 2020
+      //$this->load->model('mestrategico/model_mestrategico');
+      //$this->load->model('mantenimiento/model_partidas');
+      //$this->load->model('mantenimiento/model_ptto_sigep');
+      //$this->load->model('modificacion/model_modificacion');
+      //$this->load->model('mantenimiento/model_configuracion');
+      $this->load->model('modificacion/model_modrequerimiento'); /// Gestion 2020 aun en uso
+      $this->load->model('programacion/insumos/model_insumo'); /// gestion 2020 aun en uso
+
       $this->load->model('mantenimiento/model_funcionario');
       $this->load->model('menu_modelo');
       $this->load->model('Users_model','',true);
       $this->load->library('security');
       $this->gestion = $this->session->userData('gestion');
       $this->adm = $this->session->userData('adm');
-      $this->rol = $this->session->userData('rol_id');
+      //$this->rol = $this->session->userData('rol_id');
       $this->dep_id = $this->session->userData('dep_id');
       $this->dist = $this->session->userData('dist');
       $this->dist_tp = $this->session->userData('dist_tp');
       $this->tp_adm = $this->session->userData('tp_adm');
       $this->fun_id = $this->session->userData('fun_id');
       $this->verif_ppto = $this->session->userData('verif_ppto'); /// AnteProyecto Ptto POA : 0, Ptto Aprobado Sigep : 1
-      $this->conf_form4 = $this->session->userData('conf_form4');
-      $this->conf_form5 = $this->session->userData('conf_form5');
-      $this->conf_poa_estado = $this->session->userData('conf_poa_estado'); /// Ajuste POA 1: Inicial, 2 : Ajuste, 3 : aprobado
+      //$this->conf_form4 = $this->session->userData('conf_form4');
+      //$this->conf_form5 = $this->session->userData('conf_form5');
+      //$this->conf_poa_estado = $this->session->userData('conf_poa_estado'); /// Ajuste POA 1: Inicial, 2 : Ajuste, 3 : aprobado
 
       $this->load->library('certificacionpoa');
 
@@ -74,7 +73,6 @@ class Ccertificacion_poa extends CI_Controller {
     if($this->input->is_ajax_request() && $this->input->post()){
       $post = $this->input->post();
       $ins_id = $this->security->xss_clean($post['ins_id']); // ins id
-      //$insumo= $this->minsumos->get_requerimiento($ins_id); /// Datos requerimientos productos
       $insumo= $this->model_insumo->get_requerimiento($ins_id); /// Datos requerimientos productos
 
         $tabla='';
@@ -122,125 +120,231 @@ class Ccertificacion_poa extends CI_Controller {
   }
 
 
-  //// formulario (Anterior)
-/*  public function list_items_cert2($prod_id){
-    $data['datos']=$this->model_certificacion->get_datos_unidad_prod($prod_id);
-    if(count($data['datos'])!=0){
-        $data['menu']=$this->certificacionpoa->menu(4);
-        $data['resp']=$this->session->userdata('funcionario');
-        $data['res_dep']='hola mundo';
-        $data['titulo']='hola mundo';
-        $requerimientos=$this->model_certificacion->requerimientos_operacion($prod_id);
-        $this->update_gestion_temporalidad($requerimientos);
-        $data['requerimientos'] = $this->list_requerimientos_prelista($prod_id); /// para listas mayores a 500
-        $this->load->view('admin/ejecucion/certificacion_poa/form_cpoa/items_disponibles', $data);
-    }
-    else{
-      echo "Error !!!";
-    }
-  }*/
-
-
-
-  /*---- formulario Datos Cite -----*/
+  /*---- formulario Datos Cite 2027 -----*/
   public function list_items_cert($prod_id){
-    $data['datos']=$this->model_certificacion->get_datos_unidad_prod($prod_id);
-    if(count($data['datos'])!=0){
-        $data['base']='<input name="base" type="hidden" value="'.base_url().'">';
+    $form4=$this->model_producto->get_producto_id($prod_id);
+    if(count($form4)!=0){
         $data['menu']=$this->certificacionpoa->menu(4);
-        $data['titulo']=$this->certificacionpoa->titulo_cabecera($data['datos']);
+        $data['formulario'] = '
+        <input name="base" type="hidden" value="' . base_url() . '">
+        <div class="row">
+            <article class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                <div class="well" style="background: #ffffff; border-left: 4px solid #1e3a8a; padding: 12px 18px; margin-bottom: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+                    <form id="cert_form" name="cert_form" action="' . site_url('ejecucion/ccertificacion_poa/valida_datos_cite') . '" method="post">
+                        <input type="text" name="prod_id" id="prod_id" value="' . $form4[0]['prod_id'] . '">
+                        
+                        <div class="row" style="display: flex; align-items: flex-end; flex-wrap: wrap;">
+                            <!-- Campo 1: Nro. CITE -->
+                            <div class="col-xs-12 col-sm-4 col-md-4 col-lg-4" style="margin-bottom: 5px;">
+                                <label style="font-size: 11px; font-weight: bold; color: #1e3a8a; margin-bottom: 3px; text-transform: uppercase;">
+                                    <i class="fa fa-file-text-o"></i> Nro. Nota CITE <span style="color:#ef4444;">*</span>
+                                </label>
+                                <input type="text" name="cite_cpoa" id="cite_cpoa" class="form-control input-sm" maxlength="25" placeholder="Ej. CITE/CNS/N° 015/2026" style="text-transform: uppercase; font-weight: bold; border-color: #cbd5e1;">
+                            </div>
 
-        
-        /// actualizando ejcucion de items
-        $requerimientos=$this->model_insumo->insumos_por_unidad($data['datos'][0]['aper_id']);/// TODOS LOS ITEMS DE LA UNIDAD
-        foreach ($requerimientos as $row) {
-          $tp_ejec=0;
-          if($row['ins_costo_total']==$row['ins_monto_certificado']){
-              $tp_ejec=1;
-          }
+                            <!-- Campo 2: Fecha CITE -->
+                            <div class="col-xs-12 col-sm-3 col-md-3 col-lg-3" style="margin-bottom: 5px;">
+                                <label style="font-size: 11px; font-weight: bold; color: #1e3a8a; margin-bottom: 3px; text-transform: uppercase;">
+                                    <i class="fa fa-calendar"></i> Fecha CITE <span style="color:#ef4444;">*</span>
+                                </label>
+                                <input type="text" name="cite_fecha" id="cite_fecha" class="form-control input-sm datepicker" data-dateformat="dd/mm/yy" onKeyUp="this.value=formateafecha(this.value);" value="' . date('d/m/Y') . '" placeholder="dd/mm/yyyy" style="font-weight: bold; border-color: #cbd5e1;">
+                            </div>
 
-          $update_ins = array(
-            'ins_ejec_cpoa' => $tp_ejec
-          );
-          $this->db->where('ins_id', $row['ins_id']);
-          $this->db->update('insumos', $update_ins);
-        }
-        /// ------------------------------
+                            <!-- Botones en la misma línea -->
+                            <div class="col-xs-12 col-sm-5 col-md-5 col-lg-5" style="margin-bottom: 5px; text-align: right;">
+                                <button type="button" name="subir_form1" id="subir_form1" class="btn btn-primary btn-sm" style="background-color: #1e3a8a; border: none; font-weight: bold; padding: 6px 15px;">
+                                    <i class="fa fa-check-circle"></i> VALIDAR CITE Y LISTAR ÍTEMS
+                                </button>
+                                <a class="btn btn-default btn-sm" href="' . base_url() . 'index.php/cert/list_poas" style="font-weight: bold; padding: 6px 12px; margin-left: 5px;">
+                                    <i class="fa fa-sign-out"></i> SALIR
+                                </a>
+                            </div>
+                        </div>
 
-
-        $data['formulario']='';
-        $data['formulario'].='
-        <article class="col-sm-12 col-md-12 col-lg-3">
-        </article>
-        <article class="col-sm-12 col-md-12 col-lg-6">
-
-        <div class="jarviswidget" id="wid-id-8" data-widget-editbutton="false" data-widget-custombutton="false">
-        <header>
-          <span class="widget-icon"> <i class="fa fa-edit"></i> </span>
-          <h2>VALIDAR DATOS CITE </h2>
-        </header>
-        <div>
-          <div class="jarviswidget-editbox">
-          </div>
-          <div class="widget-body no-padding">
-            
-            <form id="cert_form" name="cert_form" action="'.site_url().'/ejecucion/ccertificacion_poa/valida_datos_cite" method="post" class="smart-form">';
-              if($this->conf_poa_estado==2){
-                $data['formulario'].='
-                 <br>
-                <div class="alert alert-block alert-warning">
-                  <a class="close" data-dismiss="alert" href="#">×</a>
-                  <h4 class="alert-heading"><i class="fa fa-check-square-o"></i> Certificación POA (con cargo a presupesto aprobado '.$this->gestion.')!</h4>
-                </div>';
-              }
-              $data['formulario'].='
-              <header>REGISTRE LOS DATOS DE LA NOTA CITE DE SOLICITUD</header>
-              <input type="hidden" name="prod_id" id="prod_id" value="'.$data['datos'][0]['prod_id'].'">
-              <input type="hidden" name="tp_id" id="tp_id" value="'.$data['datos'][0]['tp_id'].'">
-              <input type="hidden" name="dep_id" id="dep_id" value="'.$data['datos'][0]['dep_id'].'">
-              <fieldset>          
-                <div class="row">
-                  <section class="col col-6">
-                    <label class="label">Nro. CITE</label>
-                    <label class="input">
-                      <i class="icon-append fa fa-user"></i>
-                      <input type="text" name="cite_cpoa" id="cite_cpoa" maxlength="17" onpaste="return false" >
-                    </label>
-                  </section>
-                  <section class="col col-6">
-                    <label class="label">Fecha CITE</label>
-                    <label class="input">
-                      <i class="icon-append fa fa-envelope-o"></i>
-                      <input type="text" name="cite_fecha" id="cite_fecha" placeholder="FECHA CITE" class="form-control datepicker" data-dateformat="dd/mm/yy" onKeyUp="this.value=formateafecha(this.value);" value="'.date('d/m/Y').'" placeholder="dd/mm/YY" title="SELECCIONE FECHA CITE">
-                    </label>
-                  </section>
+                        <!-- Indicador de carga centrado -->
+                        <div id="load" style="display: none; padding: 15px 0 5px 0;" align="center">
+                            <i class="fa fa-circle-o-notch fa-spin" style="font-size: 32px; color: #1c7368;"></i>
+                            <span style="margin-left: 8px; font-weight: bold; color: #334155;">Verificando nota CITE y cargando requerimientos alineados...</span>
+                        </div>
+                    </form>
                 </div>
-
-              </fieldset>
-              
-              <footer>
-                <button type="button" name="subir_form1" id="subir_form1" class="btn btn-info">VALIDAR DATOS CITE</button>
-              </footer>
-              <div id="load" style="display: none" align="center">
-                <br><img  src="'.base_url().'/assets/img_v1.1/preloader.gif" width="100px"><br><b>Generando listado de Requerimientos ....</b>
-              </div>
-            </form>           
-            
-          </div>
+            </article>
         </div>
-      </div>
 
-        </article>
-        <article class="col-sm-12 col-md-12 col-lg-3">
-        </article>';
+        <!-- CONTENEDOR DINÁMICO: Ficha Formal de CITE + Listado de Ítems -->
+        <div class="row">
+            <article class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                <div id="contenedor_items_certificacion" style="display: none;"></div>
+            </article>
+        </div>';
 
-      //  echo $data['requerimientos'];
-        $this->load->view('admin/ejecucion/certificacion_poa/form_cpoa/form_items_prevista', $data);
+        $this->load->view('admin/certificacion_poa/form_cert_poa', $data);
     }
     else{
       echo "Error !!!";
     }
   }
+
+
+  //// Valida el cite y genera el listado de los requerimientos
+  // public function valida_datos_cite() {
+  //     if ($this->input->is_ajax_request() && $this->input->post()) {
+  //         $prod_id    = intval($this->input->post('prod_id'));
+  //         $cite_cpoa  = strtoupper(trim($this->security->xss_clean($this->input->post('cite_cpoa'))));
+  //         $cite_fecha = trim($this->security->xss_clean($this->input->post('cite_fecha')));
+
+  //         // Obtener datos de la actividad Form. 4 y sus requerimientos
+  //         $datos_form4   = $this->model_producto->get_producto_id($prod_id); // Ajusta al método que obtiene los datos del prod_id
+  //         $lista_insumos = $this->model_certificacion->lista_requerimientos_form4($prod_id);
+
+  //         if (empty($lista_insumos)) {
+  //             echo json_encode(array(
+  //                 'respuesta' => 'error',
+  //                 'mensaje'   => 'No existen requerimientos disponibles para certificar en esta actividad del Formulario N° 4.'
+  //             ));
+  //             return;
+  //         }
+
+  //         $cod_act  = !empty($datos_form4) ? $datos_form4[0]['prod_cod'] : '';
+  //         $desc_act = !empty($datos_form4) ? $datos_form4[0]['prod_producto'] : 'ACTIVIDAD SELECCIONADA';
+
+  //         // 1. FICHA FORMAL DE DATOS DEL CITE Y ACTIVIDAD FORM. 4
+  //         $html = '
+  //         <div class="well" style="background: #ffffff; border: 1px solid #cbd5e1; border-top: 4px solid #1c7368; border-radius: 5px; box-shadow: 0 2px 6px rgba(0,0,0,0.06);">
+              
+  //             <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 12px 15px; margin-bottom: 15px;">
+  //                 <div style="font-size: 12px; font-weight: bold; color: #1e3a8a; text-transform: uppercase; border-bottom: 1px solid #cbd5e1; padding-bottom: 6px; margin-bottom: 10px;">
+  //                     <i class="fa fa-shield"></i> Datos Validados de Solicitud de Certificación POA — Gestión ' . $this->gestion . '
+  //                 </div>
+  //                 <table style="width: 100%; font-size: 11.5px; border-collapse: collapse;">
+  //                     <tr>
+  //                         <td style="width: 15%; padding: 4px 0; color: #64748b; font-weight: bold;">NRO. NOTA CITE:</td>
+  //                         <td style="width: 35%; padding: 4px 0; color: #0f172a; font-weight: bold;"><span class="label label-primary" style="font-size: 11px; padding: 3px 8px;">' . htmlspecialchars($cite_cpoa) . '</span></td>
+  //                         <td style="width: 15%; padding: 4px 0; color: #64748b; font-weight: bold;">FECHA DE CITE:</td>
+  //                         <td style="width: 35%; padding: 4px 0; color: #0f172a; font-weight: bold;"><i class="fa fa-calendar-check-o" style="color:#16a34a;"></i> ' . htmlspecialchars($cite_fecha) . '</td>
+  //                     </tr>
+  //                     <tr>
+  //                         <td style="padding: 6px 0 2px 0; color: #64748b; font-weight: bold; vertical-align: top;">ACTIVIDAD FORM. 4:</td>
+  //                         <td colspan="3" style="padding: 6px 0 2px 0; color: #1e293b;"><b>[' . htmlspecialchars($cod_act) . ']</b> ' . htmlspecialchars($desc_act) . '</td>
+  //                     </tr>
+  //                 </table>
+  //             </div>
+
+  //             <!-- 2. BARRA SUPERIOR DE SELECCIÓN MASIVA Y CERTIFICACIÓN -->
+  //             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; padding: 8px 12px; background-color: #f0f9ff; border: 1px solid #bae6fd; border-radius: 4px;">
+  //                 <div>
+  //                     <button type="button" id="btn_seleccionar_todo" class="btn btn-default btn-sm" style="font-weight: bold; border-color: #94a3b8;">
+  //                         <i class="fa fa-check-square-o" style="color: #0284c7;"></i> SELECCIONAR TODO
+  //                     </button>
+  //                     <button type="button" id="btn_deseleccionar_todo" class="btn btn-default btn-sm" style="font-weight: bold; border-color: #94a3b8; margin-left: 5px;">
+  //                         <i class="fa fa-square-o" style="color: #64748b;"></i> DESELECCIONAR TODO
+  //                     </button>
+  //                 </div>
+
+  //                 <div style="font-size: 12px; color: #1e3a8a;">
+  //                     Ítems Seleccionados: <b id="lbl_contador_seleccionados" style="font-size: 14px;">0</b> &nbsp;&nbsp;|&nbsp;&nbsp;
+  //                     Monto Total a Certificar: <b id="lbl_monto_seleccionado" style="color: #15803d; font-size: 14px;">0.00 Bs.</b>
+  //                 </div>
+
+  //                 <div>
+  //                     <button type="button" id="btn_certificar_seleccionados" class="btn btn-success btn-sm" style="background-color: #15803d; border: none; font-weight: bold; padding: 7px 16px;">
+  //                         <i class="fa fa-certificate"></i> CERTIFICAR ÍTEMS SELECCIONADOS
+  //                     </button>
+  //                 </div>
+  //             </div>
+
+  //             <!-- 3. TABLA DE REQUERIMIENTOS ALINEADOS -->
+  //             <div class="table-responsive">
+  //                 <table class="table table-bordered table-hover" style="width: 100%; font-size: 11px;">
+  //                     <thead>
+  //                         <tr style="background-color: #1e3a8a; color: #ffffff;">
+  //                             <th style="width: 4%; text-align: center;">SEL.</th>
+  //                             <th style="width: 4%; text-align: center;">#</th>
+  //                             <th style="width: 8%; text-align: center;">PARTIDA</th>
+  //                             <th style="width: 42%; text-align: left;">DETALLE DEL REQUERIMIENTO / INSUMO</th>
+  //                             <th style="width: 10%; text-align: center;">UNIDAD</th>
+  //                             <th style="width: 8%; text-align: right;">CANTIDAD</th>
+  //                             <th style="width: 12%; text-align: right;">PRECIO UNIT.</th>
+  //                             <th style="width: 12%; text-align: right;">SALDO DISP. (Bs.)</th>
+  //                         </tr>
+  //                     </thead>
+  //                     <tbody>';
+
+  //         $nro = 0;
+  //         foreach ($lista_insumos as $row) {
+  //             $nro++;
+  //             $saldo = floatval($row['ins_costo_total']);
+  //             $html .= '
+  //                         <tr>
+  //                             <td style="text-align: center; vertical-align: middle;">
+  //                                 <input type="checkbox" class="chk_item_cert" value="' . $row['ins_id'] . '" data-monto="' . $saldo . '" style="width: 16px; height: 16px; cursor: pointer;">
+  //                             </td>
+  //                             <td style="text-align: center; vertical-align: middle;">' . $nro . '</td>
+  //                             <td style="text-align: center; vertical-align: middle; font-weight: bold; color: #1e3a8a;">' . $row['par_codigo'] . '</td>
+  //                             <td style="vertical-align: middle;">' . htmlspecialchars($row['ins_detalle']) . '</td>
+  //                             <td style="text-align: center; vertical-align: middle;">' . htmlspecialchars($row['ins_unidad_medida']) . '</td>
+  //                             <td style="text-align: right; vertical-align: middle;">' . number_format($row['ins_cant_requerida'], 2) . '</td>
+  //                             <td style="text-align: right; vertical-align: middle;">' . number_format($row['ins_costo_unitario'], 2) . '</td>
+  //                             <td style="text-align: right; vertical-align: middle; font-weight: bold; color: #16a34a;">' . number_format($saldo, 2) . '</td>
+  //                         </tr>';
+  //         }
+
+  //         $html .= '
+  //                     </tbody>
+  //                 </table>
+  //             </div>
+  //         </div>';
+
+  //         echo json_encode(array(
+  //             'respuesta'   => 'correcto',
+  //             'tabla_items' => $html
+  //         ));
+  //     } else {
+  //         show_404();
+  //     }
+  // }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -253,10 +357,7 @@ class Ccertificacion_poa extends CI_Controller {
       $cite_poa = $this->security->xss_clean($post['cite_cpoa']);
       $cite_fecha = $this->security->xss_clean($post['cite_fecha']);
       $dep_id = $this->security->xss_clean($post['dep_id']);
-     // $prod_id = filter_var($prod_id, FILTER_SANITIZE_NUMBER_INT);
-     // $tp_id = filter_var($tp_id, FILTER_SANITIZE_NUMBER_INT); 
-     // $cite_poa = $cite_poa;
-     
+
       if($tp_id==1){
         $datos=$this->model_certificacion->get_datos_pi_prod($prod_id); /// Gasto Proyecto de Inversión
       }

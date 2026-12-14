@@ -144,32 +144,32 @@ class Model_certificacion extends CI_Model{
 
 
     /*------- DATOS UNIDAD,ESTABLECIMIENTO, ATRAVES DE SU PRODUCTO ID (GASTO CORRIENTE)--------*/
-    public function get_datos_unidad_prod($prod_id){
-        $sql = 'select pr.*,ore.*,og.*,ae.*,dist.*,dep.*,oe.*,c.*,p.*,apg.*,ua.*,te.*,sa.*,tpsa.*
-                from _productos pr
+    // public function get_datos_unidad_prod($prod_id){
+    //     $sql = 'select pr.*,ore.*,og.*,ae.*,dist.*,dep.*,oe.*,c.*,p.*,apg.*,ua.*,te.*,sa.*,tpsa.*
+    //             from _productos pr
         
-                Inner Join objetivos_regionales as ore On ore.or_id=pr.or_id
-                Inner Join objetivo_programado_mensual as opm On ore.pog_id=opm.pog_id
-                Inner Join objetivo_gestion as og On og.og_id=opm.og_id
-                Inner Join _acciones_estrategicas as ae On ae.acc_id=og.acc_id
-                Inner Join _objetivos_estrategicos as oe On oe.obj_id=ae.obj_id
+    //             Inner Join objetivos_regionales as ore On ore.or_id=pr.or_id
+    //             Inner Join objetivo_programado_mensual as opm On ore.pog_id=opm.pog_id
+    //             Inner Join objetivo_gestion as og On og.og_id=opm.og_id
+    //             Inner Join _acciones_estrategicas as ae On ae.acc_id=og.acc_id
+    //             Inner Join _objetivos_estrategicos as oe On oe.obj_id=ae.obj_id
 
-                Inner Join _componentes as c On c.com_id=pr.com_id
-                Inner Join servicios_actividad as sa On sa.serv_id=c.serv_id
-                Inner Join tipo_subactividad as tpsa On tpsa.tp_sact=c.tp_sact
-                Inner Join _proyectofaseetapacomponente as pfe On pfe.pfec_id=c.pfec_id
-                Inner Join _proyectos as p On p.proy_id=pfe.proy_id
-                Inner Join _distritales as dist On dist.dist_id=p.dist_id
-                Inner Join _departamentos as dep On dep.dep_id=p.dep_id
-                Inner Join aperturaproyectos as ap On ap.proy_id=p.proy_id
-                Inner Join aperturaprogramatica as apg On apg.aper_id=ap.aper_id
-                Inner Join unidad_actividad as ua On ua.act_id=p.act_id
-                Inner Join v_tp_establecimiento as te On te.te_id=ua.te_id
-                where pr.estado!=\'3\' and c.estado!=\'3\' and pfe.pfec_estado=\'1\' and pfe.estado!=\'3\' and pr.prod_id='.$prod_id.' and apg.aper_estado!=\'3\' and apg.aper_gestion='.$this->gestion.'';
+    //             Inner Join _componentes as c On c.com_id=pr.com_id
+    //             Inner Join servicios_actividad as sa On sa.serv_id=c.serv_id
+    //             Inner Join tipo_subactividad as tpsa On tpsa.tp_sact=c.tp_sact
+    //             Inner Join _proyectofaseetapacomponente as pfe On pfe.pfec_id=c.pfec_id
+    //             Inner Join _proyectos as p On p.proy_id=pfe.proy_id
+    //             Inner Join _distritales as dist On dist.dist_id=p.dist_id
+    //             Inner Join _departamentos as dep On dep.dep_id=p.dep_id
+    //             Inner Join aperturaproyectos as ap On ap.proy_id=p.proy_id
+    //             Inner Join aperturaprogramatica as apg On apg.aper_id=ap.aper_id
+    //             Inner Join unidad_actividad as ua On ua.act_id=p.act_id
+    //             Inner Join v_tp_establecimiento as te On te.te_id=ua.te_id
+    //             where pr.estado!=\'3\' and c.estado!=\'3\' and pfe.pfec_estado=\'1\' and pfe.estado!=\'3\' and pr.prod_id='.$prod_id.' and apg.aper_estado!=\'3\' and apg.aper_gestion='.$this->gestion.'';
 
-        $query = $this->db->query($sql);
-        return $query->result_array();
-    }
+    //     $query = $this->db->query($sql);
+    //     return $query->result_array();
+    // }
 
         /*------- DATOS PROYECTO DE INVERSION, ATRAVES DE SU PRODUCTO ID--------*/
     public function get_datos_pi_prod($prod_id){

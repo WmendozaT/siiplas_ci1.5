@@ -211,19 +211,19 @@ class C_consultas extends CI_Controller {
         echo $salida; 
 
 
-        case 'componentes':
-        $salida="";
-          $proy_id=trim($_POST["elegido"]);
-          $unidades=$this->model_componente->lista_subactividad($proy_id);
+        // case 'componentes':
+        // $salida="";
+        //   $proy_id=trim($_POST["elegido"]);
+        //   $unidades=$this->model_componente->lista_UnidadesResponsables($proy_id);
           
-          $salida.= "<option value='0'>Seleccione unidad operativa ....</option>";
-          foreach($unidades as $pr){
-            if(count($this->model_producto->list_prod($pr['com_id']))!=0){
-              $salida.= "<option value=".$pr['com_id'].">".$pr['serv_cod']." ".$pr['tipo_subactividad']." ".$pr['serv_descripcion']."</option>";
-            }
-          }
+        //   $salida.= "<option value='0'>Seleccione unidad operativa ....</option>";
+        //   foreach($unidades as $pr){
+        //     if(count($this->model_producto->list_prod($pr['com_id']))!=0){
+        //       $salida.= "<option value=".$pr['com_id']."> ".$pr['tipo_subactividad']." ".$pr['com_componente']."</option>";
+        //     }
+        //   }
 
-        echo $salida; 
+        //echo $salida; 
 
         break;
       }
@@ -316,17 +316,17 @@ class C_consultas extends CI_Controller {
                         <span class="caret"></span>
                     </a>
                     <ul class="dropdown-menu" style="font-size: 11.5px; font-weight: 500; min-width: 180px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); border-color:#ccc;">
-                        <li><a href="javascript:abreVentana(\'' . site_url("me/rep_form2/1") . '\');" title="REPORTE FORM 2 - CHUQUISACA"><i class="fa fa-map-marker text-primary"></i> CHUQUISACA</a></li>
-                        <li><a href="javascript:abreVentana(\'' . site_url("me/rep_form2/2") . '\');" title="REPORTE FORM 2 - LA PAZ"><i class="fa fa-map-marker text-primary"></i> LA PAZ</a></li>
-                        <li><a href="javascript:abreVentana(\'' . site_url("me/rep_form2/3") . '\');" title="REPORTE FORM 2 - COCHABAMBA"><i class="fa fa-map-marker text-primary"></i> COCHABAMBA</a></li>
-                        <li><a href="javascript:abreVentana(\'' . site_url("me/rep_form2/4") . '\');" title="REPORTE FORM 2 - ORURO"><i class="fa fa-map-marker text-primary"></i> ORURO</a></li>
-                        <li><a href="javascript:abreVentana(\'' . site_url("me/rep_form2/5") . '\');" title="REPORTE FORM 2 - POTOSI"><i class="fa fa-map-marker text-primary"></i> POTOSÍ</a></li>
-                        <li><a href="javascript:abreVentana(\'' . site_url("me/rep_form2/6") . '\');" title="REPORTE FORM 2 - TARIJA"><i class="fa fa-map-marker text-primary"></i> TARIJA</a></li>
-                        <li><a href="javascript:abreVentana(\'' . site_url("me/rep_form2/7") . '\');" title="REPORTE FORM 2 - SANTA CRUZ"><i class="fa fa-map-marker text-primary"></i> SANTA CRUZ</a></li>
-                        <li><a href="javascript:abreVentana(\'' . site_url("me/rep_form2/8") . '\');" title="REPORTE FORM 2 - BENI"><i class="fa fa-map-marker text-primary"></i> BENI</a></li>
-                        <li><a href="javascript:abreVentana(\'' . site_url("me/rep_form2/9") . '\');" title="REPORTE FORM 2 - PANDO"><i class="fa fa-map-marker text-primary"></i> PANDO</a></li>
+                        <li><a href="javascript:abreVentana_poa(\'' . site_url("rep_oregional/1") . '\');" title="REPORTE FORM 2 - CHUQUISACA"><i class="fa fa-map-marker text-primary"></i> CHUQUISACA</a></li>
+                        <li><a href="javascript:abreVentana_poa(\'' . site_url("rep_oregional/2") . '\');" title="REPORTE FORM 2 - LA PAZ"><i class="fa fa-map-marker text-primary"></i> LA PAZ</a></li>
+                        <li><a href="javascript:abreVentana_poa(\'' . site_url("rep_oregional/3") . '\');" title="REPORTE FORM 2 - COCHABAMBA"><i class="fa fa-map-marker text-primary"></i> COCHABAMBA</a></li>
+                        <li><a href="javascript:abreVentana_poa(\'' . site_url("rep_oregional/4") . '\');" title="REPORTE FORM 2 - ORURO"><i class="fa fa-map-marker text-primary"></i> ORURO</a></li>
+                        <li><a href="javascript:abreVentana_poa(\'' . site_url("rep_oregional/5") . '\');" title="REPORTE FORM 2 - POTOSI"><i class="fa fa-map-marker text-primary"></i> POTOSÍ</a></li>
+                        <li><a href="javascript:abreVentana_poa(\'' . site_url("rep_oregional/6") . '\');" title="REPORTE FORM 2 - TARIJA"><i class="fa fa-map-marker text-primary"></i> TARIJA</a></li>
+                        <li><a href="javascript:abreVentana_poa(\'' . site_url("rep_oregional/7") . '\');" title="REPORTE FORM 2 - SANTA CRUZ"><i class="fa fa-map-marker text-primary"></i> SANTA CRUZ</a></li>
+                        <li><a href="javascript:abreVentana_poa(\'' . site_url("rep_oregional/8") . '\');" title="REPORTE FORM 2 - BENI"><i class="fa fa-map-marker text-primary"></i> BENI</a></li>
+                        <li><a href="javascript:abreVentana_poa(\'' . site_url("rep_oregional/9") . '\');" title="REPORTE FORM 2 - PANDO"><i class="fa fa-map-marker text-primary"></i> PANDO</a></li>
                         <li class="divider" style="margin: 4px 0;"></li>
-                        <li><a href="javascript:abreVentana(\'' . site_url("me/rep_form2/10") . '\');" title="REPORTE FORM 2 - OFICINA CENTRAL" style="font-weight: bold;"><i class="fa fa-building text-success"></i> OFICINA CENTRAL</a></li>
+                        <li><a href="javascript:abreVentana_poa(\'' . site_url("rep_oregional/10") . '\');" title="REPORTE FORM 2 - OFICINA CENTRAL" style="font-weight: bold;"><i class="fa fa-building text-success"></i> OFICINA CENTRAL</a></li>
                     </ul>
                 </div>
                 <a href="' . site_url("admin/dashboard") . '" 
