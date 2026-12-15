@@ -1495,90 +1495,117 @@ class Certificacionpoa extends CI_Controller{
   }
 
 
-  /*-- Detalle Requerimientos Certificados Final para el PDF--*/
-  public function items_certificados($cpoa_id){
-    $tabla='';
-    $cpoa=$this->model_certificacion->get_datos_certificacion_poa($cpoa_id); /// Datos Certificacion
-    $requerimientos=$this->model_certificacion->lista_items_certificados($cpoa_id); /// lista de items certificados  
-    $tabla.='
-        <table border="0.2" cellpadding="0" cellspacing="0" class="tabla" style="width:90%;" align=center>
+  /*-- Detalle Requerimientos Certificados Final para el PDF 2027--*/
+  public function items_certificados($cpoa_id) {
+      $requerimientos = $this->model_certificacion->lista_items_certificados($cpoa_id);
+
+      $meses_nombres = array(
+          1 => 'ENERO', 2 => 'FEBRERO', 3 => 'MARZO', 4 => 'ABRIL',
+          5 => 'MAYO', 6 => 'JUNIO', 7 => 'JULIO', 8 => 'AGOSTO',
+          9 => 'SEPTIEMBRE', 10 => 'OCTUBRE', 11 => 'NOVIEMBRE', 12 => 'DICIEMBRE'
+      );
+
+      // Ajustamos los anchos para que sumen exactamente 100% (3 + 7 + 33 + 13 + 12 + 14 + 18 = 100%)
+      $tabla = '
+      <table border="0.2" cellpadding="2" cellspacing="0" class="tabla" style="width: 95%;" align="center">
           <thead>
               <tr style="font-size: 8px; font-family: Arial;" align="center" bgcolor="#efefef">
-                <th style="width:3%;height: 4%;">N°</th>
-                <th style="width:7%;">PARTIDA</th>
-                <th style="width:35%;">DETALLE REQUERIMIENTO</th>
-                <th style="width:15%;">UNIDAD DE MEDIDA</th>
-                <th style="width:15%;">PRECIO TOTAL</th>
-                <th style="width:15%;">PRESUPUESTO CERTIFICADO</th>
-                <th style="width:19%;">TEMPORALIDAD SELECCIONADO</th>
+                  <th style="width: 3%; height: 22px;">N°</th>
+                  <th style="width: 7%;">PARTIDA</th>
+                  <th style="width: 35%;">DETALLE REQUERIMIENTO</th>
+                  <th style="width: 13%;">UNIDAD DE MEDIDA</th>
+                  <th style="width: 12%;">PRECIO TOTAL</th>
+                  <th style="width: 14%;">PRESUPUESTO CERTIFICADO</th>
+                  <th style="width: 18%;">TEMPORALIDAD SELECCIONADO</th>
               </tr>
           </thead>
           <tbody>';
-            $nro=0;$suma_monto=0;
-            foreach($requerimientos as $row){
-              $nro++;
-              $suma_monto=$suma_monto+$row['monto_certificado'];
-              $tabla.='
-              <tr style="font-size: 8px; font-family: Arial;">
-                <td style="width:3%;height: 3.5%;" align=center>'.$nro.'</td>
-                <td style="width:7%;" align=center>'.$row['par_codigo'].'</td>
-                <td style="width:35%;">'.$row['ins_detalle'].'</td>
-                <td style="width:15%;">'.$row['ins_unidad_medida'].'</td>
-                <td style="width:15%;" align=right>'.number_format($row['ins_costo_total'], 2, ',', '.').'</td>
-                <td style="width:15%;" align=right>'.number_format($row['monto_certificado'], 2, ',', '.').'</td>
-                <td style="width:19%;" align=center>'.$this->temporalidad_certificado_items($row['cpoad_id']).'</td>
-              </tr>';
-            }
-          $tabla.='
-          </tbody>
-            <tr>
-              <td style="height: 3.5%;"></td>
-              <td colspan=4 align=right><b>MONTO TOTAL CERTIFICADO : </b></td>
-              <td style="font-size: 9px;" align=right><b>'.number_format($suma_monto, 2, ',', '.').'</b></td>
-              <td></td>
-            </tr>
-        </table>';
 
-    return $tabla;
+      $nro = 0;
+      $suma_monto = 0;
+      foreach ($requerimientos as $row) {
+          $nro++;
+          // Usamos cpoad_precio_total (o monto_certificado si tu consulta usa ese alias)
+          $monto_cert = isset($row['cpoad_precio_total']) ? floatval($row['cpoad_precio_total']) : floatval($row['monto_certificado']);
+          $suma_monto += $monto_cert;
+
+          // Armar mini-tabla limpia para alinear "MES :" a la izquierda y el monto en negrita a la derecha
+          $html_temporalidad = '<table border="0" cellpadding="1" cellspacing="0" style="width: 100%; font-size: 7.5px; font-family: Arial;">';
+          for ($m = 1; $m <= 12; $m++) {
+              $valor_mes = isset($row['mes' . $m]) ? floatval($row['mes' . $m]) : 0;
+              if ($valor_mes > 0) {
+                  $html_temporalidad .= '
+                  <tr>
+                      <td style="width: 55%; text-align: left; border: none;">' . $meses_nombres[$m] . ' :</td>
+                      <td style="width: 45%; text-align: right; border: none;"><b>' . number_format($valor_mes, 2, ',', '.') . '</b></td>
+                  </tr>';
+              }
+          }
+          $html_temporalidad .= '</table>';
+
+          $tabla .= '
+          <tr style="font-size: 8px; font-family: Arial;">
+              <td style="width: 3%; height: 20px;" align="center">' . $nro . '</td>
+              <td style="width: 7%;" align="center">' . htmlspecialchars($row['par_codigo']) . '</td>
+              <td style="width: 33%;">' . htmlspecialchars($row['ins_detalle']) . '</td>
+              <td style="width: 13%;">' . htmlspecialchars($row['ins_unidad_medida']) . '</td>
+              <td style="width: 12%;" align="right">' . number_format(floatval($row['ins_costo_total']), 2, ',', '.') . '</td>
+              <td style="width: 14%;" align="right">' . number_format($monto_cert, 2, ',', '.') . '</td>
+              <td style="width: 18%; padding: 2px 4px;" valign="middle">' . $html_temporalidad . '</td>
+          </tr>';
+      }
+
+      $tabla .= '
+          </tbody>
+          <tr style="font-size: 8px; font-family: Arial;">
+              <td style="height: 20px;"></td>
+              <td colspan="4" align="right"><b>MONTO TOTAL CERTIFICADO : </b></td>
+              <td style="font-size: 9px;" align="right"><b>' . number_format($suma_monto, 2, ',', '.') . '</b></td>
+              <td></td>
+          </tr>
+      </table>';
+
+      return $tabla;
   }
+
 
   /*-- Temporalidad de items Certificado (PDF)--*/
-  public function temporalidad_certificado_items($cpoad_id){
-    $tabla='';
-    $temporalidad=$this->model_certificacion->get_meses_certificacion_items($cpoad_id);
-    $tabla.='
-      <table border="0" cellpadding="0" cellspacing="0" class="tabla" style="width:80%;" align=center>';
-        foreach($temporalidad as $row){
-          $tabla.='
-          <tr>
-            <td style="width:50%;height: 1%;" align=left>'.$row['m_descripcion'].' : </td>
-            <td style="width:50%;" align=left><b>'.number_format($row['ipm_fis'], 2, ',', '.').'</b></td>
-          </tr>';
-        }
-      $tabla.='
-      </table>';
+  // public function temporalidad_certificado_items($cpoad_id){
+  //   $tabla='';
+  //   $temporalidad=$this->model_certificacion->get_meses_certificacion_items($cpoad_id);
+  //   $tabla.='
+  //     <table border="0" cellpadding="0" cellspacing="0" class="tabla" style="width:80%;" align=center>';
+  //       foreach($temporalidad as $row){
+  //         $tabla.='
+  //         <tr>
+  //           <td style="width:50%;height: 1%;" align=left>'.$row['m_descripcion'].' : </td>
+  //           <td style="width:50%;" align=left><b>'.number_format($row['ipm_fis'], 2, ',', '.').'</b></td>
+  //         </tr>';
+  //       }
+  //     $tabla.='
+  //     </table>';
 
-    return $tabla;
-  }
+  //   return $tabla;
+  // }
 
   /*-- Temporalidad de items Certificado (VISTA PREVIA)--*/
-  public function temporalidad_certificado_items_vista_previa($cpoad_id){
-    $tabla='';
-    $temporalidad=$this->model_certificacion->get_meses_certificacion_items($cpoad_id);
-    $tabla.='
-      <table style="width:80%;" align=center>';
-        foreach($temporalidad as $row){
-          $tabla.='
-          <tr align="right">
-            <td style="width:50%; height: 10%; font-size: 11px;" align=left>'.$row['m_descripcion'].' : </td>
-            <td style="width:50%; font-size: 11px;" align=left><b>'.number_format($row['ipm_fis'], 2, ',', '.').'</b></td>
-          </tr>';
-        }
-      $tabla.='
-      </table>';
+  // public function temporalidad_certificado_items_vista_previa($cpoad_id){
+  //   $tabla='';
+  //   $temporalidad=$this->model_certificacion->get_meses_certificacion_items($cpoad_id);
+  //   $tabla.='
+  //     <table style="width:80%;" align=center>';
+  //       foreach($temporalidad as $row){
+  //         $tabla.='
+  //         <tr align="right">
+  //           <td style="width:50%; height: 10%; font-size: 11px;" align=left>'.$row['m_descripcion'].' : </td>
+  //           <td style="width:50%; font-size: 11px;" align=left><b>'.number_format($row['ipm_fis'], 2, ',', '.').'</b></td>
+  //         </tr>';
+  //       }
+  //     $tabla.='
+  //     </table>';
 
-    return $tabla;
-  }
+  //   return $tabla;
+  // }
 
   /*-- Pie de Reporte - Certificacion POa Aprobado --*/
   public function pie_certificacion_poa($certpoa,$tp){
@@ -1769,7 +1796,7 @@ class Certificacionpoa extends CI_Controller{
     return $tabla;
   }
 
-  /*-- Temporalidad de items Certificado Editados Guardados--*/
+  /*-- Temporalidad de items Certificado Editados Guardados a optimimzar--*/
   public function temporalidad_certificado_items_editados_original($cpoaad_id){
     $tabla='';
     $temporalidad=$this->model_certificacion->get_meses_certificacion_items_editados_guardados($cpoaad_id);

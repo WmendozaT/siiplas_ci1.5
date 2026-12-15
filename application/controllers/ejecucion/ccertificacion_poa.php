@@ -6,17 +6,7 @@ class Ccertificacion_poa extends CI_Controller {
       if($this->session->userdata('fun_id')!=null & $this->session->userdata('fun_estado')!=3){
       $this->load->library('pdf2');
       $this->load->model('programacion/model_proyecto');
-      //$this->load->model('programacion/model_faseetapa');
-  
-      //$this->load->model('programacion/model_producto');
-      //$this->load->model('programacion/model_componente');
-      //$this->load->model('programacion/model_mantenimiento');
       $this->load->model('ejecucion/model_certificacion');
-      //$this->load->model('mestrategico/model_mestrategico');
-      //$this->load->model('mantenimiento/model_partidas');
-      //$this->load->model('mantenimiento/model_ptto_sigep');
-      //$this->load->model('modificacion/model_modificacion');
-      //$this->load->model('mantenimiento/model_configuracion');
       $this->load->model('modificacion/model_modrequerimiento'); /// Gestion 2020 aun en uso
       $this->load->model('programacion/insumos/model_insumo'); /// gestion 2020 aun en uso
 
@@ -26,17 +16,12 @@ class Ccertificacion_poa extends CI_Controller {
       $this->load->library('security');
       $this->gestion = $this->session->userData('gestion');
       $this->adm = $this->session->userData('adm');
-      //$this->rol = $this->session->userData('rol_id');
       $this->dep_id = $this->session->userData('dep_id');
       $this->dist = $this->session->userData('dist');
       $this->dist_tp = $this->session->userData('dist_tp');
       $this->tp_adm = $this->session->userData('tp_adm');
       $this->fun_id = $this->session->userData('fun_id');
       $this->verif_ppto = $this->session->userData('verif_ppto'); /// AnteProyecto Ptto POA : 0, Ptto Aprobado Sigep : 1
-      //$this->conf_form4 = $this->session->userData('conf_form4');
-      //$this->conf_form5 = $this->session->userData('conf_form5');
-      //$this->conf_poa_estado = $this->session->userData('conf_poa_estado'); /// Ajuste POA 1: Inicial, 2 : Ajuste, 3 : aprobado
-
       $this->load->library('certificacionpoa');
 
       $this->fecha_entrada = strtotime("31-05-2021 00:00:00");
@@ -129,42 +114,59 @@ class Ccertificacion_poa extends CI_Controller {
         <input name="base" type="hidden" value="' . base_url() . '">
         <div class="row">
             <article class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
-                <div class="well" style="background: #ffffff; border-left: 4px solid #1e3a8a; padding: 12px 18px; margin-bottom: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
-                    <form id="cert_form" name="cert_form" action="' . site_url('ejecucion/ccertificacion_poa/valida_datos_cite') . '" method="post">
-                        <input type="text" name="prod_id" id="prod_id" value="' . $form4[0]['prod_id'] . '">
+                <div style="background: #ffffff; border: 1px solid #cbd5e1; border-top: 4px solid #1e3a8a; border-radius: 4px; padding: 14px 20px; margin-bottom: 18px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);">
+                    
+                    <!-- Subtítulo discreto superior -->
+                    <div style="font-size: 11px; font-weight: bold; color: #475569; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 10px; border-bottom: 1px solid #f1f5f9; padding-bottom: 6px;">
+                        <i class="fa fa-university" style="color: #1e3a8a;"></i> Solicitud de Certificación POA &mdash; Registro de Nota CITE Oficial
+                    </div>
+
+                    <form method="post">
+                        <input type="hidden" name="prod_id" id="prod_id" value="' . $form4[0]['prod_id'] . '">
                         
                         <div class="row" style="display: flex; align-items: flex-end; flex-wrap: wrap;">
-                            <!-- Campo 1: Nro. CITE -->
-                            <div class="col-xs-12 col-sm-4 col-md-4 col-lg-4" style="margin-bottom: 5px;">
-                                <label style="font-size: 11px; font-weight: bold; color: #1e3a8a; margin-bottom: 3px; text-transform: uppercase;">
-                                    <i class="fa fa-file-text-o"></i> Nro. Nota CITE <span style="color:#ef4444;">*</span>
+                            
+                            <!-- Campo 1: Nro. Nota CITE -->
+                            <div class="col-xs-12 col-sm-4 col-md-4 col-lg-4" style="margin-bottom: 4px;">
+                                <label style="font-size: 10.5px; font-weight: 700; color: #1e293b; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; display: block;">
+                                    Nro. de Nota CITE <span style="color: #dc2626;">*</span>
                                 </label>
-                                <input type="text" name="cite_cpoa" id="cite_cpoa" class="form-control input-sm" maxlength="25" placeholder="Ej. CITE/CNS/N° 015/2026" style="text-transform: uppercase; font-weight: bold; border-color: #cbd5e1;">
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-addon" style="background-color: #f8fafc; border-color: #cbd5e1; color: #1e3a8a;">
+                                        <i class="fa fa-file-text-o"></i>
+                                    </span>
+                                    <input type="text" name="cite_cpoa" id="cite_cpoa" class="form-control" maxlength="25" placeholder="Ej. CITE/CNS/N° 015/2026" style="text-transform: uppercase; font-weight: 600; color: #0f172a; border-color: #cbd5e1; letter-spacing: 0.3px;">
+                                </div>
                             </div>
 
-                            <!-- Campo 2: Fecha CITE -->
-                            <div class="col-xs-12 col-sm-3 col-md-3 col-lg-3" style="margin-bottom: 5px;">
-                                <label style="font-size: 11px; font-weight: bold; color: #1e3a8a; margin-bottom: 3px; text-transform: uppercase;">
-                                    <i class="fa fa-calendar"></i> Fecha CITE <span style="color:#ef4444;">*</span>
+                            <!-- Campo 2: Fecha de Nota CITE -->
+                            <div class="col-xs-12 col-sm-3 col-md-3 col-lg-3" style="margin-bottom: 4px;">
+                                <label style="font-size: 10.5px; font-weight: 700; color: #1e293b; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; display: block;">
+                                    Fecha de Emisión CITE <span style="color: #dc2626;">*</span>
                                 </label>
-                                <input type="text" name="cite_fecha" id="cite_fecha" class="form-control input-sm datepicker" data-dateformat="dd/mm/yy" onKeyUp="this.value=formateafecha(this.value);" value="' . date('d/m/Y') . '" placeholder="dd/mm/yyyy" style="font-weight: bold; border-color: #cbd5e1;">
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-addon" style="background-color: #f8fafc; border-color: #cbd5e1; color: #1e3a8a;">
+                                        <i class="fa fa-calendar"></i>
+                                    </span>
+                                    <input type="text" name="cite_fecha" id="cite_fecha" class="form-control datepicker" data-dateformat="dd/mm/yy" onKeyUp="this.value=formateafecha(this.value);" value="' . date('d/m/Y') . '" placeholder="dd/mm/aaaa" style="font-weight: 600; color: #0f172a; border-color: #cbd5e1;">
+                                </div>
                             </div>
 
-                            <!-- Botones en la misma línea -->
-                            <div class="col-xs-12 col-sm-5 col-md-5 col-lg-5" style="margin-bottom: 5px; text-align: right;">
-                                <button type="button" name="subir_form1" id="subir_form1" class="btn btn-primary btn-sm" style="background-color: #1e3a8a; border: none; font-weight: bold; padding: 6px 15px;">
-                                    <i class="fa fa-check-circle"></i> VALIDAR CITE Y LISTAR ÍTEMS
+                            <!-- Grupo de Botones Formales (Validar, Editar y Salir en la misma línea) -->
+                            <div class="col-xs-12 col-sm-5 col-md-5 col-lg-5" style="margin-bottom: 4px; text-align: right;">
+                                <button type="button" name="subir_form1" id="subir_form1" class="btn btn-primary btn-sm" style="background-color: #1e3a8a; border: 1px solid #1e3a8a; font-weight: 600; padding: 5px 14px; letter-spacing: 0.3px;">
+                                    <i class="fa fa-check-square-o"></i> VALIDAR CITE
                                 </button>
-                                <a class="btn btn-default btn-sm" href="' . base_url() . 'index.php/cert/list_poas" style="font-weight: bold; padding: 6px 12px; margin-left: 5px;">
-                                    <i class="fa fa-sign-out"></i> SALIR
+                                
+                                <button type="button" id="btn_editar_cite" class="btn btn-warning btn-sm" style="display: none; font-weight: 600; padding: 5px 12px; margin-left: 4px;" title="Modificar datos del CITE">
+                                    <i class="fa fa-pencil"></i> MODIFICAR
+                                </button>
+
+                                <a class="btn btn-default btn-sm" href="' . base_url() . 'index.php/cert/list_poas" style="background-color: #f8fafc; border: 1px solid #cbd5e1; color: #334155; font-weight: 600; padding: 5px 14px; margin-left: 6px; letter-spacing: 0.3px;">
+                                    <i class="fa fa-arrow-left"></i> SALIR
                                 </a>
                             </div>
-                        </div>
 
-                        <!-- Indicador de carga centrado -->
-                        <div id="load" style="display: none; padding: 15px 0 5px 0;" align="center">
-                            <i class="fa fa-circle-o-notch fa-spin" style="font-size: 32px; color: #1c7368;"></i>
-                            <span style="margin-left: 8px; font-weight: bold; color: #334155;">Verificando nota CITE y cargando requerimientos alineados...</span>
                         </div>
                     </form>
                 </div>
@@ -178,6 +180,7 @@ class Ccertificacion_poa extends CI_Controller {
             </article>
         </div>';
 
+
         $this->load->view('admin/certificacion_poa/form_cert_poa', $data);
     }
     else{
@@ -186,123 +189,472 @@ class Ccertificacion_poa extends CI_Controller {
   }
 
 
-  //// Valida el cite y genera el listado de los requerimientos
-  // public function valida_datos_cite() {
-  //     if ($this->input->is_ajax_request() && $this->input->post()) {
-  //         $prod_id    = intval($this->input->post('prod_id'));
-  //         $cite_cpoa  = strtoupper(trim($this->security->xss_clean($this->input->post('cite_cpoa'))));
-  //         $cite_fecha = trim($this->security->xss_clean($this->input->post('cite_fecha')));
+  //// Valida Datos del Cite
+  public function valida_datos_cite() {
+      if ($this->input->is_ajax_request() && $this->input->post()) {
+          $prod_id    = intval($this->input->post('prod_id'));
+          $cite_cpoa  = strtoupper(trim($this->security->xss_clean($this->input->post('cite_cpoa'))));
+          $cite_fecha = trim($this->security->xss_clean($this->input->post('cite_fecha')));
 
-  //         // Obtener datos de la actividad Form. 4 y sus requerimientos
-  //         $datos_form4   = $this->model_producto->get_producto_id($prod_id); // Ajusta al método que obtiene los datos del prod_id
-  //         $lista_insumos = $this->model_certificacion->lista_requerimientos_form4($prod_id);
+          // 1. Validar que los campos obligatorios no lleguen vacíos
+          if ($prod_id <= 0 || empty($cite_cpoa) || empty($cite_fecha)) {
+              echo json_encode(array(
+                  'respuesta' => 'error',
+                  'mensaje'   => 'Debe completar el Nro. de Nota CITE y la Fecha de emisión.'
+              ));
+              return;
+          }
 
-  //         if (empty($lista_insumos)) {
-  //             echo json_encode(array(
-  //                 'respuesta' => 'error',
-  //                 'mensaje'   => 'No existen requerimientos disponibles para certificar en esta actividad del Formulario N° 4.'
-  //             ));
-  //             return;
-  //         }
+          // 2. Obtener los datos de la actividad del Formulario N° 4
+          $datos_form4 = $this->model_producto->get_producto_id($prod_id);
+          if (empty($datos_form4)) {
+              echo json_encode(array(
+                  'respuesta' => 'error',
+                  'mensaje'   => 'No se encontró la actividad del Formulario N° 4 seleccionada.'
+              ));
+              return;
+          }
 
-  //         $cod_act  = !empty($datos_form4) ? $datos_form4[0]['prod_cod'] : '';
-  //         $desc_act = !empty($datos_form4) ? $datos_form4[0]['prod_producto'] : 'ACTIVIDAD SELECCIONADA';
+          // 3. Obtener los requerimientos / insumos alineados al Form. 4
+          $lista_insumos = $this->model_certificacion->lista_requerimientos_form4($prod_id);
 
-  //         // 1. FICHA FORMAL DE DATOS DEL CITE Y ACTIVIDAD FORM. 4
-  //         $html = '
-  //         <div class="well" style="background: #ffffff; border: 1px solid #cbd5e1; border-top: 4px solid #1c7368; border-radius: 5px; box-shadow: 0 2px 6px rgba(0,0,0,0.06);">
+          if (empty($lista_insumos)) {
+              echo json_encode(array(
+                  'respuesta' => 'error',
+                  'mensaje'   => 'Esta actividad no cuenta con requerimientos o saldos disponibles para certificar en la gestión ' . $this->gestion . '.'
+              ));
+              return;
+          }
+
+          $cod_act  = $datos_form4[0]['prod_cod'];
+          $desc_act = $datos_form4[0]['prod_producto'];
+          $unidad_responsable = $datos_form4[0]['prod_unidades'];
+
+          $meses_cortos = array(
+              1 => 'ENE', 2 => 'FEB', 3 => 'MAR', 4 => 'ABR', 
+              5 => 'MAY', 6 => 'JUN', 7 => 'JUL', 8 => 'AGO', 
+              9 => 'SEP', 10 => 'OCT', 11 => 'NOV', 12 => 'DIC'
+          );
+
+          // 4. Armar Ficha Formal de Datos Validados + Barra de Acciones + Tabla de Ítems
+          $html = '
+          <div class="well" style="background: #ffffff; border: 1px solid #cbd5e1; border-top: 4px solid #1c7368; border-radius: 4px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);">
               
-  //             <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 12px 15px; margin-bottom: 15px;">
-  //                 <div style="font-size: 12px; font-weight: bold; color: #1e3a8a; text-transform: uppercase; border-bottom: 1px solid #cbd5e1; padding-bottom: 6px; margin-bottom: 10px;">
-  //                     <i class="fa fa-shield"></i> Datos Validados de Solicitud de Certificación POA — Gestión ' . $this->gestion . '
-  //                 </div>
-  //                 <table style="width: 100%; font-size: 11.5px; border-collapse: collapse;">
-  //                     <tr>
-  //                         <td style="width: 15%; padding: 4px 0; color: #64748b; font-weight: bold;">NRO. NOTA CITE:</td>
-  //                         <td style="width: 35%; padding: 4px 0; color: #0f172a; font-weight: bold;"><span class="label label-primary" style="font-size: 11px; padding: 3px 8px;">' . htmlspecialchars($cite_cpoa) . '</span></td>
-  //                         <td style="width: 15%; padding: 4px 0; color: #64748b; font-weight: bold;">FECHA DE CITE:</td>
-  //                         <td style="width: 35%; padding: 4px 0; color: #0f172a; font-weight: bold;"><i class="fa fa-calendar-check-o" style="color:#16a34a;"></i> ' . htmlspecialchars($cite_fecha) . '</td>
-  //                     </tr>
-  //                     <tr>
-  //                         <td style="padding: 6px 0 2px 0; color: #64748b; font-weight: bold; vertical-align: top;">ACTIVIDAD FORM. 4:</td>
-  //                         <td colspan="3" style="padding: 6px 0 2px 0; color: #1e293b;"><b>[' . htmlspecialchars($cod_act) . ']</b> ' . htmlspecialchars($desc_act) . '</td>
-  //                     </tr>
-  //                 </table>
-  //             </div>
+              <!-- FICHA FORMAL DE CABECERA -->
+              <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 12px 16px; margin-bottom: 15px;">
+                  <div style="font-size: 11.5px; font-weight: bold; color: #1e3a8a; text-transform: uppercase; border-bottom: 1px solid #cbd5e1; padding-bottom: 6px; margin-bottom: 10px;">
+                      <i class="fa fa-shield"></i> Comprobante de Validación de Nota CITE &mdash; Gestión ' . $this->gestion . '
+                  </div>
+                  <table style="width: 100%; font-size: 11.5px; border-collapse: collapse;">
+                      <tr>
+                          <td style="width: 16%; padding: 4px 0; color: #64748b; font-weight: bold;">NRO. NOTA CITE:</td>
+                          <td style="width: 34%; padding: 4px 0;">
+                              <span class="label label-primary" style="font-size: 11px; padding: 3px 8px; background-color: #1e3a8a;">' . htmlspecialchars($cite_cpoa) . '</span>
+                          </td>
+                          <td style="width: 16%; padding: 4px 0; color: #64748b; font-weight: bold;">FECHA DE EMISIÓN:</td>
+                          <td style="width: 34%; padding: 4px 0; color: #0f172a; font-weight: bold;">
+                              <i class="fa fa-calendar-check-o" style="color: #15803d;"></i> ' . htmlspecialchars($cite_fecha) . '
+                          </td>
+                      </tr>
+                      <tr>
+                          <td style="padding: 6px 0 2px 0; color: #64748b; font-weight: bold; vertical-align: top;">ACTIVIDAD FORM. 4:</td>
+                          <td colspan="3" style="padding: 6px 0 2px 0; color: #1e293b;">
+                              <b>[' . htmlspecialchars($cod_act) . ']</b> ' . htmlspecialchars($desc_act) . '
+                          </td>
+                      </tr>
+                      <tr>
+                          <td style="padding: 6px 0 2px 0; color: #64748b; font-weight: bold; vertical-align: top;">UNIDAD RESPONSABLE:</td>
+                          <td colspan="3" style="padding: 6px 0 2px 0; color: #1e293b;">
+                              ' . htmlspecialchars($unidad_responsable) . '
+                          </td>
+                      </tr>
+                  </table>
+              </div>
 
-  //             <!-- 2. BARRA SUPERIOR DE SELECCIÓN MASIVA Y CERTIFICACIÓN -->
-  //             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; padding: 8px 12px; background-color: #f0f9ff; border: 1px solid #bae6fd; border-radius: 4px;">
-  //                 <div>
-  //                     <button type="button" id="btn_seleccionar_todo" class="btn btn-default btn-sm" style="font-weight: bold; border-color: #94a3b8;">
-  //                         <i class="fa fa-check-square-o" style="color: #0284c7;"></i> SELECCIONAR TODO
-  //                     </button>
-  //                     <button type="button" id="btn_deseleccionar_todo" class="btn btn-default btn-sm" style="font-weight: bold; border-color: #94a3b8; margin-left: 5px;">
-  //                         <i class="fa fa-square-o" style="color: #64748b;"></i> DESELECCIONAR TODO
-  //                     </button>
-  //                 </div>
+              <!-- BARRA SUPERIOR DE SELECCIÓN MASIVA Y CERTIFICACIÓN -->
+              <!-- BARRA SUPERIOR DE SELECCIÓN MASIVA, BUSCADOR Y CERTIFICACIÓN -->
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; padding: 9px 14px; background-color: #f0f9ff; border: 1px solid #bae6fd; border-radius: 4px;">
+                  
+                  <!-- Botones Seleccionar / Deseleccionar -->
+                  <div>
+                      <button type="button" id="btn_seleccionar_todo" class="btn btn-default btn-sm" style="font-weight: 600; border-color: #94a3b8; background: #ffffff;">
+                          <i class="fa fa-check-square-o" style="color: #0284c7;"></i> SELECCIONAR TODO
+                      </button>
+                      <button type="button" id="btn_deseleccionar_todo" class="btn btn-default btn-sm" style="font-weight: 600; border-color: #94a3b8; background: #ffffff; margin-left: 5px;">
+                          <i class="fa fa-square-o" style="color: #64748b;"></i> DESELECCIONAR TODO
+                      </button>
+                  </div>
 
-  //                 <div style="font-size: 12px; color: #1e3a8a;">
-  //                     Ítems Seleccionados: <b id="lbl_contador_seleccionados" style="font-size: 14px;">0</b> &nbsp;&nbsp;|&nbsp;&nbsp;
-  //                     Monto Total a Certificar: <b id="lbl_monto_seleccionado" style="color: #15803d; font-size: 14px;">0.00 Bs.</b>
-  //                 </div>
+                  <!-- Buscador Instantáneo -->
+                  <div style="min-width: 250px; flex-grow: 1; max-width: 340px;">
+                      <div class="input-group input-group-sm">
+                          <span class="input-group-addon" style="background-color: #ffffff; border-color: #94a3b8; color: #1e3a8a;">
+                              <i class="fa fa-search"></i>
+                          </span>
+                          <input type="text" id="buscador_items_cert" class="form-control" placeholder="Buscar por partida, detalle o mes..." style="border-color: #94a3b8;">
+                          <span class="input-group-btn">
+                              <button type="button" id="btn_limpiar_busqueda" class="btn btn-default" title="Limpiar filtro" style="border-color: #94a3b8;">
+                                  <i class="fa fa-times" style="color: #64748b;"></i>
+                              </button>
+                          </span>
+                      </div>
+                  </div>
 
-  //                 <div>
-  //                     <button type="button" id="btn_certificar_seleccionados" class="btn btn-success btn-sm" style="background-color: #15803d; border: none; font-weight: bold; padding: 7px 16px;">
-  //                         <i class="fa fa-certificate"></i> CERTIFICAR ÍTEMS SELECCIONADOS
-  //                     </button>
-  //                 </div>
-  //             </div>
+                  <!-- Contador y Monto -->
+                  <div style="font-size: 12px; color: #1e3a8a;">
+                      Ítems Seleccionados: <b id="lbl_contador_seleccionados" style="font-size: 14px;">0</b> &nbsp;&nbsp;|&nbsp;&nbsp;
+                      Monto Total: <b id="lbl_monto_seleccionado" style="color: #15803d; font-size: 14px;">0.00 Bs.</b>
+                  </div>
 
-  //             <!-- 3. TABLA DE REQUERIMIENTOS ALINEADOS -->
-  //             <div class="table-responsive">
-  //                 <table class="table table-bordered table-hover" style="width: 100%; font-size: 11px;">
-  //                     <thead>
-  //                         <tr style="background-color: #1e3a8a; color: #ffffff;">
-  //                             <th style="width: 4%; text-align: center;">SEL.</th>
-  //                             <th style="width: 4%; text-align: center;">#</th>
-  //                             <th style="width: 8%; text-align: center;">PARTIDA</th>
-  //                             <th style="width: 42%; text-align: left;">DETALLE DEL REQUERIMIENTO / INSUMO</th>
-  //                             <th style="width: 10%; text-align: center;">UNIDAD</th>
-  //                             <th style="width: 8%; text-align: right;">CANTIDAD</th>
-  //                             <th style="width: 12%; text-align: right;">PRECIO UNIT.</th>
-  //                             <th style="width: 12%; text-align: right;">SALDO DISP. (Bs.)</th>
-  //                         </tr>
-  //                     </thead>
-  //                     <tbody>';
+                  <!-- Botón Certificar -->
+                  <div>
+                      <button type="button" id="btn_certificar_seleccionados" class="btn btn-success btn-sm" style="background-color: #15803d; border: none; font-weight: bold; padding: 7px 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
+                          <i class="fa fa-certificate"></i> CERTIFICAR ÍTEMS SELECCIONADOS
+                      </button>
+                  </div>
+              </div>
 
-  //         $nro = 0;
-  //         foreach ($lista_insumos as $row) {
-  //             $nro++;
-  //             $saldo = floatval($row['ins_costo_total']);
-  //             $html .= '
-  //                         <tr>
-  //                             <td style="text-align: center; vertical-align: middle;">
-  //                                 <input type="checkbox" class="chk_item_cert" value="' . $row['ins_id'] . '" data-monto="' . $saldo . '" style="width: 16px; height: 16px; cursor: pointer;">
-  //                             </td>
-  //                             <td style="text-align: center; vertical-align: middle;">' . $nro . '</td>
-  //                             <td style="text-align: center; vertical-align: middle; font-weight: bold; color: #1e3a8a;">' . $row['par_codigo'] . '</td>
-  //                             <td style="vertical-align: middle;">' . htmlspecialchars($row['ins_detalle']) . '</td>
-  //                             <td style="text-align: center; vertical-align: middle;">' . htmlspecialchars($row['ins_unidad_medida']) . '</td>
-  //                             <td style="text-align: right; vertical-align: middle;">' . number_format($row['ins_cant_requerida'], 2) . '</td>
-  //                             <td style="text-align: right; vertical-align: middle;">' . number_format($row['ins_costo_unitario'], 2) . '</td>
-  //                             <td style="text-align: right; vertical-align: middle; font-weight: bold; color: #16a34a;">' . number_format($saldo, 2) . '</td>
-  //                         </tr>';
-  //         }
+              <!-- TABLA DE REQUERIMIENTOS (Con id="tabla_items_certificacion") -->
+              <div class="table-responsive">
+                  <table id="tabla_items_certificacion" class="table table-bordered table-hover" style="width: 100%; font-size: 11px; border-collapse: collapse;">
+                      <thead>
+                          <tr style="background-color: #1e3a8a; color: #000000; height: 34px; text-transform: uppercase; font-size: 9.5px;">
+                              <th style="width: 3.5%; text-align: center; vertical-align: middle;">SEL.</th>
+                              <th style="width: 3.5%; text-align: center; vertical-align: middle;">#</th>
+                              <th style="width: 7%; text-align: center; vertical-align: middle;">PARTIDA</th>
+                              <th style="width: 20%; text-align: center; vertical-align: middle; padding-left: 8px;">DETALLE DEL REQUERIMIENTO</th>
+                              <th style="width: 8%; text-align: center; vertical-align: middle;">UNIDAD MEDIDA</th>
+                              <th style="width: 7%; text-align: center; vertical-align: middle;">CANTIDAD</th>
+                              <th style="width: 9%; text-align: center; vertical-align: middle;">PRECIO UNIT.</th>
+                              <th style="width: 10%; text-align: center; vertical-align: middle;">TOTAL PROG.</th>
+                              <th style="width: 10%; text-align: center; vertical-align: middle;">CERTIFICADO</th>
+                              <th style="width: 10%; text-align: center; vertical-align: middle;">SALDO DISPONIBLE</th>
+                              <th style="width: 20%; text-align: center; vertical-align: middle;">OBSERVACIÓN</th>
+                          </tr>
+                      </thead>
+                      <tbody>';
 
-  //         $html .= '
-  //                     </tbody>
-  //                 </table>
-  //             </div>
-  //         </div>';
+          $nro = 0;
+          $sum_total = 0; $sum_cert = 0; $sum_saldo = 0;
 
-  //         echo json_encode(array(
-  //             'respuesta'   => 'correcto',
-  //             'tabla_items' => $html
-  //         ));
-  //     } else {
-  //         show_404();
-  //     }
-  // }
+          foreach ($lista_insumos as $row) {
+              $nro++;
+              $total_prog = floatval($row['ins_costo_total']);
+              $certif     = floatval($row['ins_monto_certificado']);
+              $saldo      = isset($row['saldo_disponible']) ? floatval($row['saldo_disponible']) : ($total_prog - $certif);
+
+              $sum_total += $total_prog;
+              $sum_cert  += $certif;
+              $sum_saldo += $saldo;
+
+              // Etiquetas de meses programados (> 0)
+              $badges_meses = '<div class="contenedor-meses-item" style="margin-top: 5px; display: flex; flex-wrap: wrap; gap: 4px;">';
+
+                for ($m = 1; $m <= 12; $m++) {
+                    $monto_m = isset($row['mes_' . $m]) ? floatval($row['mes_' . $m]) : 0;
+                    
+                    // Si tu consulta también trae lo ya certificado por mes (ej. cert_mes_1), puedes verificar si ya está agotado:
+                    // $ya_certificado_m = isset($row['cert_mes_' . $m]) ? floatval($row['cert_mes_' . $m]) : 0;
+                    // $saldo_m = $monto_m - $ya_certificado_m;
+
+                    if ($monto_m > 0) {
+                        $badges_meses .= '
+                        <label class="badge-mes-selectable" title="' . $meses_cortos[$m] . ': ' . number_format($monto_m, 2) . ' Bs." 
+                               style="display: inline-flex; align-items: center; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; font-size: 9px; font-weight: bold; padding: 2px 6px; border-radius: 4px; cursor: pointer; margin: 0; user-select: none;">
+                            <input type="checkbox" class="chk_mes_cert" 
+                                   data-ins-id="' . $row['ins_id'] . '" 
+                                   data-mes="' . $m . '" 
+                                   data-monto="' . $monto_m . '" 
+                                   style="margin: 0 4px 0 0; width: 12px; height: 12px; cursor: pointer;">
+                            <span>' . $meses_cortos[$m] . ' <small style="font-weight:normal;">(' . number_format($monto_m, 0) . ')</small></span>
+                        </label>';
+                    }
+                }
+                $badges_meses .= '</div>';
+
+              $sin_saldo    = ($saldo <= 0);
+              $disabled_chk = $sin_saldo ? 'disabled' : '';
+              $bg_fila      = $sin_saldo ? 'background-color: #fef2f2; color: #94a3b8;' : '';
+
+              $html .= '
+                          <tr style="' . $bg_fila . '">
+                              <td style="text-align: center; vertical-align: middle;">
+                                  <input type="checkbox" class="chk_item_cert" value="' . $row['ins_id'] . '" data-monto="' . $saldo . '" ' . $disabled_chk . ' style="width: 16px; height: 16px; cursor: pointer;">
+                              </td>
+                              <td style="text-align: center; vertical-align: middle; font-weight: bold;">' . $nro . '</td>
+                              <td style="text-align: center; vertical-align: middle; font-weight: bold; color: #1e3a8a; font-size:15px;">' . htmlspecialchars($row['par_codigo']) . '</td>
+                              <td style="vertical-align: middle; padding: 6px 8px;">
+                                  <div>' . htmlspecialchars($row['ins_detalle']) . '</div>
+                                  <div style="margin-top: 3px;">' . $badges_meses . '</div>
+                              </td>
+                                                          <td style="text-align: center; vertical-align: middle;">' . htmlspecialchars($row['ins_unidad_medida']) . '</td>
+                              <td style="text-align: right; vertical-align: middle;">' . number_format(floatval($row['ins_cant_requerida']), 2) . '</td>
+                              <td style="text-align: right; vertical-align: middle;">' . number_format(floatval($row['ins_costo_unitario']), 2) . '</td>
+                              <td style="text-align: right; vertical-align: middle; font-weight: bold; color: #334155;">' . number_format($total_prog, 2) . '</td>
+                              <td style="text-align: right; vertical-align: middle; color: #d97706;">' . number_format($certif, 2) . '</td>
+                              <td style="text-align: right; vertical-align: middle; font-weight: bold; background-color: ' . ($sin_saldo ? '#fee2e2' : '#f0fdf4') . '; color: ' . ($sin_saldo ? '#dc2626' : '#15803d') . ';">
+                                  ' . number_format($saldo, 2) . '
+                              </td>
+                              <td style="text-align:left;">
+                                '.$row['ins_observacion'].'
+                              </td>
+                          </tr>';
+          }
+
+          $html .= '
+                      </tbody>
+                      <tfoot>
+                          <tr style="background-color: #f1f5f9; font-weight: bold; border-top: 2px solid #cbd5e1;">
+                              <td colspan="7" style="text-align: right; padding: 7px 10px; color: #1e3a8a;">TOTALES PRESUPUESTARIOS (Bs.):</td>
+                              <td style="text-align: right; padding: 7px 6px; color: #0f172a;">' . number_format($sum_total, 2) . '</td>
+                              <td style="text-align: right; padding: 7px 6px; color: #d97706;">' . number_format($sum_cert, 2) . '</td>
+                              <td style="text-align: right; padding: 7px 6px; color: #15803d; font-size: 11.5px;">' . number_format($sum_saldo, 2) . '</td>
+                              <td></td>
+                          </tr>
+                      </tfoot>
+                  </table>
+              </div>
+          </div>';
+
+          echo json_encode(array(
+              'respuesta'   => 'correcto',
+              'tabla_items' => $html
+          ));
+      } else {
+          show_404();
+      }
+  }
+
+
+
+
+  //// Guardar Items Certificados 2027
+  public function guardar_certificacion_items() {
+      if (!$this->input->is_ajax_request() || !$this->input->post()) {
+          show_404();
+          return;
+      }
+
+      $prod_id     = intval($this->input->post('prod_id'));
+      $cite_cpoa   = strtoupper(trim($this->security->xss_clean($this->input->post('cite_cpoa'))));
+      $cite_fecha  = trim($this->security->xss_clean($this->input->post('cite_fecha')));
+      $items       = json_decode($this->input->post('detalle_certificacion'), true);
+      
+      $jef_id = 0;
+      if ($this->dep_id == 10) { // Oficina Nacional
+          $jefatura = $this->model_funcionario->get_jefe_DNP();
+          $jef_id   = !empty($jefatura) ? intval($jefatura[0]['jef_id']) : 0;
+      }
+
+      // 1. Validaciones iniciales
+      if ($prod_id <= 0 || empty($cite_cpoa) || empty($cite_fecha) || empty($items) || !is_array($items)) {
+          echo json_encode(array(
+              'respuesta' => 'error',
+              'mensaje'   => 'Datos incompletos o ningún requerimiento/mes seleccionado.'
+          ));
+          return;
+      }
+
+      // 2. Validar Form. 4 y Unidad Responsable
+      $datos_form4 = $this->model_producto->get_producto_id($prod_id);
+      if (empty($datos_form4)) {
+          echo json_encode(array('respuesta' => 'error', 'mensaje' => 'Actividad del Formulario N° 4 no encontrada.'));
+          return;
+      }
+
+      $com_id             = intval($datos_form4[0]['com_id']);
+      $unidad_responsable = $this->model_componente->get_componente($com_id, $this->gestion);
+      if (empty($unidad_responsable)) {
+          echo json_encode(array('respuesta' => 'error', 'mensaje' => 'Unidad Responsable no encontrada.'));
+          return;
+      }
+
+      $proy_id = intval($unidad_responsable[0]['proy_id']);
+      $aper_id = isset($unidad_responsable[0]['aper_id']) ? intval($unidad_responsable[0]['aper_id']) : 0;
+
+      // 3. Evitar duplicidad de CITE en la misma actividad
+      // $existe_cite = $this->db->select('cpoa_id')
+      //     ->where('prod_id', $prod_id)
+      //     ->where('cpoa_cite', $cite_cpoa)
+      //     ->where('cpoa_gestion', intval($this->gestion))
+      //     ->where('cpoa_estado !=', 3)
+      //     ->get('public.certificacionpoa')
+      //     ->row_array();
+
+      // if (!empty($existe_cite)) {
+      //     echo json_encode(array(
+      //         'respuesta' => 'error',
+      //         'mensaje'   => 'La Nota CITE "' . $cite_cpoa . '" ya fue registrada anteriormente en esta actividad.'
+      //     ));
+      //     return;
+      // }
+
+      // 4. Mapear selección [ins_id => [mes1, mes2...]]
+      $mapa_seleccion = array();
+      foreach ($items as $item) {
+          $ins_id = intval($item['ins_id']);
+          if ($ins_id > 0 && !empty($item['meses']) && is_array($item['meses'])) {
+              $meses_limpios = array_filter(array_unique(array_map('intval', $item['meses'])), function($m) {
+                  return $m >= 1 && $m <= 12;
+              });
+              if (!empty($meses_limpios)) {
+                  $mapa_seleccion[$ins_id] = $meses_limpios;
+              }
+          }
+      }
+
+      if (empty($mapa_seleccion)) {
+          echo json_encode(array('respuesta' => 'error', 'mensaje' => 'No se detectaron meses válidos para certificar.'));
+          return;
+      }
+
+      // 5. Consultar en lote meses disponibles (estado_cert = 0) junto con los datos de public.insumos
+      $registros_bd = $this->db->select('t.tins_id, t.ins_id, t.mes_id, t.ipm_fis, i.ins_detalle, i.ins_cant_requerida, i.ins_costo_unitario, i.ins_costo_total')
+          ->from('public.temporalidad_prog_insumo t')
+          ->join('public.insumos i', 'i.ins_id = t.ins_id', 'inner')
+          ->where_in('t.ins_id', array_keys($mapa_seleccion))
+          ->where('t.g_id', intval($this->gestion))
+          ->where('COALESCE(t.estado_cert, 0) =', 0)
+          ->where('t.ipm_fis >', 0)
+          ->get()
+          ->result_array();
+
+      $tins_a_certificar = array();
+      $resumen_insumos   = array();
+
+      foreach ($registros_bd as $reg) {
+          $ins_id  = intval($reg['ins_id']);
+          $mes_id  = intval($reg['mes_id']);
+          $tins_id = intval($reg['tins_id']);
+          $monto   = floatval($reg['ipm_fis']);
+
+          if (isset($mapa_seleccion[$ins_id]) && in_array($mes_id, $mapa_seleccion[$ins_id])) {
+              $tins_a_certificar[] = $tins_id;
+
+              if (!isset($resumen_insumos[$ins_id])) {
+                  $resumen_insumos[$ins_id] = array(
+                      'detalle'         => $reg['ins_detalle'],
+                      'precio_unitario' => floatval($reg['ins_costo_unitario']),
+                      'cant_requerida'  => floatval($reg['ins_cant_requerida']),
+                      'costo_total'     => floatval($reg['ins_costo_total']),
+                      'monto_cert'      => 0,
+                      'tins_ids'        => array() // <-- CORREGIDO: Inicializado para enlazar en cert_temporalidad_prog_insumo
+                  );
+              }
+              $resumen_insumos[$ins_id]['monto_cert'] += $monto;
+              $resumen_insumos[$ins_id]['tins_ids'][]  = $tins_id; // <-- CORREGIDO: Guarda cada tins_id del ítem
+          }
+      }
+
+      if (empty($tins_a_certificar) || empty($resumen_insumos)) {
+          echo json_encode(array(
+              'respuesta' => 'error',
+              'mensaje'   => 'Los meses seleccionados ya fueron certificados previamente o no tienen saldo disponible.'
+          ));
+          return;
+      }
+
+      // 6. Formatear fechas
+      $f_parts   = explode('/', $cite_fecha);
+      $fecha_sql = (count($f_parts) == 3) ? $f_parts[2] . '-' . $f_parts[1] . '-' . $f_parts[0] . ' 00:00:00' : date('Y-m-d H:i:s');
+      $ahora_sql = date('Y-m-d H:i:s');
+
+      // 7. Iniciar Transacción Atómica
+      $this->db->trans_start();
+
+      // A. Insertar cabecera en public.certificacionpoa (estado 0 para que _generar_codigo_interno lo procese)
+      $data_cabecera = array(
+          'proy_id'               => $proy_id,
+          'aper_id'               => $aper_id,
+          'com_id'                => $com_id,
+          'prod_id'               => $prod_id,
+          'cpoa_fecha'            => $ahora_sql,
+          'cpoa_solicitado_fecha' => $ahora_sql,
+          'cpoa_gestion'          => intval($this->gestion),
+          'cpoa_estado'           => 0,
+          'fun_id'                => intval($this->fun_id),
+          'cpoa_cite'             => $cite_cpoa,
+          'jef_id'                => $jef_id,
+          'cite_fecha'            => $fecha_sql,
+          'sol_id'                => null
+      );
+      $this->db->insert('public.certificacionpoa', $data_cabecera);
+      $cpoa_id = $this->db->insert_id();
+
+      // B. Insertar cada ítem en certificacionpoadetalle y preparar enlace con cert_temporalidad_prog_insumo
+      $lote_enlace_temporalidad = array();
+
+      foreach ($resumen_insumos as $ins_id => $info) {
+          $monto_cert = round($info['monto_cert'], 2);
+          $p_unit     = $info['precio_unitario'];
+          $cant_cert  = ($p_unit > 0) ? round($monto_cert / $p_unit, 2) : $info['cant_requerida'];
+
+          // 1. Insertar detalle y capturar su cpoad_id generado
+          $this->db->insert('public.certificacionpoadetalle', array(
+              'cpoa_id'                  => $cpoa_id,
+              'ins_id'                   => $ins_id,
+              'cpoad_detalle'            => $info['detalle'],
+              'cpoad_cantidad'           => $cant_cert,
+              'cpoad_precio_referencial' => $p_unit,
+              'cpoad_precio_total'       => $monto_cert,
+              'cpoad_estado'             => 1,
+              'fun_id'                   => intval($this->fun_id)
+          ));
+          $cpoad_id = $this->db->insert_id();
+
+          // 2. Preparar enlace (cpoad_id, tins_id) para public.cert_temporalidad_prog_insumo
+          foreach ($info['tins_ids'] as $tins_id) {
+              $lote_enlace_temporalidad[] = array(
+                  'cpoad_id' => $cpoad_id,
+                  'tins_id'  => $tins_id
+              );
+          }
+
+          // 3. Actualizar acumulados en public.insumos
+          $this->db->set('ins_monto_certificado', 'COALESCE(ins_monto_certificado, 0) + ' . $monto_cert, false);
+          $this->db->set('ins_cant_certificada', 'COALESCE(ins_cant_certificada, 0) + ' . $cant_cert, false);
+          $this->db->set('ins_cpoa', 1);
+          $this->db->where('ins_id', $ins_id);
+          $this->db->update('public.insumos');
+      }
+
+      // C. Inserción masiva en cert_temporalidad_prog_insumo
+      if (!empty($lote_enlace_temporalidad)) {
+          $this->db->insert_batch('public.cert_temporalidad_prog_insumo', $lote_enlace_temporalidad);
+      }
+
+      // D. Marcar estado_cert = 1 en temporalidad_prog_insumo
+      $this->db->where_in('tins_id', $tins_a_certificar);
+      $this->db->update('public.temporalidad_prog_insumo', array('estado_cert' => 1));
+
+      // E. Generar código oficial cpoa_codigo y actualizar conf_modificaciones_distrital
+      $codigo_generado = $this->_generar_codigo_interno($cpoa_id);
+      if ($codigo_generado === false) {
+          $this->db->trans_rollback();
+          echo json_encode(array(
+              'respuesta' => 'error',
+              'mensaje'   => 'No se pudo generar el código correlativo distrital. Operación cancelada.'
+          ));
+          return;
+      }
+
+      $this->db->trans_complete();
+
+      // 8. Respuesta final
+      if ($this->db->trans_status() === FALSE) {
+          echo json_encode(array(
+              'respuesta' => 'error',
+              'mensaje'   => 'Error al registrar la certificación en la base de datos. Se revirtieron los cambios.'
+          ));
+      } else {
+          echo json_encode(array(
+              'respuesta'   => 'correcto',
+              'cpoa_id'     => $cpoa_id,
+              'cpoa_codigo' => $codigo_generado,
+              'url_pdf'     => site_url('ejecucion/ccertificacion_poa/reporte_certificacion_poa/' . $cpoa_id)
+          ));
+      }
+  }
 
 
 
@@ -310,10 +662,435 @@ class Ccertificacion_poa extends CI_Controller {
 
 
 
+  //// Genera codigo de Certificacion POA 2027
+  private function _generar_codigo_interno($cpoa_id) {
+    $get_cpoa = $this->model_certificacion->get_datos_certificacion_poa($cpoa_id);
+    if (empty($get_cpoa) || intval($get_cpoa[0]['cpoa_estado']) !== 0) {
+        return false;
+    }
+
+    $dist_id     = $get_cpoa[0]['dist_id'];
+    $verificando = $this->model_modrequerimiento->verif_modificaciones_distrital($dist_id);
+    if (empty($verificando)) {
+        return false;
+    }
+
+    $nro_cpoa  = intval($verificando[0]['cert_poa']) + 2;
+    $separador = ($this->gestion > 2026) ? '/' : '.';
+    $prefijo   = 'DNP.' . $get_cpoa[0]['adm'] . $separador . $get_cpoa[0]['abrev'];
+
+    // Garantizar que el código sea 100% único (si ya existe, avanza al siguiente número)
+    $codigo = $prefijo . str_pad($nro_cpoa, 4, '0', STR_PAD_LEFT);
+    while (count($this->model_certificacion->get_codigo_certpoa($codigo)) > 0) {
+        $nro_cpoa++;
+        $codigo = $prefijo . str_pad($nro_cpoa, 4, '0', STR_PAD_LEFT);
+    }
+
+    // 1. Actualizar cabecera de certificación (cpoa_codigo y estado = 1)
+    $this->db->where('cpoa_id', $cpoa_id);
+    $this->db->update('public.certificacionpoa', array(
+        'cpoa_codigo' => $codigo,
+        'cpoa_estado' => 1,
+        'fun_id'      => intval($get_cpoa[0]['fun_id'])
+    ));
+
+    // 2. Actualizar correlativo en conf_modificaciones_distrital
+    $this->db->where('mod_id', intval($verificando[0]['mod_id']));
+    $this->db->update('public.conf_modificaciones_distrital', array(
+        'cert_poa' => $nro_cpoa
+    ));
+
+    return $codigo;
+  }
+
+
+  //// Ver Reporte Certificacion POA 2027
+  public function reporte_certificacion_poa($cpoa_id = 0) {
+      $cpoa_id = intval($cpoa_id);
+      if ($cpoa_id <= 0) {
+          $this->session->set_flashdata('danger', 'IDENTIFICADOR DE CERTIFICACIÓN POA NO VÁLIDO.');
+          redirect('ejec/menu_cpoa');
+          return;
+      }
+
+      $certificacion = $this->model_certificacion->get_datos_certificacion_poa($cpoa_id);
+
+      if (!empty($certificacion)) {
+          $cert        = $certificacion[0];
+          $codigo_cpoa = !empty($cert['cpoa_codigo']) ? $cert['cpoa_codigo'] : 'S/C';
+          $cite_cpoa   = !empty($cert['cpoa_cite']) ? $cert['cpoa_cite'] : 'S/N';
+          $estado_cpoa = intval($cert['cpoa_estado']);
+
+          $data['menu']   = $this->certificacionpoa->menu(4);
+          $data['titulo'] = '
+              <h1 style="margin: 0; font-size: 18px; color: #1e3a8a;">
+                  <b>RESPONSABLE : ' . strtoupper($this->session->userdata('funcionario')) . '</b> 
+                  <small style="color: #64748b;">&rarr; ' . $this->certificacionpoa->tp_resp() . '</small>
+              </h1>';
+
+          // Botón de Reversión visible solo si la certificación está Aprobada (estado 2) o Solicitada (estado 1)
+          $btn_reversion = '';
+          if (in_array($estado_cpoa, array(1, 2))) {
+              $btn_reversion = '
+              <a class="btn btn-warning btn-sm" href="' . site_url('cert/ajustar_cpoa_rev/' . $cpoa_id) . '" title="Ajustar Certificación POA por Reversión" style="font-weight: bold;">
+                  <i class="fa fa-history"></i> AJUSTAR POR REVERSIÓN
+              </a>';
+          }
+
+          // Tarjeta de resumen superior + Visor PDF responsivo
+          $url_pdf = site_url('cert/rep_cert_poa/' . $cpoa_id);
+
+          // Dentro de reporte_certificacion_poa($cpoa_id):
+          $fecha_cite_actual = !empty($cert['cite_fecha']) ? date('d/m/Y', strtotime($cert['cite_fecha'])) : date('d/m/Y');
+
+          $data['cuerpo'] = '
+          <input type="hidden" id="base_url_cert" value="' . base_url() . '">
+          <div style="background: #ffffff; border: 1px solid #cbd5e1; border-top: 4px solid #1e3a8a; border-radius: 5px; padding: 12px 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.06);">
+              
+              <!-- BARRA SUPERIOR DE INFORMACIÓN Y ACCIONES -->
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0;">
+                  <div style="font-size: 12.5px; color: #1e293b;">
+                      <span class="label label-success" style="font-size: 11px; padding: 4px 8px; background-color: #15803d;">
+                          <i class="fa fa-check-circle"></i> CÓDIGO: ' . htmlspecialchars($codigo_cpoa) . '
+                      </span>
+                      <span style="margin-left: 12px; color: #475569;">
+                          <b>NOTA CITE:</b> <span id="lbl_cite_actual">' . htmlspecialchars($cite_cpoa) . '</span>
+                      </span>
+                  </div>
+
+                  <div>
+                      <button type="button" class="btn btn-warning btn-sm" data-toggle="modal" data-target="#modal_modificar_cpoa" style="font-weight: bold; color: #ffffff; background-color: #d97706; border-color: #d97706;">
+                          <i class="fa fa-edit"></i> MODIFICAR / ANULAR CERTIFICACIÓN
+                      </button>
+                      <a class="btn btn-primary btn-sm" href="' . site_url('cert/form_items/' . intval($cert['prod_id'])) . '" title="Registrar Nueva Certificación en esta Actividad" style="background-color: #1c7368; border-color: #1c7368; font-weight: bold;">
+                          <i class="fa fa-plus-circle"></i> NUEVA CERTIFICACIÓN
+                      </a>
+                      ' . $btn_reversion . '
+                      <a href="' . $url_pdf . '" target="_blank" class="btn btn-info btn-sm" style="font-weight: bold;">
+                          <i class="fa fa-external-link"></i> ABRIR PDF EN PESTAÑA NUEVA
+                      </a>
+                      <a class="btn btn-default btn-sm" href="' . site_url('ejec/menu_cpoa') . '" title="Volver al Menú Principal" style="font-weight: bold;">
+                          <i class="fa fa-arrow-left"></i> SALIR
+                      </a>
+                  </div>
+              </div>
+
+              <!-- CONTENEDOR DINÁMICO DONDE SE DESPLIEGA EL LISTADO DE ÍTEMS AL EDITAR -->
+              <div id="contenedor_edicion_cpoa" style="display: none; margin-bottom: 15px;"></div>
+
+              <!-- VISOR PDF -->
+              <div id="contenedor_visor_pdf">
+                  <iframe id="ipdf" src="' . $url_pdf . '" style="width: 100%; height: calc(100vh - 220px); min-height: 680px; border: 1px solid #cbd5e1; border-radius: 4px;" frameborder="0"></iframe>
+              </div>
+          </div>
+
+          <!-- MODAL DE EDICIÓN O ANULACIÓN DE CERTIFICACIÓN POA -->
+            <div class="modal fade" id="modal_modificar_cpoa" tabindex="-1" role="dialog" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+                <div class="modal-dialog" role="document">
+                  <div class="modal-content" style="border-top: 4px solid #d97706; border-radius: 5px;">
+                      <div class="modal-header" style="background-color: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 12px 18px;">
+                          <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                          <h4 class="modal-title" style="font-weight: bold; color: #1e3a8a; font-size: 14px;">
+                              <i class="fa fa-file-text-o"></i> MODIFICACIÓN O ANULACIÓN DE CERTIFICACIÓN POA (' . htmlspecialchars($codigo_cpoa) . ')
+                          </h4>
+                      </div>
+                      <div class="modal-body" style="padding: 16px 20px;">
+                          <form id="form_modal_edicion_cpoa">
+                              <input type="hidden" id="edit_cpoa_id" value="' . $cpoa_id . '">
+                              <input type="hidden" id="edit_prod_id" value="' . intval($cert['prod_id']) . '">
+
+                              <!-- Tipo de Operación -->
+                              <div class="form-group" style="margin-bottom: 12px;">
+                                  <label style="font-size: 11px; font-weight: bold; color: #1e293b; text-transform: uppercase;">Tipo de Operación <span style="color:red;">*</span></label>
+                                  <select id="edit_tipo_accion" class="form-control input-sm" style="font-weight: bold; color: #1e3a8a;">
+                                      <option value="1">MODIFICAR DATOS / ÍTEMS Y MESES CERTIFICADOS</option>
+                                      <option value="2">ANULAR COMPLETAMENTE LA CERTIFICACIÓN POA</option>
+                                  </select>
+                              </div>
+
+                              <div class="row">
+                                  <div class="col-xs-12 col-sm-7">
+                                      <div class="form-group" style="margin-bottom: 12px;">
+                                          <label style="font-size: 11px; font-weight: bold; color: #1e293b; text-transform: uppercase;">Nro. Nota CITE de Solicitud <span style="color:red;">*</span></label>
+                                          <input type="text" id="edit_cite_cpoa" class="form-control input-sm" maxlength="30" value="' . htmlspecialchars($cite_cpoa) . '" style="text-transform: uppercase; font-weight: bold;">
+                                      </div>
+                                  </div>
+                                  <div class="col-xs-12 col-sm-5">
+                                      <div class="form-group" style="margin-bottom: 12px;">
+                                          <label style="font-size: 11px; font-weight: bold; color: #1e293b; text-transform: uppercase;">Fecha CITE <span style="color:red;">*</span></label>
+                                          <input type="text" id="edit_cite_fecha" class="form-control input-sm datepicker" data-dateformat="dd/mm/yy" value="' . $fecha_cite_actual . '" style="font-weight: bold;">
+                                      </div>
+                                  </div>
+                              </div>
+
+                              <div class="form-group" style="margin-bottom: 5px;">
+                                  <label style="font-size: 11px; font-weight: bold; color: #1e293b; text-transform: uppercase;">Justificación Técnica / Administrativa <span style="color:red;">*</span></label>
+                                  <textarea id="edit_justificacion" class="form-control" rows="3" maxlength="1000" placeholder="Describa el motivo de la modificación o anulación de la certificación POA..." style="text-transform: uppercase; font-size: 11.5px;"></textarea>
+                              </div>
+                          </form>
+                      </div>
+                      <div class="modal-footer" style="background-color: #f8fafc; padding: 10px 18px;">
+                          <button type="button" class="btn btn-default btn-sm" data-dismiss="modal" style="font-weight: bold;">CANCELAR</button>
+                          <button type="button" id="btn_procesar_modal_cpoa" class="btn btn-warning btn-sm" style="background-color: #d97706; border: none; font-weight: bold; padding: 6px 15px;">
+                              <i class="fa fa-arrow-right"></i> CONTINUAR Y DESPLEGAR ÍTEMS
+                          </button>
+                      </div>
+                  </div>
+              </div>
+          </div>';
+
+
+          $this->load->view('admin/certificacion_poa/ver_certificado_poa', $data);
+      } else {
+          $this->session->set_flashdata('danger', 'NO SE ENCONTRARON DATOS DE LA CERTIFICACIÓN POA SOLICITADA.');
+          redirect('ejec/menu_cpoa');
+      }
+  }
 
 
 
+    //// Pdf Certificacion POA 2027
+    public function reporte_solicitud_probado_certpoa($cpoa_id){
+        // 1. Ampliación y control de recursos de hardware en el servidor
+        ini_set('memory_limit', '2048M'); 
+        set_time_limit(1800); // 30 minutos de procesamiento máximo institucional
+        $certificacion=$this->model_certificacion->get_datos_certificacion_poa($cpoa_id); /// Datos Certificacion
 
+        // Limpieza preliminar del búfer de salida para proteger el binario del PDF
+        if (ob_get_length()) ob_clean();
+            if(count($certificacion)!=0){
+              if($certificacion[0]['cpoa_ref']==0){ /// Certificacion Normal
+                  $verif_certificacion=true;
+                  $cabecera_cpoa=$this->certificacionpoa->cabecera_certpoa($certificacion,$certificacion[0]['cpoa_codigo']); /// Cabecera Certificacion POA
+                  $items_certificados=$this->certificacionpoa->items_certificados($cpoa_id); /// Lista de items certificados
+                  $pie_certpoa=$this->certificacionpoa->pie_certificacion_poa($certificacion,1); /// Pie Certificacion POA
+                  $pie_report='Certificacion_Poa'.$certificacion[0]['tipo_subactividad'].' '.$certificacion[0]['serv_descripcion'].' '.$certificacion[0]['abrev'];
+                  
+                  $data['lista'] = '
+                        <page orientation="portrait" backtop="115mm" backbottom="60mm" backleft="2.6mm" backright="2.6mm" pagegroup="new">
+              
+                          <page_header>
+                              <br><div class="verde"></div>
+                              '.$cabecera_cpoa.'
+                          </page_header>
+                          
+                       
+                          <page_footer>
+                              <div style="width: 100%; display: block;">
+                              '.$pie_certpoa.'
+                              </div>
+                          </page_footer>
+                              '.$items_certificados.'
+                        </page>';
+
+                    // 1. Capturamos el HTML estructurado de la vista en una variable
+                    $html_reporte = $this->load->view('admin/ejecucion/certpoa_unidad/reporte_solicitud_cpoa', $data, true); 
+                    // 2. Limpieza radical del búfer de CodeIgniter para que Chrome no rechace el PDF
+                    if (ob_get_length()) ob_clean();
+                    // 3. Importación segura del motor conversor usando la ruta física del servidor
+                    require_once(FCPATH . 'assets/html2pdf-4.4.0/html2pdf.class.php');
+                    try {
+                        // Inicializamos en orientación horizontal ('L' de Landscape / Paysage) para que coincida con tu diseño
+                        $html2pdf = new HTML2PDF('L', 'Letter', 'es', true, 'UTF-8', array(0, 0, 0, 0));
+                        $html2pdf->pdf->SetDisplayMode('fullpage');
+                        $html2pdf->writeHTML($html_reporte);
+                        
+                        // 4. Enviamos el flujo binario limpio directo al visor de Chrome
+                        $html2pdf->Output($pie_report. '.pdf', 'I');
+                    }
+                    catch(HTML2PDF_exception $e) {
+                        echo "Error al compilar el reporte: " . $e;
+                    }
+                    exit;
+              }
+              else{ //// Certificado Editado
+                redirect('cert/rep_cert_poa_editado/'.$cpoa_id.''); /// redireccionar al reporte
+              } 
+            }
+            else{
+              echo "Error !!!";
+            }
+    }
+
+
+    //// Anular Certificacion POA
+public function procesar_modificacion_o_anulacion_cpoa() {
+    if (!$this->input->is_ajax_request() || !$this->input->post()) {
+        show_404();
+        return;
+    }
+
+    $cpoa_id       = intval($this->input->post('cpoa_id'));
+    $tipo_accion   = intval($this->input->post('tipo_accion')); // 1 = Modificar (tp_anulado=2), 2 = Anular (tp_anulado=3)
+    $cite          = strtoupper(trim($this->security->xss_clean($this->input->post('cite_cpoa'))));
+    $cite_fecha    = trim($this->security->xss_clean($this->input->post('cite_fecha')));
+    $justificacion = strtoupper(trim($this->security->xss_clean($this->input->post('justificacion'))));
+
+    // 1. Validar datos recibidos
+    if ($cpoa_id <= 0 || empty($cite) || empty($cite_fecha) || strlen($justificacion) < 10) {
+        echo json_encode(array(
+            'respuesta' => 'error',
+            'mensaje'   => 'Datos incompletos. Debe ingresar CITE, fecha y justificación válida.'
+        ));
+        return;
+    }
+
+    // 2. Obtener datos actuales de la Certificación POA e Ítems
+    $cpoa  = $this->model_certificacion->get_datos_certificacion_poa($cpoa_id);
+    $items = $this->model_certificacion->lista_items_certificados($cpoa_id);
+
+    if (empty($cpoa)) {
+        echo json_encode(array('respuesta' => 'error', 'mensaje' => 'No se encontró la Certificación POA.'));
+        return;
+    }
+
+    // Formatear fecha dd/mm/yyyy -> yyyy-mm-dd
+    $f_parts   = explode('/', $cite_fecha);
+    $fecha_sql = (count($f_parts) == 3) ? $f_parts[2] . '-' . $f_parts[1] . '-' . $f_parts[0] . ' 00:00:00' : date('Y-m-d H:i:s');
+
+    // Definir tipo de respaldo según tu lógica original (2 = Modificado, 3 = Eliminado/Anulado)
+    $tp_anulado = ($tipo_accion === 2) ? 3 : 2;
+
+    // 3. Iniciar Transacción Atómica
+    $this->db->trans_start();
+
+    // A. Registrar respaldo histórico en certificacionpoa_anulado
+    $cert_anulado = $this->model_certificacion->certificado_anulado($cpoa_id);
+    if (empty($cert_anulado)) {
+        $data_anulado = array(
+            'cite'               => $cite,
+            'justificacion'      => $justificacion,
+            'cpoa_id'            => $cpoa_id,
+            'cpoa_codigo'        => $cpoa[0]['cpoa_codigo'],
+            'cpoa_fecha'         => $cpoa[0]['cpoa_fecha'],
+            'fun_id'             => $cpoa[0]['fun_id'],
+            'cpoa_recomendacion' => $cpoa[0]['cpoa_recomendacion'],
+            'marca_original'     => $cpoa[0]['cpoa_sello'], // 1 = con sello, 0 = sin sello
+            'tp_anulado'         => $tp_anulado
+        );
+        $this->db->insert('public.certificacionpoa_anulado', $data_anulado);
+        $cpoaa_id = $this->db->insert_id();
+    } else {
+        $cpoaa_id = intval($cert_anulado[0]['cpoaa_id']);
+    }
+
+    // B. Respaldar ítems y meses en insumos_certificados_anulado y cert_prog_mes_anulados
+    $cpoad_ids = array();
+    foreach ($items as $row) {
+        $cpoad_ids[] = intval($row['cpoad_id']);
+        $monto_item  = isset($row['cpoad_precio_total']) ? floatval($row['cpoad_precio_total']) : floatval($row['monto_certificado']);
+
+        $data_ins_anulado = array(
+            'cpoaa_id'           => $cpoaa_id,
+            'ins_id'             => $row['ins_id'],
+            'ins_detalle'        => $row['ins_detalle'],
+            'ins_cant_requerida' => $row['ins_cant_requerida'],
+            'ins_costo_unitario' => $row['ins_costo_unitario'],
+            'ins_costo_total'    => $row['ins_costo_total'],
+            'ins_unidad_medida'  => $row['ins_unidad_medida'],
+            'par_codigo'         => $row['par_codigo'],
+            'monto_certificado'  => $monto_item,
+            'g_id'               => $this->gestion
+        );
+        $this->db->insert('public.insumos_certificados_anulado', $data_ins_anulado);
+        $cpoaad_id = $this->db->insert_id();
+
+        for ($i = 1; $i <= 12; $i++) {
+            $val_mes = isset($row['mes' . $i]) ? floatval($row['mes' . $i]) : 0;
+            if ($val_mes != 0) {
+                $this->db->insert('public.cert_prog_mes_anulados', array(
+                    'cpoaad_id' => $cpoaad_id,
+                    'mes_id'    => $i,
+                    'ipma_fis'  => $val_mes
+                ));
+            }
+        }
+    }
+
+    // C. Si es ANULACIÓN TOTAL ($tipo_accion == 2), liberar meses (estado_cert = 0) y descontar saldos en insumos
+    if ($tipo_accion === 2 && !empty($cpoad_ids)) {
+        $enlaces = $this->db->select('tins_id')->where_in('cpoad_id', $cpoad_ids)->get('public.cert_temporalidad_prog_insumo')->result_array();
+        $tins_ids = array_column($enlaces, 'tins_id');
+
+        if (!empty($tins_ids)) {
+            $this->db->where_in('tins_id', $tins_ids);
+            $this->db->update('public.temporalidad_prog_insumo', array('estado_cert' => 0));
+        }
+
+        $this->db->where_in('cpoad_id', $cpoad_ids);
+        $this->db->delete('public.cert_temporalidad_prog_insumo');
+
+        foreach ($items as $row) {
+            $ins_id     = intval($row['ins_id']);
+            $monto_desc = isset($row['cpoad_precio_total']) ? floatval($row['cpoad_precio_total']) : floatval($row['monto_certificado']);
+            $cant_desc  = isset($row['cpoad_cantidad']) ? floatval($row['cpoad_cantidad']) : 0;
+
+            $this->db->set('ins_monto_certificado', 'GREATEST(COALESCE(ins_monto_certificado, 0) - ' . $monto_desc . ', 0)', false);
+            $this->db->set('ins_cant_certificada', 'GREATEST(COALESCE(ins_cant_certificada, 0) - ' . $cant_desc . ', 0)', false);
+            $this->db->where('ins_id', $ins_id);
+            $this->db->update('public.insumos');
+        }
+
+        $this->db->where('cpoa_id', $cpoa_id);
+        $this->db->update('public.certificacionpoadetalle', array('cpoad_estado' => 3));
+    }
+
+    // D. Actualizar cabecera certificacionpoa según tu regla institucional (-CE, sello = 0)
+    $codigo_actual = $cpoa[0]['cpoa_codigo'];
+    $nuevo_codigo  = (strpos($codigo_actual, '-CE') === false) ? $codigo_actual . '-CE' : $codigo_actual;
+
+    $update_cpoa = array(
+        'cpoa_estado' => ($tipo_accion === 2) ? 3 : 2, // 3 = Anulado/Devengado, 2 = Modificado
+        'cpoa_codigo' => $nuevo_codigo,
+        'fun_id'      => $this->fun_id,
+        'cpoa_ref'    => 1, // 1: Editado
+        'cpoa_sello'  => 0  // 0: sin sello para proceso administrativo
+    );
+    $this->db->where('cpoa_id', $cpoa_id);
+    $this->db->update('public.certificacionpoa', $update_cpoa);
+
+    // E. Registrar CITE de modificación en cite_mod_requerimientos
+    $data_cite_mod = array(
+        'com_id'           => $cpoa[0]['com_id'],
+        'cite_nota'        => $cite,
+        'cite_fecha'       => $fecha_sql,
+        'fun_id'           => $this->fun_id,
+        'g_id'             => $this->gestion,
+        'cpoaa_id'         => $cpoaa_id,
+        'cite_observacion' => $justificacion,
+        'num_ip'           => $this->input->ip_address(),
+        'nom_ip'           => gethostbyaddr($_SERVER['REMOTE_ADDR'])
+    );
+    $this->db->insert('public.cite_mod_requerimientos', $data_cite_mod);
+
+    // F. Incrementar contador de modificaciones en conf_modificaciones_distrital
+    $verificando = $this->model_modrequerimiento->verif_modificaciones_distrital($cpoa[0]['dist_id']);
+    if (!empty($verificando)) {
+        $nro_mod = intval($verificando[0]['cert_poa_mod']) + 1;
+        $this->db->where('mod_id', $verificando[0]['mod_id']);
+        $this->db->update('public.conf_modificaciones_distrital', array('cert_poa_mod' => $nro_mod));
+    }
+
+    $this->db->trans_complete();
+
+    // 4. Responder al JavaScript con la URL de redirección exacta
+    if ($this->db->trans_status() === FALSE) {
+        echo json_encode(array(
+            'respuesta' => 'error',
+            'mensaje'   => 'Ocurrió un error en la base de datos al procesar la solicitud.'
+        ));
+    } else {
+        $url_destino = ($tipo_accion === 2)
+            ? site_url('ejec/menu_cpoa')
+            : site_url('ejecucion/ccertificacion_poa/form_editar_items/' . $cpoa_id);
+
+        echo json_encode(array(
+            'respuesta'   => 'correcto',
+            'cpoaa_id'    => $cpoaa_id,
+            'url_destino' => $url_destino
+        ));
+    }
+}
 
 
 
@@ -349,7 +1126,7 @@ class Ccertificacion_poa extends CI_Controller {
 
 
   /// valida datos CIte
-  public function valida_datos_cite(){
+  public function valida_datos_citesssss(){
     if ($this->input->post()) {
       $post = $this->input->post();
       $prod_id = $this->security->xss_clean($post['prod_id']);
@@ -806,64 +1583,64 @@ class Ccertificacion_poa extends CI_Controller {
 
 
 /// ACTUALIZA CERTIFICACION POA (para reportes sin Codigo)
-  public function generar_codigo($cpoa_id){
-    $get_cpoa=$this->model_certificacion->get_datos_certificacion_poa($cpoa_id);
-    if(count($get_cpoa)!=0){
-        if($get_cpoa[0]['cpoa_estado']==0){
+  // public function generar_codigo($cpoa_id){
+  //   $get_cpoa=$this->model_certificacion->get_datos_certificacion_poa($cpoa_id);
+  //   if(count($get_cpoa)!=0){
+  //       if($get_cpoa[0]['cpoa_estado']==0){
          
-          $verificando=$this->model_modrequerimiento->verif_modificaciones_distrital($get_cpoa[0]['dist_id']);
-          $nro_cpoa=$verificando[0]['cert_poa']+2;
-          $nro_cdep='';
-          if($nro_cpoa<10){
-            $nro_cdep='000';
-          }
-          elseif($nro_cpoa<100) {
-            $nro_cdep='00';
-          }
-          elseif($nro_cpoa<1000){
-            $nro_cdep='0';
-          }
+  //         $verificando=$this->model_modrequerimiento->verif_modificaciones_distrital($get_cpoa[0]['dist_id']);
+  //         $nro_cpoa=$verificando[0]['cert_poa']+2;
+  //         $nro_cdep='';
+  //         if($nro_cpoa<10){
+  //           $nro_cdep='000';
+  //         }
+  //         elseif($nro_cpoa<100) {
+  //           $nro_cdep='00';
+  //         }
+  //         elseif($nro_cpoa<1000){
+  //           $nro_cdep='0';
+  //         }
 
-          //$codigo='CPOA.'.$get_cpoa[0]['adm'].'-'.$get_cpoa[0]['abrev'].'-'.$nro_cdep.''.$nro_cpoa;
+  //         //$codigo='CPOA.'.$get_cpoa[0]['adm'].'-'.$get_cpoa[0]['abrev'].'-'.$nro_cdep.''.$nro_cpoa;
           
-          if($this->gestion>2026){
-            $codigo='DNP.'.$get_cpoa[0]['adm'].'/'.$get_cpoa[0]['abrev'].''.$nro_cdep.''.$nro_cpoa; /// 2027
-          }
-          else{
-            $codigo='DNP.'.$get_cpoa[0]['adm'].'.'.$get_cpoa[0]['abrev'].''.$nro_cdep.''.$nro_cpoa; /// 2026
-            //$codigo='CPOA.'.$nro_cdep.''.$nro_cpoa.'-'.$get_cpoa[0]['adm'].'-'.$get_cpoa[0]['abrev']; /// 2024
-          }
+  //         if($this->gestion>2026){
+  //           $codigo='DNP.'.$get_cpoa[0]['adm'].'/'.$get_cpoa[0]['abrev'].''.$nro_cdep.''.$nro_cpoa; /// 2027
+  //         }
+  //         else{
+  //           $codigo='DNP.'.$get_cpoa[0]['adm'].'.'.$get_cpoa[0]['abrev'].''.$nro_cdep.''.$nro_cpoa; /// 2026
+  //           //$codigo='CPOA.'.$nro_cdep.''.$nro_cpoa.'-'.$get_cpoa[0]['adm'].'-'.$get_cpoa[0]['abrev']; /// 2024
+  //         }
           
-          if(count($this->model_certificacion->get_codigo_certpoa($codigo))==0){
-              /*---- Update Estado Certificacion POA ----*/
-              $update_cpoa= array(
-                'cpoa_codigo' => $codigo,
-                'cpoa_estado' => 1,
-                'fun_id'=>$get_cpoa[0]['fun_id']
-              );
-              $this->db->where('cpoa_id', $cpoa_id);
-              $this->db->update('certificacionpoa', $this->security->xss_clean($update_cpoa));
-              /*-----------------------------------------*/
+  //         if(count($this->model_certificacion->get_codigo_certpoa($codigo))==0){
+  //             /*---- Update Estado Certificacion POA ----*/
+  //             $update_cpoa= array(
+  //               'cpoa_codigo' => $codigo,
+  //               'cpoa_estado' => 1,
+  //               'fun_id'=>$get_cpoa[0]['fun_id']
+  //             );
+  //             $this->db->where('cpoa_id', $cpoa_id);
+  //             $this->db->update('certificacionpoa', $this->security->xss_clean($update_cpoa));
+  //             /*-----------------------------------------*/
 
-              /*----- Update Configuracion Cert distrital -----*/
-              $update_conf= array(
-                'cert_poa' => $nro_cpoa
-              );
-              $this->db->where('mod_id', $verificando[0]['mod_id']);
-              $this->db->update('conf_modificaciones_distrital', $this->security->xss_clean($update_conf));
-              /*----------------------------------------------*/
-          }
+  //             /*----- Update Configuracion Cert distrital -----*/
+  //             $update_conf= array(
+  //               'cert_poa' => $nro_cpoa
+  //             );
+  //             $this->db->where('mod_id', $verificando[0]['mod_id']);
+  //             $this->db->update('conf_modificaciones_distrital', $this->security->xss_clean($update_conf));
+  //             /*----------------------------------------------*/
+  //         }
 
-          $this->session->set_flashdata('danger','EL CÓDIGO SE GENERO CORRECTAMENTE');
-          redirect('cert/ver_cpoa/'.$cpoa_id.'');
-        }
-    }
-    else{
-      $this->session->set_flashdata('danger','ERROR AL GENERAR CÓDIGO');
-      redirect('ejec/menu_cpoa');
-    }
+  //         $this->session->set_flashdata('danger','EL CÓDIGO SE GENERO CORRECTAMENTE');
+  //         redirect('cert/ver_cpoa/'.$cpoa_id.'');
+  //       }
+  //   }
+  //   else{
+  //     $this->session->set_flashdata('danger','ERROR AL GENERAR CÓDIGO');
+  //     redirect('ejec/menu_cpoa');
+  //   }
 
-  }
+  // }
 
 
   /*------- ACTUALIZA GESTION EN LA TEMPORALIDAD 2021 ------*/
@@ -1302,31 +2079,31 @@ class Ccertificacion_poa extends CI_Controller {
 
 
   /*---- VER CERTIFICACION POA MODIFICADO ----*/
-  public function ver_certificacion_poa($cpoa_id){
-    $certificacion=$this->model_certificacion->get_datos_certificacion_poa($cpoa_id); /// Datos de Certificacion POa 
+  // public function ver_certificacion_poa($cpoa_id){
+  //   $certificacion=$this->model_certificacion->get_datos_certificacion_poa($cpoa_id); /// Datos de Certificacion POa 
 
-    if(count($certificacion)!=0){
-      $data['menu']=$this->certificacionpoa->menu(4);
-      $data['titulo']='<h1><b>RESPONSABLE : '.$this->session->userdata('funcionario').' -> </b><small>'.$this->certificacionpoa->tp_resp().'</small>';
-      $data['opciones']=' 
-                <a class="btn btn-default" href="'.base_url().'index.php/cert/form_items/'.$certificacion[0]['prod_id'].'" target="_blank" title="NUEVA CERTIFICACI&Oacute;N"><i class="fa fa-rotate-left"></i> NUEVA CERTIFICACI&Oacute;N</a>
-                <a class="btn btn-success" href="'.base_url().'index.php/cert/ajustar_cpoa_rev/'.$cpoa_id.'" target="_blank" title="AJUSTAR CERTIFICACION POA X REVERSION"><i class="fa fa-rotate-left"></i> AJUSTAR POR REVERSION</a>
-                <a class="btn btn-default" href="'.base_url().'index.php/ejec/menu_cpoa" title="SALIR"><i class="fa fa-caret-square-o-left"></i> SALIR</a>';
+  //   if(count($certificacion)!=0){
+  //     $data['menu']=$this->certificacionpoa->menu(4);
+  //     $data['titulo']='<h1><b>RESPONSABLE : '.$this->session->userdata('funcionario').' -> </b><small>'.$this->certificacionpoa->tp_resp().'</small>';
+  //     $data['opciones']=' 
+  //               <a class="btn btn-default" href="'.base_url().'index.php/cert/form_items/'.$certificacion[0]['prod_id'].'" target="_blank" title="NUEVA CERTIFICACI&Oacute;N"><i class="fa fa-rotate-left"></i> NUEVA CERTIFICACI&Oacute;N</a>
+  //               <a class="btn btn-success" href="'.base_url().'index.php/cert/ajustar_cpoa_rev/'.$cpoa_id.'" target="_blank" title="AJUSTAR CERTIFICACION POA X REVERSION"><i class="fa fa-rotate-left"></i> AJUSTAR POR REVERSION</a>
+  //               <a class="btn btn-default" href="'.base_url().'index.php/ejec/menu_cpoa" title="SALIR"><i class="fa fa-caret-square-o-left"></i> SALIR</a>';
 
-      $data['cuerpo']='<iframe id="ipdf" width="100%"  height="1000px;" src="'.base_url().'index.php/cert/rep_cert_poa/'.$certificacion[0]['cpoa_id'].'"></iframe>'; /// Antiguo
-      /*if(strtotime($certificacion[0]['cpoa_fecha'])>$this->fecha_entrada){
-        $data['cuerpo']='<iframe id="ipdf" width="100%"  height="1000px;" src="'.base_url().'index.php/cert/rep_cert_poa_editado/'.$certificacion[0]['cpoa_id'].'"></iframe>'; /// nuevo
-      }
-      else{
-        $data['cuerpo']='<iframe id="ipdf" width="100%"  height="1000px;" src="'.base_url().'index.php/cert/rep_cert_poa/'.$certificacion[0]['cpoa_id'].'"></iframe>'; /// Antiguo
-      }*/
+  //     $data['cuerpo']='<iframe id="ipdf" width="100%"  height="1000px;" src="'.base_url().'index.php/cert/rep_cert_poa/'.$certificacion[0]['cpoa_id'].'"></iframe>'; /// Antiguo
+  //     /*if(strtotime($certificacion[0]['cpoa_fecha'])>$this->fecha_entrada){
+  //       $data['cuerpo']='<iframe id="ipdf" width="100%"  height="1000px;" src="'.base_url().'index.php/cert/rep_cert_poa_editado/'.$certificacion[0]['cpoa_id'].'"></iframe>'; /// nuevo
+  //     }
+  //     else{
+  //       $data['cuerpo']='<iframe id="ipdf" width="100%"  height="1000px;" src="'.base_url().'index.php/cert/rep_cert_poa/'.$certificacion[0]['cpoa_id'].'"></iframe>'; /// Antiguo
+  //     }*/
 
-      $this->load->view('admin/ejecucion/certificacion_poa/form_cpoa/ver_certificado_poa', $data);
-    }
-    else{
-      echo "Error !!!";
-    }
-  }
+  //     $this->load->view('admin/ejecucion/certificacion_poa/form_cpoa/ver_certificado_poa', $data);
+  //   }
+  //   else{
+  //     echo "Error !!!";
+  //   }
+  // }
 
     /*----- REPORTE CERTIFICADO POA EDITADO/MODIFICADO PDF -------*/
     public function reporte_cpoa_editado($cpoa_id){
@@ -1439,25 +2216,25 @@ class Ccertificacion_poa extends CI_Controller {
 
 
     /*----- REPORTE CERTIFICADO POA PDF -------*/
-    public function reporte_cpoa($cpoa_id){
-      $data['cpoa']=$this->model_certificacion->get_datos_certificacion_poa($cpoa_id); /// Datos Certificacion
-      if (count($data['cpoa'])!=0) {
-          $data['programa'] = $this->model_certificacion->get_apertura_programatica($data['cpoa'][0]['aper_id']);
-          $data['datos']=$this->model_certificacion->get_datos_unidad_prod($data['cpoa'][0]['prod_id']); // Datos completos hasta apertura
-          $data['items']=$this->mis_items_certificados($cpoa_id);
-          $data['nro']=count($this->model_certificacion->lista_items_certificados($cpoa_id));
-           redirect('reporte_solicitud_poa_aprobado/'.$cpoa_id); /// Reporte nuevo
-          // if(strtotime($data['cpoa'][0]['cpoa_fecha'])>$this->fecha_entrada){
-          //     redirect('reporte_solicitud_poa_aprobado/'.$cpoa_id); /// Reporte nuevo
-          // }
-          // else{
-          //     $this->load->view('admin/ejecucion/certificacion_poa/form_cpoa/reporte_cert_poa', $data);  
-          // }
-      }
-      else{
-        echo "Error !!!";
-      }
-    }
+    // public function reporte_cpoa($cpoa_id){
+    //   $data['cpoa']=$this->model_certificacion->get_datos_certificacion_poa($cpoa_id); /// Datos Certificacion
+    //   if (count($data['cpoa'])!=0) {
+    //       $data['programa'] = $this->model_certificacion->get_apertura_programatica($data['cpoa'][0]['aper_id']);
+    //       $data['datos']=$this->model_certificacion->get_datos_unidad_prod($data['cpoa'][0]['prod_id']); // Datos completos hasta apertura
+    //       $data['items']=$this->mis_items_certificados($cpoa_id);
+    //       $data['nro']=count($this->model_certificacion->lista_items_certificados($cpoa_id));
+    //        redirect('reporte_solicitud_poa_aprobado/'.$cpoa_id); /// Reporte nuevo
+    //       // if(strtotime($data['cpoa'][0]['cpoa_fecha'])>$this->fecha_entrada){
+    //       //     redirect('reporte_solicitud_poa_aprobado/'.$cpoa_id); /// Reporte nuevo
+    //       // }
+    //       // else{
+    //       //     $this->load->view('admin/ejecucion/certificacion_poa/form_cpoa/reporte_cert_poa', $data);  
+    //       // }
+    //   }
+    //   else{
+    //     echo "Error !!!";
+    //   }
+    // }
 
 
      /*-------- LISTA DE ITEMS CERTIFICADOS 2020 -------*/
@@ -2241,68 +3018,68 @@ class Ccertificacion_poa extends CI_Controller {
   //   $this->load->view('admin/ejecucion/certpoa_unidad/reporte_solicitud_cpoa', $data);
   // }
 
-    //// 2027
-    public function reporte_solicitud_probado_certpoa($cpoa_id){
-        // 1. Ampliación y control de recursos de hardware en el servidor
-        ini_set('memory_limit', '2048M'); 
-        set_time_limit(1800); // 30 minutos de procesamiento máximo institucional
-        $certificacion=$this->model_certificacion->get_datos_certificacion_poa($cpoa_id); /// Datos Certificacion
+    // //// 2027
+    // public function reporte_solicitud_probado_certpoa($cpoa_id){
+    //     // 1. Ampliación y control de recursos de hardware en el servidor
+    //     ini_set('memory_limit', '2048M'); 
+    //     set_time_limit(1800); // 30 minutos de procesamiento máximo institucional
+    //     $certificacion=$this->model_certificacion->get_datos_certificacion_poa($cpoa_id); /// Datos Certificacion
 
-        // Limpieza preliminar del búfer de salida para proteger el binario del PDF
-        if (ob_get_length()) ob_clean();
-            if(count($certificacion)!=0){
-              if($certificacion[0]['cpoa_ref']==0){ /// Certificacion Normal
-                  $verif_certificacion=true;
-                  $cabecera_cpoa=$this->certificacionpoa->cabecera_certpoa($certificacion,$certificacion[0]['cpoa_codigo']); /// Cabecera Certificacion POA
-                  $items_certificados=$this->certificacionpoa->items_certificados($cpoa_id); /// Lista de items certificados
-                  $pie_certpoa=$this->certificacionpoa->pie_certificacion_poa($certificacion,1); /// Pie Certificacion POA
-                  $pie_report='Certificacion_Poa'.$certificacion[0]['tipo_subactividad'].' '.$certificacion[0]['serv_descripcion'].' '.$certificacion[0]['abrev'];
+    //     // Limpieza preliminar del búfer de salida para proteger el binario del PDF
+    //     if (ob_get_length()) ob_clean();
+    //         if(count($certificacion)!=0){
+    //           if($certificacion[0]['cpoa_ref']==0){ /// Certificacion Normal
+    //               $verif_certificacion=true;
+    //               $cabecera_cpoa=$this->certificacionpoa->cabecera_certpoa($certificacion,$certificacion[0]['cpoa_codigo']); /// Cabecera Certificacion POA
+    //               $items_certificados=$this->certificacionpoa->items_certificados($cpoa_id); /// Lista de items certificados
+    //               $pie_certpoa=$this->certificacionpoa->pie_certificacion_poa($certificacion,1); /// Pie Certificacion POA
+    //               $pie_report='Certificacion_Poa'.$certificacion[0]['tipo_subactividad'].' '.$certificacion[0]['serv_descripcion'].' '.$certificacion[0]['abrev'];
                   
-                  $data['lista'] = '
-                        <page orientation="portrait" backtop="115mm" backbottom="60mm" backleft="2.6mm" backright="2.6mm" pagegroup="new">
+    //               $data['lista'] = '
+    //                     <page orientation="portrait" backtop="115mm" backbottom="60mm" backleft="2.6mm" backright="2.6mm" pagegroup="new">
               
-                          <page_header>
-                              <br><div class="verde"></div>
-                              '.$cabecera_cpoa.'
-                          </page_header>
+    //                       <page_header>
+    //                           <br><div class="verde"></div>
+    //                           '.$cabecera_cpoa.'
+    //                       </page_header>
                           
                        
-                          <page_footer>
-                              <div style="width: 100%; display: block;">
-                              '.$pie_certpoa.'
-                              </div>
-                          </page_footer>
-                              '.$items_certificados.'
-                        </page>';
+    //                       <page_footer>
+    //                           <div style="width: 100%; display: block;">
+    //                           '.$pie_certpoa.'
+    //                           </div>
+    //                       </page_footer>
+    //                           '.$items_certificados.'
+    //                     </page>';
 
-                    // 1. Capturamos el HTML estructurado de la vista en una variable
-                    $html_reporte = $this->load->view('admin/ejecucion/certpoa_unidad/reporte_solicitud_cpoa', $data, true); 
-                    // 2. Limpieza radical del búfer de CodeIgniter para que Chrome no rechace el PDF
-                    if (ob_get_length()) ob_clean();
-                    // 3. Importación segura del motor conversor usando la ruta física del servidor
-                    require_once(FCPATH . 'assets/html2pdf-4.4.0/html2pdf.class.php');
-                    try {
-                        // Inicializamos en orientación horizontal ('L' de Landscape / Paysage) para que coincida con tu diseño
-                        $html2pdf = new HTML2PDF('L', 'Letter', 'es', true, 'UTF-8', array(0, 0, 0, 0));
-                        $html2pdf->pdf->SetDisplayMode('fullpage');
-                        $html2pdf->writeHTML($html_reporte);
+    //                 // 1. Capturamos el HTML estructurado de la vista en una variable
+    //                 $html_reporte = $this->load->view('admin/ejecucion/certpoa_unidad/reporte_solicitud_cpoa', $data, true); 
+    //                 // 2. Limpieza radical del búfer de CodeIgniter para que Chrome no rechace el PDF
+    //                 if (ob_get_length()) ob_clean();
+    //                 // 3. Importación segura del motor conversor usando la ruta física del servidor
+    //                 require_once(FCPATH . 'assets/html2pdf-4.4.0/html2pdf.class.php');
+    //                 try {
+    //                     // Inicializamos en orientación horizontal ('L' de Landscape / Paysage) para que coincida con tu diseño
+    //                     $html2pdf = new HTML2PDF('L', 'Letter', 'es', true, 'UTF-8', array(0, 0, 0, 0));
+    //                     $html2pdf->pdf->SetDisplayMode('fullpage');
+    //                     $html2pdf->writeHTML($html_reporte);
                         
-                        // 4. Enviamos el flujo binario limpio directo al visor de Chrome
-                        $html2pdf->Output($pie_report. '.pdf', 'I');
-                    }
-                    catch(HTML2PDF_exception $e) {
-                        echo "Error al compilar el reporte: " . $e;
-                    }
-                    exit;
-              }
-              else{ //// Certificado Editado
-                redirect('cert/rep_cert_poa_editado/'.$cpoa_id.''); /// redireccionar al reporte
-              } 
-            }
-            else{
-              echo "Error !!!";
-            }
-    }
+    //                     // 4. Enviamos el flujo binario limpio directo al visor de Chrome
+    //                     $html2pdf->Output($pie_report. '.pdf', 'I');
+    //                 }
+    //                 catch(HTML2PDF_exception $e) {
+    //                     echo "Error al compilar el reporte: " . $e;
+    //                 }
+    //                 exit;
+    //           }
+    //           else{ //// Certificado Editado
+    //             redirect('cert/rep_cert_poa_editado/'.$cpoa_id.''); /// redireccionar al reporte
+    //           } 
+    //         }
+    //         else{
+    //           echo "Error !!!";
+    //         }
+    // }
 
 
 

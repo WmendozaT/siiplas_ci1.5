@@ -11,6 +11,69 @@ class Model_certificacion extends CI_Model{
         $this->tmes = $this->session->userData('trimestre');
     }
     
+
+    //// Listado de reuqerimientos alineados al form 4 para su certificacion poa
+    public function lista_requerimientos_form4($prod_id) {
+        $sql = "
+            SELECT 
+            par.par_codigo, 
+            i.ins_id, 
+            i.ins_detalle, 
+            i.ins_unidad_medida, 
+            i.ins_cant_requerida, 
+            i.ins_costo_unitario, 
+            COALESCE(i.ins_costo_total, 0) AS ins_costo_total, 
+            COALESCE(i.ins_monto_certificado, 0) AS ins_monto_certificado, 
+            (COALESCE(i.ins_costo_total, 0) - COALESCE(i.ins_monto_certificado, 0)) AS saldo_disponible,
+            i.ins_observacion, 
+            i.ins_tipo_modificacion, 
+            i.ins_ejec_cpoa,
+            i.aper_id,
+            COALESCE(prog.mes1, 0) AS mes_1, COALESCE(prog.mes2, 0) AS mes_2, COALESCE(prog.mes3, 0) AS mes_3,
+            COALESCE(prog.mes4, 0) AS mes_4, COALESCE(prog.mes5, 0) AS mes_5, COALESCE(prog.mes6, 0) AS mes_6,
+            COALESCE(prog.mes7, 0) AS mes_7, COALESCE(prog.mes8, 0) AS mes_8, COALESCE(prog.mes9, 0) AS mes_9,
+            COALESCE(prog.mes10, 0) AS mes_10, COALESCE(prog.mes11, 0) AS mes_11, COALESCE(prog.mes12, 0) AS mes_12,
+            COALESCE(prog.est_1, 0) AS est_1, COALESCE(prog.est_2, 0) AS est_2, COALESCE(prog.est_3, 0) AS est_3,
+            COALESCE(prog.est_4, 0) AS est_4, COALESCE(prog.est_5, 0) AS est_5, COALESCE(prog.est_6, 0) AS est_6,
+            COALESCE(prog.est_7, 0) AS est_7, COALESCE(prog.est_8, 0) AS est_8, COALESCE(prog.est_9, 0) AS est_9,
+            COALESCE(prog.est_10, 0) AS est_10, COALESCE(prog.est_11, 0) AS est_11, COALESCE(prog.est_12, 0) AS est_12
+        FROM public._insumoproducto prod
+        INNER JOIN public.insumos i ON i.ins_id = prod.ins_id
+        INNER JOIN public.partidas par ON par.par_id = i.par_id
+        LEFT JOIN public.vista_temporalidad_insumo_estado_cert prog 
+            ON prog.ins_id = i.ins_id AND prog.g_id = $this->gestion
+        WHERE prod.prod_id =$prod_id
+          AND i.ins_estado != 3 
+          AND i.aper_id != 0
+        ORDER BY par.par_codigo ASC, i.ins_id ASC;";
+
+        $query = $this->db->query($sql);
+        return $query->result_array();
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     /*--------------------- GET APERTURA PROGRAMATICA PADRE ----------------------*/
     public function get_apertura_programatica($aper_id){
         $sql = 'select *
@@ -172,101 +235,101 @@ class Model_certificacion extends CI_Model{
     // }
 
         /*------- DATOS PROYECTO DE INVERSION, ATRAVES DE SU PRODUCTO ID--------*/
-    public function get_datos_pi_prod($prod_id){
-        $sql = 'select pr.*,ore.*,og.*,ae.*,dist.*,dep.*,oe.*,c.*,p.*,apg.*
-                from _productos pr
+    // public function get_datos_pi_prod($prod_id){
+    //     $sql = 'select pr.*,ore.*,og.*,ae.*,dist.*,dep.*,oe.*,c.*,p.*,apg.*
+    //             from _productos pr
         
-                Inner Join objetivos_regionales as ore On ore.or_id=pr.or_id
-                Inner Join objetivo_programado_mensual as opm On ore.pog_id=opm.pog_id
-                Inner Join objetivo_gestion as og On og.og_id=opm.og_id
-                Inner Join _acciones_estrategicas as ae On ae.acc_id=og.acc_id
-                Inner Join _objetivos_estrategicos as oe On oe.obj_id=ae.obj_id
+    //             Inner Join objetivos_regionales as ore On ore.or_id=pr.or_id
+    //             Inner Join objetivo_programado_mensual as opm On ore.pog_id=opm.pog_id
+    //             Inner Join objetivo_gestion as og On og.og_id=opm.og_id
+    //             Inner Join _acciones_estrategicas as ae On ae.acc_id=og.acc_id
+    //             Inner Join _objetivos_estrategicos as oe On oe.obj_id=ae.obj_id
 
-                Inner Join _componentes as c On c.com_id=pr.com_id
-                Inner Join _proyectofaseetapacomponente as pfe On pfe.pfec_id=c.pfec_id
-                Inner Join _proyectos as p On p.proy_id=pfe.proy_id
-                Inner Join _distritales as dist On dist.dist_id=p.dist_id
-                Inner Join _departamentos as dep On dep.dep_id=p.dep_id
-                Inner Join aperturaproyectos as ap On ap.proy_id=p.proy_id
-                Inner Join aperturaprogramatica as apg On apg.aper_id=ap.aper_id
-                where pr.estado!=\'3\' and c.estado!=\'3\' and pfe.pfec_estado=\'1\' and pfe.estado!=\'3\' and pr.prod_id='.$prod_id.' and apg.aper_estado!=\'3\' and apg.aper_gestion='.$this->gestion.'';
+    //             Inner Join _componentes as c On c.com_id=pr.com_id
+    //             Inner Join _proyectofaseetapacomponente as pfe On pfe.pfec_id=c.pfec_id
+    //             Inner Join _proyectos as p On p.proy_id=pfe.proy_id
+    //             Inner Join _distritales as dist On dist.dist_id=p.dist_id
+    //             Inner Join _departamentos as dep On dep.dep_id=p.dep_id
+    //             Inner Join aperturaproyectos as ap On ap.proy_id=p.proy_id
+    //             Inner Join aperturaprogramatica as apg On apg.aper_id=ap.aper_id
+    //             where pr.estado!=\'3\' and c.estado!=\'3\' and pfe.pfec_estado=\'1\' and pfe.estado!=\'3\' and pr.prod_id='.$prod_id.' and apg.aper_estado!=\'3\' and apg.aper_gestion='.$this->gestion.'';
 
-        $query = $this->db->query($sql);
-        return $query->result_array();
-    }
+    //     $query = $this->db->query($sql);
+    //     return $query->result_array();
+    // }
 
     /*------- LISTA DE REQUERIMIENTOS POR FORM 4 (total) --------*/
-    public function requerimientos_operacion($prod_id){
-        $sql = 'select ip.prod_id, ip.ins_id,i.ins_codigo,i.ins_cant_requerida,i.ins_costo_unitario,i.ins_costo_total,i.ins_detalle,i.ins_unidad_medida,i.ins_gestion,par.par_id,i.ins_estado,i.fun_id,i.ins_observacion,
-                i.ins_cpoa,i.ins_mod, i.ins_monto_certificado,i.com_id,i.form4_cod,i.serv_id,i.ins_activo,par.par_nombre,par.par_codigo,i.ins_tipo_modificacion
-                from _insumoproducto ip
-                Inner Join insumos as i On i.ins_id=ip.ins_id
-                Inner Join partidas as par On par.par_id=i.par_id
-                where ip.prod_id='.$prod_id.' and i.ins_estado!=\'3\' and i.aper_id!=\'0\' and i.ins_gestion='.$this->gestion.'
-                group by ip.prod_id, ip.ins_id,i.ins_codigo,i.ins_cant_requerida,i.ins_costo_unitario,i.ins_costo_total,i.ins_detalle,i.ins_unidad_medida,i.ins_gestion,par.par_id,i.ins_estado,i.fun_id,i.ins_observacion,
-                i.ins_cpoa,i.ins_mod, i.ins_monto_certificado,i.com_id,i.form4_cod,i.serv_id,i.ins_activo,par.par_nombre,par.par_codigo,i.ins_tipo_modificacion
-                order by par.par_codigo,ip.ins_id asc';
-            $query = $this->db->query($sql);
+    // public function requerimientos_operacion($prod_id){
+    //     $sql = 'select ip.prod_id, ip.ins_id,i.ins_codigo,i.ins_cant_requerida,i.ins_costo_unitario,i.ins_costo_total,i.ins_detalle,i.ins_unidad_medida,i.ins_gestion,par.par_id,i.ins_estado,i.fun_id,i.ins_observacion,
+    //             i.ins_cpoa,i.ins_mod, i.ins_monto_certificado,i.com_id,i.form4_cod,i.serv_id,i.ins_activo,par.par_nombre,par.par_codigo,i.ins_tipo_modificacion
+    //             from _insumoproducto ip
+    //             Inner Join insumos as i On i.ins_id=ip.ins_id
+    //             Inner Join partidas as par On par.par_id=i.par_id
+    //             where ip.prod_id='.$prod_id.' and i.ins_estado!=\'3\' and i.aper_id!=\'0\' and i.ins_gestion='.$this->gestion.'
+    //             group by ip.prod_id, ip.ins_id,i.ins_codigo,i.ins_cant_requerida,i.ins_costo_unitario,i.ins_costo_total,i.ins_detalle,i.ins_unidad_medida,i.ins_gestion,par.par_id,i.ins_estado,i.fun_id,i.ins_observacion,
+    //             i.ins_cpoa,i.ins_mod, i.ins_monto_certificado,i.com_id,i.form4_cod,i.serv_id,i.ins_activo,par.par_nombre,par.par_codigo,i.ins_tipo_modificacion
+    //             order by par.par_codigo,ip.ins_id asc';
+    //         $query = $this->db->query($sql);
         
-        return $query->result_array();
-    }
+    //     return $query->result_array();
+    // }
 
     /*------- LISTA DE REQUERIMIENTOS POR FORM 4 (Disponibles que no fueron certificados) --------*/
-    public function list_items_disponibles_paraCertificacion_total($prod_id){
-        $sql = 'select ip.prod_id, ip.ins_id,i.ins_codigo,i.ins_cant_requerida,i.ins_costo_unitario,i.ins_costo_total,i.ins_detalle,i.ins_unidad_medida,i.ins_gestion,par.par_id,i.ins_estado,i.fun_id,i.ins_observacion,i.ins_ejec_cpoa,
-                i.ins_cpoa,i.ins_mod, i.ins_monto_certificado,i.com_id,i.form4_cod,i.serv_id,i.ins_activo,par.par_nombre,par.par_codigo,i.ins_tipo_modificacion
-                from _insumoproducto ip
-                Inner Join insumos as i On i.ins_id=ip.ins_id
-                Inner Join partidas as par On par.par_id=i.par_id
-                where ip.prod_id='.$prod_id.' and i.ins_estado!=\'3\' and i.aper_id!=\'0\' and i.ins_ejec_cpoa=\'0\'
-                group by ip.prod_id, ip.ins_id,i.ins_codigo,i.ins_cant_requerida,i.ins_costo_unitario,i.ins_costo_total,i.ins_detalle,i.ins_unidad_medida,i.ins_gestion,par.par_id,i.ins_estado,i.fun_id,i.ins_observacion,i.ins_ejec_cpoa,
-                i.ins_cpoa,i.ins_mod, i.ins_monto_certificado,i.com_id,i.form4_cod,i.serv_id,i.ins_activo,par.par_nombre,par.par_codigo,i.ins_tipo_modificacion
-                order by par.par_codigo,ip.ins_id asc';
-            $query = $this->db->query($sql);
+    // public function list_items_disponibles_paraCertificacion_total($prod_id){
+    //     $sql = 'select ip.prod_id, ip.ins_id,i.ins_codigo,i.ins_cant_requerida,i.ins_costo_unitario,i.ins_costo_total,i.ins_detalle,i.ins_unidad_medida,i.ins_gestion,par.par_id,i.ins_estado,i.fun_id,i.ins_observacion,i.ins_ejec_cpoa,
+    //             i.ins_cpoa,i.ins_mod, i.ins_monto_certificado,i.com_id,i.form4_cod,i.serv_id,i.ins_activo,par.par_nombre,par.par_codigo,i.ins_tipo_modificacion
+    //             from _insumoproducto ip
+    //             Inner Join insumos as i On i.ins_id=ip.ins_id
+    //             Inner Join partidas as par On par.par_id=i.par_id
+    //             where ip.prod_id='.$prod_id.' and i.ins_estado!=\'3\' and i.aper_id!=\'0\' and i.ins_ejec_cpoa=\'0\'
+    //             group by ip.prod_id, ip.ins_id,i.ins_codigo,i.ins_cant_requerida,i.ins_costo_unitario,i.ins_costo_total,i.ins_detalle,i.ins_unidad_medida,i.ins_gestion,par.par_id,i.ins_estado,i.fun_id,i.ins_observacion,i.ins_ejec_cpoa,
+    //             i.ins_cpoa,i.ins_mod, i.ins_monto_certificado,i.com_id,i.form4_cod,i.serv_id,i.ins_activo,par.par_nombre,par.par_codigo,i.ins_tipo_modificacion
+    //             order by par.par_codigo,ip.ins_id asc';
+    //         $query = $this->db->query($sql);
         
-        return $query->result_array();
-    }
+    //     return $query->result_array();
+    // }
 
 
     /*------- LISTA DE REQUERIMIENTOS POR FORM 4 EN EL PROG. BIENES Y SERVICIOS ------*/
-    public function requerimientos_x_uresponsables_bienes_servicios($prod_id,$com_id){
-        $sql = 'select ip.prod_id, ip.ins_id,i.ins_codigo,i.ins_cant_requerida,i.ins_costo_unitario,i.ins_costo_total,i.ins_detalle,i.ins_unidad_medida,i.ins_gestion,par.par_id,i.ins_estado,i.fun_id,i.ins_observacion,
-                i.ins_cpoa,i.ins_mod, i.ins_monto_certificado,i.com_id,i.form4_cod,i.serv_id,i.ins_activo,par.par_nombre,par.par_codigo,i.ins_tipo_modificacion
-                from _insumoproducto ip
-                Inner Join insumos as i On i.ins_id=ip.ins_id
-                Inner Join partidas as par On par.par_id=i.par_id
-                where ip.prod_id='.$prod_id.' and i.serv_id='.$com_id.' and i.ins_estado!=\'3\' and i.aper_id!=\'0\' and i.ins_gestion='.$this->gestion.'
-                group by ip.prod_id, ip.ins_id,i.ins_codigo,i.ins_cant_requerida,i.ins_costo_unitario,i.ins_costo_total,i.ins_detalle,i.ins_unidad_medida,i.ins_gestion,par.par_id,i.ins_estado,i.fun_id,i.ins_observacion,
-                i.ins_cpoa,i.ins_mod, i.ins_monto_certificado,i.com_id,i.form4_cod,i.serv_id,i.ins_activo,par.par_nombre,par.par_codigo,i.ins_tipo_modificacion
-                order by par.par_codigo,ip.ins_id asc';
-            $query = $this->db->query($sql);
+    // public function requerimientos_x_uresponsables_bienes_servicios($prod_id,$com_id){
+    //     $sql = 'select ip.prod_id, ip.ins_id,i.ins_codigo,i.ins_cant_requerida,i.ins_costo_unitario,i.ins_costo_total,i.ins_detalle,i.ins_unidad_medida,i.ins_gestion,par.par_id,i.ins_estado,i.fun_id,i.ins_observacion,
+    //             i.ins_cpoa,i.ins_mod, i.ins_monto_certificado,i.com_id,i.form4_cod,i.serv_id,i.ins_activo,par.par_nombre,par.par_codigo,i.ins_tipo_modificacion
+    //             from _insumoproducto ip
+    //             Inner Join insumos as i On i.ins_id=ip.ins_id
+    //             Inner Join partidas as par On par.par_id=i.par_id
+    //             where ip.prod_id='.$prod_id.' and i.serv_id='.$com_id.' and i.ins_estado!=\'3\' and i.aper_id!=\'0\' and i.ins_gestion='.$this->gestion.'
+    //             group by ip.prod_id, ip.ins_id,i.ins_codigo,i.ins_cant_requerida,i.ins_costo_unitario,i.ins_costo_total,i.ins_detalle,i.ins_unidad_medida,i.ins_gestion,par.par_id,i.ins_estado,i.fun_id,i.ins_observacion,
+    //             i.ins_cpoa,i.ins_mod, i.ins_monto_certificado,i.com_id,i.form4_cod,i.serv_id,i.ins_activo,par.par_nombre,par.par_codigo,i.ins_tipo_modificacion
+    //             order by par.par_codigo,ip.ins_id asc';
+    //         $query = $this->db->query($sql);
         
-        return $query->result_array();
-    }
+    //     return $query->result_array();
+    // }
 
 
     /*--- LISTA DE REQUERIMIENTOS A MODIFICAR -CERT POA ---*/
-    public function requerimientos_modificar_cpoa($cpoa_id){
-        $sql = 'select *
-                from  certificacionpoadetalle cdet
-                Inner Join insumos as i On i.ins_id=cdet.ins_id
-                Inner Join partidas as par On par.par_id=i.par_id
-                where cdet.cpoa_id='.$cpoa_id.' and i.ins_estado!=\'3\' and i.aper_id!=\'0\'
-                order by par.par_codigo,i.ins_id asc';
-            $query = $this->db->query($sql);
+    // public function requerimientos_modificar_cpoa($cpoa_id){
+    //     $sql = 'select *
+    //             from  certificacionpoadetalle cdet
+    //             Inner Join insumos as i On i.ins_id=cdet.ins_id
+    //             Inner Join partidas as par On par.par_id=i.par_id
+    //             where cdet.cpoa_id='.$cpoa_id.' and i.ins_estado!=\'3\' and i.aper_id!=\'0\'
+    //             order by par.par_codigo,i.ins_id asc';
+    //         $query = $this->db->query($sql);
         
-        return $query->result_array();
-    }
+    //     return $query->result_array();
+    // }
 
     /*------- OBTIENE DATOS PROG. FIN POR MES ----*/
-    public function get_insumo_programado_mes($ins_id,$mes_id){
-        $sql = 'select *
-                from temporalidad_prog_insumo temp
-                Inner Join mes as m On m.m_id=temp.mes_id
-                where temp.ins_id='.$ins_id.' and temp.mes_id='.$mes_id.'';
-        $query = $this->db->query($sql);
-        return $query->result_array();
-    }
+    // public function get_insumo_programado_mes($ins_id,$mes_id){
+    //     $sql = 'select *
+    //             from temporalidad_prog_insumo temp
+    //             Inner Join mes as m On m.m_id=temp.mes_id
+    //             where temp.ins_id='.$ins_id.' and temp.mes_id='.$mes_id.'';
+    //     $query = $this->db->query($sql);
+    //     return $query->result_array();
+    // }
 
     /*------- OBTIENE DATOS PROG. FIN POR MES ----*/
     public function get_insumo_programado_mes_prog($ins_id){
@@ -329,12 +392,53 @@ class Model_certificacion extends CI_Model{
         return $query->num_rows();
     }
 
-    /*----- LISTA DE ITEMS CERTIFICADOS PARA REPORTE FINAL  ----*/
+    /*----- LISTA DE ITEMS CERTIFICADOS PARA REPORTE FINAL 2027 ----*/
     public function lista_items_certificados($cpoa_id){
-        $sql = 'select *
-                from vrequerimiento_certificado
-                where cpoa_id='.$cpoa_id.'
-                order by par_codigo,cpoad_id asc';
+        $sql = '
+        SELECT 
+            cp.cpoad_id,
+            cp.cpoa_id,
+            cp.ins_id,
+            cp.cpoad_cantidad,
+            cp.cpoad_precio_referencial,
+            cp.cpoad_precio_total,
+            i.ins_codigo,
+            i.ins_fecha_requerimiento,
+            i.ins_cant_requerida,
+            i.ins_costo_unitario,
+            i.ins_costo_total,
+            i.ins_detalle,
+            i.ins_perfil,
+            i.ins_unidad_medida,
+            i.aper_id,
+            i.par_id,
+            pr.par_codigo,
+            pr.par_nombre,
+            i.ins_tipo,
+            i.ins_observacion,
+            COALESCE(SUM(CASE WHEN cipm.mes_id = 1 THEN cipm.ipm_fis ELSE 0 END), 0)::numeric(18,2) AS mes1,
+            COALESCE(SUM(CASE WHEN cipm.mes_id = 2 THEN cipm.ipm_fis ELSE 0 END), 0)::numeric(18,2) AS mes2,
+            COALESCE(SUM(CASE WHEN cipm.mes_id = 3 THEN cipm.ipm_fis ELSE 0 END), 0)::numeric(18,2) AS mes3,
+            COALESCE(SUM(CASE WHEN cipm.mes_id = 4 THEN cipm.ipm_fis ELSE 0 END), 0)::numeric(18,2) AS mes4,
+            COALESCE(SUM(CASE WHEN cipm.mes_id = 5 THEN cipm.ipm_fis ELSE 0 END), 0)::numeric(18,2) AS mes5,
+            COALESCE(SUM(CASE WHEN cipm.mes_id = 6 THEN cipm.ipm_fis ELSE 0 END), 0)::numeric(18,2) AS mes6,
+            COALESCE(SUM(CASE WHEN cipm.mes_id = 7 THEN cipm.ipm_fis ELSE 0 END), 0)::numeric(18,2) AS mes7,
+            COALESCE(SUM(CASE WHEN cipm.mes_id = 8 THEN cipm.ipm_fis ELSE 0 END), 0)::numeric(18,2) AS mes8,
+            COALESCE(SUM(CASE WHEN cipm.mes_id = 9 THEN cipm.ipm_fis ELSE 0 END), 0)::numeric(18,2) AS mes9,
+            COALESCE(SUM(CASE WHEN cipm.mes_id = 10 THEN cipm.ipm_fis ELSE 0 END), 0)::numeric(18,2) AS mes10,
+            COALESCE(SUM(CASE WHEN cipm.mes_id = 11 THEN cipm.ipm_fis ELSE 0 END), 0)::numeric(18,2) AS mes11,
+            COALESCE(SUM(CASE WHEN cipm.mes_id = 12 THEN cipm.ipm_fis ELSE 0 END), 0)::numeric(18,2) AS mes12
+        FROM public.certificacionpoadetalle cp
+        INNER JOIN public.insumos i ON i.ins_id = cp.ins_id::numeric
+        INNER JOIN public.partidas pr ON pr.par_id = i.par_id
+        INNER JOIN public.vrelacion_temp_prog_cert cipm ON cp.cpoad_id = cipm.cpoad_id
+        WHERE cp.cpoa_id = '.$cpoa_id.'
+        GROUP BY 
+            cp.cpoad_id, cp.cpoa_id, cp.ins_id, cp.cpoad_cantidad, cp.cpoad_precio_referencial, cp.cpoad_precio_total,
+            i.ins_codigo, i.ins_fecha_requerimiento, i.ins_cant_requerida, i.ins_costo_unitario, i.ins_costo_total, 
+            i.ins_detalle, i.ins_perfil, i.ins_unidad_medida, i.aper_id, i.par_id, pr.par_codigo, pr.par_nombre, 
+            i.ins_tipo, i.ins_observacion
+        ORDER BY pr.par_codigo ASC, cp.cpoad_id ASC;';
         $query = $this->db->query($sql);
 
         return $query->result_array();
@@ -375,13 +479,13 @@ class Model_certificacion extends CI_Model{
     }
 
     /*----- VERIFICA SI UN REQUERIMIENTO ESTA CERTIFICADO ----*/
-    public function verif_insumo_certificado($ins_id){
-        $sql = ' select *
-                 from certificacionpoadetalle
-                 where ins_id='.$ins_id.'';
-        $query = $this->db->query($sql);
-        return $query->result_array();
-    }
+    // public function verif_insumo_certificado($ins_id){
+    //     $sql = ' select *
+    //              from certificacionpoadetalle
+    //              where ins_id='.$ins_id.'';
+    //     $query = $this->db->query($sql);
+    //     return $query->result_array();
+    // }
 
     /*----- GET DATOS CERTIFICACION POA 2020 ----*/
 /*    public function get_certificacion_poa($cpoa_id){
@@ -451,17 +555,17 @@ class Model_certificacion extends CI_Model{
 
 
     /*----- GET MES CERTIFICADO POR ITEMS 2021 ----*/
-    public function get_meses_certificacion_items($cpoad_id){
-        $sql = 'select *
-                from cert_temporalidad_prog_insumo temp
-                Inner Join temporalidad_prog_insumo as ti On ti.tins_id=temp.tins_id
-                Inner Join mes as m On m.m_id=ti.mes_id
-                where temp.cpoad_id='.$cpoad_id.'
-                order by m.m_id asc';
-        $query = $this->db->query($sql);
+    // public function get_meses_certificacion_items($cpoad_id){
+    //     $sql = 'select *
+    //             from cert_temporalidad_prog_insumo temp
+    //             Inner Join temporalidad_prog_insumo as ti On ti.tins_id=temp.tins_id
+    //             Inner Join mes as m On m.m_id=ti.mes_id
+    //             where temp.cpoad_id='.$cpoad_id.'
+    //             order by m.m_id asc';
+    //     $query = $this->db->query($sql);
 
-        return $query->result_array();
-    }
+    //     return $query->result_array();
+    // }
 
     /*----- GET MES CERTIFICADO POR ITEMS 2021 EDITADOS GUARDADOS----*/
     public function get_meses_certificacion_items_editados_guardados($cpoaad_id){

@@ -79,7 +79,7 @@
                 </span>
                 <!-- breadcrumb -->
                 <ol class="breadcrumb">
-                    <li>Evaluaci&oacute;n POA</li><li>Mis Certificaciones POA</li><li>....</li><li>Ver Certificado POA</li>
+                    <li>Evaluaci&oacute;n POA</li><li>Ver Certificado POA</li>
                 </ol>
             </div>
             <!-- MAIN CONTENT -->
@@ -87,19 +87,11 @@
                 <!-- widget grid -->
                 <section id="widget-grid" class="">
                     <div class="row">
-                        <article class="col-xs-12 col-sm-12 col-md-12 col-lg-8">
+                        <article class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
                             <section id="widget-grid" class="well">
                                 <?php echo $titulo;?>
                             </section>
                         </article>
-                        <article class="col-xs-12 col-sm-12 col-md-12 col-lg-4">
-                            <div class="well">
-                                <div class="btn-group btn-group-justified">
-                                    <?php echo $opciones ?>
-                                </div>
-                            </div>
-                        </article>
-                       
                         <article class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
                             <?php echo $cuerpo; ?>
                         </article>
@@ -135,7 +127,6 @@
         <!-- IMPORTANT: APP CONFIG -->
         <script src="<?php echo base_url(); ?>assets/js/session_time/jquery-idletimer.js"></script>
         <script src="<?php echo base_url(); ?>assets/js/app.config.js"></script>
-        <script src = "<?php echo base_url(); ?>mis_js/control_session.js"></script>
         <!-- JS TOUCH : include this plugin for mobile drag / drop touch events-->
         <script src="<?php echo base_url(); ?>assets/js/plugin/jquery-touch/jquery.ui.touch-punch.min.js"></script> 
         <!-- BOOTSTRAP JS -->
@@ -160,14 +151,9 @@
         <script src="<?php echo base_url(); ?>assets/js/plugin/msie-fix/jquery.mb.browser.min.js"></script>
         <!-- FastClick: For mobile devices -->
         <script src="<?php echo base_url(); ?>assets/js/plugin/fastclick/fastclick.min.js"></script>
-        <script src="<?php echo base_url(); ?>assets/lib_alerta/alertify.min.js"></script>
         <!-- Demo purpose only -->
         <script src="<?php echo base_url(); ?>assets/js/demo.min.js"></script>
         <!-- MAIN APP JS FILE -->
         <script src="<?php echo base_url(); ?>assets/js/app.min.js"></script>
-        <!-- ENHANCEMENT PLUGINS : NOT A REQUIREMENT -->
-        <!-- Voice command : plugin -->
-        <script src="<?php echo base_url(); ?>assets/js/speech/voicecommand.min.js"></script>
-        <script src="<?php echo base_url(); ?>assets/lib_alerta/alertify.min.js"></script>
     </body>
 </html>

@@ -338,26 +338,26 @@ $route['proy/add_ptto_techo'] = 'programacion/faseetapa/validar_techo_ptto';  //
 $route['proy/delete_asignacion'] = 'programacion/faseetapa/delete_asignacion';  //// Delete asignacion presupuestaria
 
 
-/*---------- EVALUACION DE LA OPERACION 2020 (GASTO CORRIENTE) ----------*/
-$route['eval/mis_operaciones'] = 'ejecucion/cevaluacion/operaciones_aprobadas';  ///// lista de operaciones aprobadas
-$route['eval/eval_productos/(:any)'] = 'ejecucion/cevaluacion/mi_evaluacion/$1';  ///// Evaluar Gasto Corriente-Proyecto de Inversion
-$route['eval/eval_gcorriente/(:any)'] = 'ejecucion/cevaluacion/evaluar_gastocorriente/$1';  ///// Evaluar Operaciones - Gasto Corriente
+/*---------- EVALUACION POA 2027 (GASTO CORRIENTE) ----------*/
+//$route['eval/mis_operaciones'] = 'ejecucion/cevaluacion/operaciones_aprobadas';  ///// lista de operaciones aprobadas
+//$route['eval/eval_productos/(:any)'] = 'ejecucion/cevaluacion/mi_evaluacion/$1';  ///// Evaluar Gasto Corriente-Proyecto de Inversion
+//$route['eval/eval_gcorriente/(:any)'] = 'ejecucion/cevaluacion/evaluar_gastocorriente/$1';  ///// Evaluar Operaciones - Gasto Corriente
 
-$route['eval/rep_eval_productos/(:any)'] = 'ejecucion/cevaluacion/reporte_evaluar_operaciones/$1';  ///// Reporte Evaluacion Productos 2020 al trimestre vigente
-$route['eval/rep_eval_productos_trimestral/(:any)'] = 'ejecucion/cevaluacion/reporte_evaluar_operaciones_trimestral/$1/$2';  ///// Reporte Evaluacion Productos 2020 segun el trimestre
-$route['eval/rep_eval_productos_consolidado/(:any)'] = 'ejecucion/cevaluacion/reporte_evaluar_operaciones_consolidado/$1';  ///// Reporte Evaluacion Productos Consolidado 2020
-$route['eval/reformular/(:any)'] = 'ejecucion/cevaluacion/reformular_evaluacion/$1';  /// REFORMULAR EVALUACION POA
+//$route['eval/rep_eval_productos/(:any)'] = 'ejecucion/cevaluacion/reporte_evaluar_operaciones/$1';  ///// Reporte Evaluacion Productos 2020 al trimestre vigente
+//$route['eval/rep_eval_productos_trimestral/(:any)'] = 'ejecucion/cevaluacion/reporte_evaluar_operaciones_trimestral/$1/$2';  ///// Reporte Evaluacion Productos 2020 segun el trimestre
+//$route['eval/rep_eval_productos_consolidado/(:any)'] = 'ejecucion/cevaluacion/reporte_evaluar_operaciones_consolidado/$1';  ///// Reporte Evaluacion Productos Consolidado 2020
+//$route['eval/reformular/(:any)'] = 'ejecucion/cevaluacion/reformular_evaluacion/$1';  /// REFORMULAR EVALUACION POA
 
-$route['eval/get_productos'] = 'ejecucion/cevaluacion/get_productos'; ///// Get Producto para la Evaluacion
-$route['eval/get_mod_productos'] = 'ejecucion/cevaluacion/get_mod_productos'; ///// Get Producto para la Modificacion Evaluacion
-$route['eval/valida_eval_prod'] = 'ejecucion/cevaluacion/valida_evaluacion_producto'; ///// valida evaluacion Producto
-$route['eval/valida_meval_prod'] = 'ejecucion/cevaluacion/valida_mod_evaluar_productos';  ///// valida mod Evaluar Productos
-$route['eval/update_trimestre'] = 'ejecucion/cevaluacion/valida_update_trimestre';  ///// valida update trimestre
+//$route['eval/get_productos'] = 'ejecucion/cevaluacion/get_productos'; ///// Get Producto para la Evaluacion
+//$route['eval/get_mod_productos'] = 'ejecucion/cevaluacion/get_mod_productos'; ///// Get Producto para la Modificacion Evaluacion
+//$route['eval/valida_eval_prod'] = 'ejecucion/cevaluacion/valida_evaluacion_producto'; ///// valida evaluacion Producto
+//$route['eval/valida_meval_prod'] = 'ejecucion/cevaluacion/valida_mod_evaluar_productos';  ///// valida mod Evaluar Productos
+//$route['eval/update_trimestre'] = 'ejecucion/cevaluacion/valida_update_trimestre';  ///// valida update trimestre
 
-$route['eval/get_actividad'] = 'ejecucion/cevaluacion/get_actividad'; ///// Get Actividad
-$route['eval/get_mod_actividad'] = 'ejecucion/cevaluacion/get_mod_actividad'; ///// Get actividad para la Modificacion Evaluacion
-$route['eval/valida_eval_act'] = 'ejecucion/cevaluacion/valida_evaluacion_actividad'; ///// valida evaluacion Actividad
-$route['eval/valida_meval_act'] = 'ejecucion/cevaluacion/valida_mod_evaluar_actividad';  ///// valida mod Evaluar Actividad
+//$route['eval/get_actividad'] = 'ejecucion/cevaluacion/get_actividad'; ///// Get Actividad
+//$route['eval/get_mod_actividad'] = 'ejecucion/cevaluacion/get_mod_actividad'; ///// Get actividad para la Modificacion Evaluacion
+//$route['eval/valida_eval_act'] = 'ejecucion/cevaluacion/valida_evaluacion_actividad'; ///// valida evaluacion Actividad
+//$route['eval/valida_meval_act'] = 'ejecucion/cevaluacion/valida_mod_evaluar_actividad';  ///// valida mod Evaluar Actividad
 
 /*---------- EVALUACION DE LA OPERACION 2020 (PROYECTO DE INVERSIÓN) ----------*/
 //$route['eval/eval_pinversion/(:any)'] = 'ejecucion/cevaluacion_pi/evaluar_proyectoinversion/$1';  ///// Evaluar Operaciones - Proyecto de Inversión
@@ -407,12 +407,12 @@ $route['seguimiento_poa'] = 'ejecucion/cseguimiento/formulario_subactividad';  /
 $route['seguimiento_poa/reporte_seguimientopoa_mensual/(:any)'] = 'ejecucion/cseguimiento/reporte_formulario_subactividad_mes/$1/$2';  /// REPORTE FORMULARIO SEGUIMIENTO POA - SUBACTIVIDAD
 
 ///Solitiud de Certificacion POA (Subactividad)
-$route['solicitar_certpoa/(:any)'] = 'ejecucion/ccertificacion_poa/solicitar_certpoa/$1';  /// SOLICITAR CERTIFICACION POA (POR UNIDAD RESPONSABLE)
-$route['solicitar_certpoa_bservicios/(:any)'] = 'ejecucion/ccertificacion_poa/solicitar_certpoa_prog72/$1';  /// SOLICITAR CERTIFICACION POA (PROGRAMA 72 - BIENES Y SERVICIOS)
-$route['form_certpoa/(:any)'] = 'ejecucion/ccertificacion_poa/formulario_certpoa/$1';  /// FORMULARIO CERTIFICACION POA
-$route['solicitud_poa/(:any)'] = 'ejecucion/ccertificacion_poa/solicitud_certpoa/$1';  /// SOLICITUD CERTIFICACION POA
-$route['reporte_solicitud_poa/(:any)'] = 'ejecucion/ccertificacion_poa/reporte_solicitud_certpoa/$1';  /// FORMULARIO SOLICITUD CERTIFICACION POA
-$route['mis_solicitudes_cpoa/(:any)'] = 'ejecucion/ccertificacion_poa/mis_solicitudes_certificacionespoa/$1';  /// MIS SOLICITUDES CERTIFICACION POA
+//$route['solicitar_certpoa/(:any)'] = 'ejecucion/ccertificacion_poa/solicitar_certpoa/$1';  /// SOLICITAR CERTIFICACION POA (POR UNIDAD RESPONSABLE)
+//$route['solicitar_certpoa_bservicios/(:any)'] = 'ejecucion/ccertificacion_poa/solicitar_certpoa_prog72/$1';  /// SOLICITAR CERTIFICACION POA (PROGRAMA 72 - BIENES Y SERVICIOS)
+//$route['form_certpoa/(:any)'] = 'ejecucion/ccertificacion_poa/formulario_certpoa/$1';  /// FORMULARIO CERTIFICACION POA
+//$route['solicitud_poa/(:any)'] = 'ejecucion/ccertificacion_poa/solicitud_certpoa/$1';  /// SOLICITUD CERTIFICACION POA
+//$route['reporte_solicitud_poa/(:any)'] = 'ejecucion/ccertificacion_poa/reporte_solicitud_certpoa/$1';  /// FORMULARIO SOLICITUD CERTIFICACION POA
+//$route['mis_solicitudes_cpoa/(:any)'] = 'ejecucion/ccertificacion_poa/mis_solicitudes_certificacionespoa/$1';  /// MIS SOLICITUDES CERTIFICACION POA
 
 ///reportes POA por Unidad Responsable (Subactividad)
 //$route['reporte_segpoa/(:any)'] = 'reporte_subactividad/crep_subactividad/menu_reporte_subactividad/$1';  /// SOLICITAR CERTIFICACION POA
@@ -422,9 +422,6 @@ $route['mis_solicitudes_cpoa/(:any)'] = 'ejecucion/ccertificacion_poa/mis_solici
 
 
 
-/*-- Aprobar Solicitud Certificacion POA ---*/
-//$route['ejec/mis_solicitudes_certpoa'] = 'ejecucion/ccertificacion_poa/ver_mis_solicitudes_certpoa';  ///// VER MIS SOLICITUDES DE CERTIFICACION POA
-$route['reporte_solicitud_poa_aprobado/(:any)'] = 'ejecucion/ccertificacion_poa/reporte_solicitud_probado_certpoa/$1';  /// REPORTE SOLICITUD CERTIFICADO POA (APROBADO)
 
 //====== REPORTE EVALUACION POA 
 /*---------- EVALUACION POA INSTITUCIONAL FORM 4  a borrar ----------*/
@@ -486,15 +483,15 @@ $route['ejec/certifica'] = 'ejecucion/cert_poa/valida_cpoa_operacion_requerimien
 
 /*-- CERTIFICACIÓN POA 2027 trabajando---*/
 $route['cert/list_poas'] = 'ejecucion/ccertificacion_poa/list_poas_aprobados'; //// Lista POA Aprobados 2027
-$route['cert/form_items/(:any)'] = 'ejecucion/ccertificacion_poa/list_items_cert/$1'; //// Formulario Cite 
-
+$route['cert/form_items/(:any)'] = 'ejecucion/ccertificacion_poa/list_items_cert/$1'; //// Formulario Cite 2027
+$route['cert/rep_cert_poa/(:any)'] = 'ejecucion/ccertificacion_poa/reporte_solicitud_probado_certpoa/$1'; //// reporte Certificado POA 2027
 
 
 $route['cert/lista_requerimientos/(:any)'] = 'ejecucion/ccertificacion_poa/lista_requerimientos_cpoa/$1'; //// Lista de Requerimientos a Certificar 
-$route['cert/ver_cpoa/(:any)'] = 'ejecucion/ccertificacion_poa/ver_certificacion_poa/$1'; //// Ver Certificacion Modificado POA 2025
+//$route['cert/ver_cpoa/(:any)'] = 'ejecucion/ccertificacion_poa/ver_certificacion_poa/$1'; //// Ver Certificacion Modificado POA 2025
 $route['cert/ver_cpoa_anulado/(:any)'] = 'ejecucion/ccertificacion_poa/ver_certificacion_poa_anulado/$1'; //// Ver Certificacion Modificado POA 2020
 $route['cert/ajustar_cpoa_rev/(:any)'] = 'ejecucion/ccertificacion_poa/ajustar_certificacion_poa/$1'; //// Ajustar Certificacion poa x reversion
-$route['cert/rep_cert_poa/(:any)'] = 'ejecucion/ccertificacion_poa/reporte_cpoa/$1'; //// reporte Certificado POA 2021
+//$route['cert/rep_cert_poa/(:any)'] = 'ejecucion/ccertificacion_poa/reporte_cpoa/$1'; //// reporte Certificado POA 2021
 $route['cert/rep_cert_poa_editado/(:any)'] = 'ejecucion/ccertificacion_poa/reporte_cpoa_editado/$1'; //// reporte Certificado POA Editado 2021
 $route['cert/rep_cert_poa_anulado/(:any)'] = 'ejecucion/ccertificacion_poa/reporte_cpoa_anulado/$1'; //// reporte Certificado POA Anulado 2021
 $route['cert/generar_codigo/(:any)'] = 'ejecucion/ccertificacion_poa/generar_codigo/$1'; //// Generar Codigo Cert POA 2020
