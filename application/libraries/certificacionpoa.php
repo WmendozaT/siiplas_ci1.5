@@ -1370,7 +1370,9 @@ class Certificacionpoa extends CI_Controller{
                 </td>
                 <td style="width:80%;">
                     <table border="0.4" cellpadding="0" cellspacing="0" class="tabla" style="width:100%;font-size: 7.5px;">
-                        <tr><td style="width:100%;height: 40%;" bgcolor="#f9f9f9">&nbsp;'.$certpoa[0]['aper_programa'].''.$certpoa[0]['aper_proyecto'].''.$certpoa[0]['aper_actividad'].' - '.strtoupper ($certpoa[0]['act_descripcion']).' '.$certpoa[0]['abrev'].'  '.$uni_resp.'</td></tr>
+                        <tr>
+                          <td style="width:100%;height: 40%;" bgcolor="#f9f9f9">&nbsp;'.$certpoa[0]['aper_programa'].''.$certpoa[0]['aper_proyecto'].''.$certpoa[0]['aper_actividad'].' - '.strtoupper ($certpoa[0]['act_descripcion']).' '.$certpoa[0]['abrev'].'  '.$uni_resp.'</td>
+                        </tr>
                     </table>
                 </td>
               </tr>';
@@ -1381,7 +1383,9 @@ class Certificacionpoa extends CI_Controller{
               <tr>
                 <td style="width:20%;">
                   <table border="0" cellpadding="0" cellspacing="0" class="tabla" style="width:100%;font-size: 8px;">
-                      <tr><td style="width:95%;height: 40%;" bgcolor="#cae4fb"><b>UNIDAD RESPONSABLE</b></td><td style="width:5%;"></td></tr>
+                      <tr><td style="width:95%;height: 40%;" bgcolor="#cae4fb"><b>UNIDAD RESPONSABLE</b></td>
+                          <td style="width:5%;"></td>
+                      </tr>
                   </table>
                 </td>
                 <td style="width:80%;">

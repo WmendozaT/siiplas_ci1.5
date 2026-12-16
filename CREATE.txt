@@ -2693,3 +2693,136 @@ SELECT
 
 FROM calculo_porcentajes
 ORDER BY aper_programa ASC, aper_proyecto ASC, aper_actividad ASC;
+
+
+=========================
+
+CREATE OR REPLACE VIEW public.vista_temporalidad_insumo_estado_cert AS 
+ SELECT t.ins_id,
+    t.g_id,
+    COALESCE(sum(t.ipm_fis), 0.00)::numeric(18,2) AS programado_total,
+    COALESCE(sum(
+        CASE
+            WHEN t.mes_id = 1 THEN t.ipm_fis
+            ELSE NULL::numeric
+        END), 0.00)::numeric(18,2) AS mes1,
+    COALESCE(sum(
+        CASE
+            WHEN t.mes_id = 2 THEN t.ipm_fis
+            ELSE NULL::numeric
+        END), 0.00)::numeric(18,2) AS mes2,
+    COALESCE(sum(
+        CASE
+            WHEN t.mes_id = 3 THEN t.ipm_fis
+            ELSE NULL::numeric
+        END), 0.00)::numeric(18,2) AS mes3,
+    COALESCE(sum(
+        CASE
+            WHEN t.mes_id = 4 THEN t.ipm_fis
+            ELSE NULL::numeric
+        END), 0.00)::numeric(18,2) AS mes4,
+    COALESCE(sum(
+        CASE
+            WHEN t.mes_id = 5 THEN t.ipm_fis
+            ELSE NULL::numeric
+        END), 0.00)::numeric(18,2) AS mes5,
+    COALESCE(sum(
+        CASE
+            WHEN t.mes_id = 6 THEN t.ipm_fis
+            ELSE NULL::numeric
+        END), 0.00)::numeric(18,2) AS mes6,
+    COALESCE(sum(
+        CASE
+            WHEN t.mes_id = 7 THEN t.ipm_fis
+            ELSE NULL::numeric
+        END), 0.00)::numeric(18,2) AS mes7,
+    COALESCE(sum(
+        CASE
+            WHEN t.mes_id = 8 THEN t.ipm_fis
+            ELSE NULL::numeric
+        END), 0.00)::numeric(18,2) AS mes8,
+    COALESCE(sum(
+        CASE
+            WHEN t.mes_id = 9 THEN t.ipm_fis
+            ELSE NULL::numeric
+        END), 0.00)::numeric(18,2) AS mes9,
+    COALESCE(sum(
+        CASE
+            WHEN t.mes_id = 10 THEN t.ipm_fis
+            ELSE NULL::numeric
+        END), 0.00)::numeric(18,2) AS mes10,
+    COALESCE(sum(
+        CASE
+            WHEN t.mes_id = 11 THEN t.ipm_fis
+            ELSE NULL::numeric
+        END), 0.00)::numeric(18,2) AS mes11,
+    COALESCE(sum(
+        CASE
+            WHEN t.mes_id = 12 THEN t.ipm_fis
+            ELSE NULL::numeric
+        END), 0.00)::numeric(18,2) AS mes12,
+    COALESCE(max(
+        CASE
+            WHEN t.mes_id = 1 THEN t.estado_cert
+            ELSE 0
+        END), 0) AS est_1,
+    COALESCE(max(
+        CASE
+            WHEN t.mes_id = 2 THEN t.estado_cert
+            ELSE 0
+        END), 0) AS est_2,
+    COALESCE(max(
+        CASE
+            WHEN t.mes_id = 3 THEN t.estado_cert
+            ELSE 0
+        END), 0) AS est_3,
+    COALESCE(max(
+        CASE
+            WHEN t.mes_id = 4 THEN t.estado_cert
+            ELSE 0
+        END), 0) AS est_4,
+    COALESCE(max(
+        CASE
+            WHEN t.mes_id = 5 THEN t.estado_cert
+            ELSE 0
+        END), 0) AS est_5,
+    COALESCE(max(
+        CASE
+            WHEN t.mes_id = 6 THEN t.estado_cert
+            ELSE 0
+        END), 0) AS est_6,
+    COALESCE(max(
+        CASE
+            WHEN t.mes_id = 7 THEN t.estado_cert
+            ELSE 0
+        END), 0) AS est_7,
+    COALESCE(max(
+        CASE
+            WHEN t.mes_id = 8 THEN t.estado_cert
+            ELSE 0
+        END), 0) AS est_8,
+    COALESCE(max(
+        CASE
+            WHEN t.mes_id = 9 THEN t.estado_cert
+            ELSE 0
+        END), 0) AS est_9,
+    COALESCE(max(
+        CASE
+            WHEN t.mes_id = 10 THEN t.estado_cert
+            ELSE 0
+        END), 0) AS est_10,
+    COALESCE(max(
+        CASE
+            WHEN t.mes_id = 11 THEN t.estado_cert
+            ELSE 0
+        END), 0) AS est_11,
+    COALESCE(max(
+        CASE
+            WHEN t.mes_id = 12 THEN t.estado_cert
+            ELSE 0
+        END), 0) AS est_12
+   FROM temporalidad_prog_insumo t
+  GROUP BY t.ins_id, t.g_id;
+
+ALTER TABLE public.vista_temporalidad_insumo_estado_cert
+  OWNER TO postgres;

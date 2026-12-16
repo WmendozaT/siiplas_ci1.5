@@ -320,7 +320,7 @@
   //// Para editar / Anular Certificacion POA
   $(document).on('click', '#btn_procesar_modal_cpoa', function(e) {
     e.preventDefault();
-
+    var baseUrl           = $('input[name="base"]').val();
     var cpoa_id       = $('#edit_cpoa_id').val();
     var cite_cpoa     = $('#edit_cite_cpoa').val().trim();
     var cite_fecha    = $('#edit_cite_fecha').val().trim();

@@ -506,7 +506,7 @@ class Model_certificacion extends CI_Model{
 
     /*----- GET DATOS GENERALES CERTIFICACION POA 2021 ----*/
     public function get_datos_certificacion_poa($cpoa_id){
-        $sql = 'select *
+        $sql = 'SELECT *
                 from vista_get_certificacionpoa
                 where cpoa_id='.$cpoa_id.' and cpoa_gestion='.$this->gestion.'';
         $query = $this->db->query($sql);
@@ -543,9 +543,9 @@ class Model_certificacion extends CI_Model{
 
 
 
-        /*----- GET DATOS GENERALES CERTIFICACION ANULADOS Y GUARDADOS  ----*/
+    /*----- GET DATOS GENERALES CERTIFICACION ANULADOS Y GUARDADOS aun en uso 2027 ----*/
     public function get_datos_certificacion_poa_anulados($cpoa_id){
-        $sql = 'select *
+        $sql = 'SELECT *
                 from vista_get_certificacionpoa_anulado_original
                 where cpoa_id='.$cpoa_id.' and cpoa_gestion='.$this->gestion.'';
         $query = $this->db->query($sql);
@@ -825,9 +825,9 @@ class Model_certificacion extends CI_Model{
     }
 
 
-    /*========= CERTIFICACION ANULADO =========*/
+    /*========= CERTIFICACION ANULADO aun funcionando 2027=========*/
     public function certificado_anulado($cpoa_id){
-        $sql = 'select ca.*, cp.proy_id,cp.aper_id,cp.com_id,f.*,cp.sol_id,mod.*
+        $sql = 'SELECT ca.*, cp.proy_id,cp.aper_id,cp.com_id,f.*,cp.sol_id,mod.*
                 from certificacionpoa_anulado ca
                 Inner Join certificacionpoa as cp On cp.cpoa_id=ca.cpoa_id
                 Inner Join funcionario as f On f.fun_id=ca.fun_id
