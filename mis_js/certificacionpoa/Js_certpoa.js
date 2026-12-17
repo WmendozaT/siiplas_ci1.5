@@ -322,9 +322,9 @@
     e.preventDefault();
     var baseUrl           = $('input[name="base"]').val();
     var cpoa_id       = $('#edit_cpoa_id').val();
-    var cite_cpoa     = $('#edit_cite_cpoa').val().trim();
-    var cite_fecha    = $('#edit_cite_fecha').val().trim();
-    var justificacion = $('#edit_justificacion').val().trim();
+    var cite_cpoa     = $('#edit_cite_cpoa').val().trim(); //// cite nuevo
+    var cite_fecha    = $('#edit_cite_fecha').val().trim(); //// fecha nuevo
+    var justificacion = $('#edit_justificacion').val().trim(); /// justificacion
     var tipo_accion   = $('#edit_tipo_accion').val(); // 1 = Modificar, 2 = Anular
 
     if (cite_cpoa === '') {
@@ -356,7 +356,7 @@
     btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> PROCESANDO...');
 
     $.ajax({
-        url: baseUrl + 'index.php/ejecucion/ccertificacion_poa/procesar_modificacion_o_anulacion_cpoa',
+        url: baseUrl + 'index.php/ejecucion/ccertificacion_poa/anular_certificacion_poa',
         type: 'POST',
         dataType: 'json',
         data: {
@@ -388,3 +388,7 @@
         }
     });
 });
+
+
+
+

@@ -645,7 +645,7 @@ class Proyecto extends CI_Controller {
           $titulo_poa=$proyecto[0]['tipo'].' '.$proyecto[0]['act_descripcion'].' '.$proyecto[0]['abrev'];
         //   $caratula_poa='
         //   <a href="javascript:abreVentana_poa(\''.site_url("").'/proy/presentacion/'.$proy_id.'\');" title="CARATULA POA"  class="btn btn-default"><img src="'.base_url().'assets/ifinal/requerimiento.png" WIDTH="45" HEIGHT="45"/><br>CARATULA POA</a>';  
-        // }
+         }
 
         $tabla=$this->programacionpoa->mi_poa($proy_id); /// Mis Unidades Responsables
         
