@@ -356,7 +356,7 @@
     btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> PROCESANDO...');
 
     $.ajax({
-        url: baseUrl + 'index.php/ejecucion/ccertificacion_poa/anular_certificacion_poa',
+        url: baseUrl + 'index.php/ejecucion/ccertificacion_poa/procesar_modificacion_o_anulacion_cpoa',
         type: 'POST',
         dataType: 'json',
         data: {
@@ -388,6 +388,7 @@
         }
     });
 });
+
 
 
 

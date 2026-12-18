@@ -161,14 +161,6 @@ class Modificacionpoa extends CI_Controller{
             foreach($unidades as $row){
               $color='#ccefcc';
               $estado='APROBADO';
-
-              if($row['proy_estado']==4){
-                
-                /*$link=site_url("").'/mod/cite_techo/'.$row['proy_id']; /// link de modificacion presupuestaria
-                if($this->tp_adm!=1){
-                  $link=site_url("").'/mod/add_ppto_reversion/'.$row['proy_id']; /// link de reversion de presupuestos
-                }*/
-
                 $nro++;
                 $tabla.='
                 <tr style="font-size:10px;">
@@ -213,7 +205,6 @@ class Modificacionpoa extends CI_Controller{
                   <td>'.strtoupper($row['dist_distrital']).'</td>
                   <td><center><b>'.$estado.'</b></center></td>
                 </tr>';
-              }
             }
           $tabla.='
           </tbody>

@@ -503,23 +503,23 @@ $route['cert/lista_requerimientos/(:any)'] = 'ejecucion/ccertificacion_poa/lista
 
 $route['cert/ajustar_cpoa_rev/(:any)'] = 'ejecucion/ccertificacion_poa/ajustar_certificacion_poa/$1'; //// Ajustar Certificacion poa x reversion
 //$route['cert/rep_cert_poa/(:any)'] = 'ejecucion/ccertificacion_poa/reporte_cpoa/$1'; //// reporte Certificado POA 2021
-$route['cert/rep_cert_poa_editado/(:any)'] = 'ejecucion/ccertificacion_poa/reporte_cpoa_editado/$1'; //// reporte Certificado POA Editado 2021
+//$route['cert/rep_cert_poa_editado/(:any)'] = 'ejecucion/ccertificacion_poa/reporte_cpoa_editado/$1'; //// reporte Certificado POA Editado 2021
 
-$route['cert/generar_codigo/(:any)'] = 'ejecucion/ccertificacion_poa/generar_codigo/$1'; //// Generar Codigo Cert POA 2020
-$route['cert/eliminar_certificacion/(:any)'] = 'ejecucion/cert_poa/eliminar_certificacion/$1'; //// Eliminar Certificacion POA
+//$route['cert/generar_codigo/(:any)'] = 'ejecucion/ccertificacion_poa/generar_codigo/$1'; //// Generar Codigo Cert POA 2020
+//$route['cert/eliminar_certificacion/(:any)'] = 'ejecucion/cert_poa/eliminar_certificacion/$1'; //// Eliminar Certificacion POA
 
 /*-- EDICION DE CERTIFICACIÓN POA 2020 ---*/
-$route['cert/edit_certificacion/(:any)'] = 'ejecucion/ccertificacion_poa/modificar_cpoa/$1'; //// Modificar Certificacion POA
-$route['cert/exportar_items_certificados/(:any)'] = 'ejecucion/ccertificacion_poa/exportar_certificacion/$1'; //// Exportar Certificacion POA (Excel)
-$route['cert/update_certpoa_insumo/(:any)'] = 'ejecucion/ccertificacion_poa/actualizar_monto_certificado_por_insumo/$1'; //// Actualizando datos de certificacion poa 2021 (Nuevo)
+//$route['cert/edit_certificacion/(:any)'] = 'ejecucion/ccertificacion_poa/modificar_cpoa/$1'; //// Modificar Certificacion POA
+//$route['cert/exportar_items_certificados/(:any)'] = 'ejecucion/ccertificacion_poa/exportar_certificacion/$1'; //// Exportar Certificacion POA (Excel)
+//$route['cert/update_certpoa_insumo/(:any)'] = 'ejecucion/ccertificacion_poa/actualizar_monto_certificado_por_insumo/$1'; //// Actualizando datos de certificacion poa 2021 (Nuevo)
 
 /*-- EDICION DE CERTIFICACIÓN POA 2023 ---*/
-$route['cert/certpoa_global_partida/(:any)'] = 'ejecucion/ccertificacion_poa/certificar_partidas/$1'; //// Certificar Partidas Globales
+//$route['cert/certpoa_global_partida/(:any)'] = 'ejecucion/ccertificacion_poa/certificar_partidas/$1'; //// Certificar Partidas Globales
 
 
 /*----------------------------- EJECUCION - CERTIFICACION POA (POA) -------------------------------*/
 $route['ejec/menu_vpoa'] = 'ejecucion/cert_poa/menu_certificaciones'; //// Certificaciones poas VPOA
-$route['ejec/rechazar_cert'] = 'ejecucion/cert_poa/rechazar_certificacion';  //// Valida para recchazar la certificacion POA
+//$route['ejec/rechazar_cert'] = 'ejecucion/cert_poa/rechazar_certificacion';  //// Valida para recchazar la certificacion POA
 //$route['ejec/delete_cert'] = 'ejecucion/cert_poa/eliminar_certificacion';  //// Eliminar la certificacion POA
 
 $route['ejec/anular_ref/(:any)'] = 'ejecucion/cert_poa/anular_reformulado/$1';  //// Anular Reformulado
