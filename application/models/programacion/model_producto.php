@@ -569,14 +569,14 @@ class model_producto extends CI_Model {
     }
     /*==================================================*/
 
-    /*--------- VERIF MES EVALUADO-FORM 4 ---------*/
-    // public function verif_ope_evaluado_mes($prod_id,$mes_id){
-    //     $sql = 'select *
-    //             from prod_ejecutado_mensual
-    //             where g_id='.$this->gestion.' and prod_id='.$prod_id.' and m_id='.$mes_id.'';
-    //     $query = $this->db->query($sql);
-    //     return $query->result_array();
-    // }
+    /*--------- VERIF MES EVALUADO-FORM 4 (sigue vigente para la notificacion poa)---------*/
+    public function verif_ope_evaluado_mes($prod_id,$mes_id){
+        $sql = 'select *
+                from prod_ejecutado_mensual
+                where g_id='.$this->gestion.' and prod_id='.$prod_id.' and m_id='.$mes_id.'';
+        $query = $this->db->query($sql);
+        return $query->result_array();
+    }
 
     /*===== AGREGAR PRODUCTO  EJECUTADO GESTION (Cumplido-En proceso) =====*/
     function add_prod_ejec_gest($id_prod,$gestion,$m_id,$ejecutado,$mverificacion,$observacion,$acciones){

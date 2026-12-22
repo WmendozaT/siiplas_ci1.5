@@ -12,7 +12,7 @@ class Cseguimiento extends CI_Controller {
         $this->load->model('ejecucion/model_seguimientopoa');
         $this->load->model('ejecucion/model_evaluacion');
         $this->load->model('modificacion/model_modificacion');
-        $this->load->model('reporte_eval/model_evalregional');
+        //$this->load->model('reporte_eval/model_evalregional');
         $this->load->model('mantenimiento/model_configuracion');
         $this->load->model('ejecucion/model_notificacion');
         $this->load->model('programacion/insumos/model_insumo');

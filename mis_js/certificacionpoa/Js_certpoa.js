@@ -1,5 +1,66 @@
   base = $('[name="base"]').val();
 
+    if ($.fn.datepicker) {
+        $('#cite_fecha').datepicker({
+            dateFormat: 'dd/mm/yy',
+            prevText: '<i class="fa fa-chevron-left"></i>',
+            nextText: '<i class="fa fa-chevron-right"></i>',
+            changeMonth: true,
+            changeYear: true,
+            dayNamesMin: ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá'],
+            monthNamesShort: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
+        });
+
+        // Abrir el calendario también al hacer clic en el ícono de la izquierda
+        $('#btn_calendario_cite').on('click', function() {
+            if (!$('#cite_fecha').prop('readonly')) {
+                $('#cite_fecha').datepicker('show');
+            }
+        });
+
+
+        $('#cite_fecha').datepicker({
+            dateFormat: 'dd/mm/yy',
+            prevText: '<i class="fa fa-chevron-left"></i>',
+            nextText: '<i class="fa fa-chevron-right"></i>',
+            changeMonth: true,
+            changeYear: true,
+            dayNamesMin: ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá'],
+            monthNamesShort: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
+        });
+
+        // Abrir el calendario también al hacer clic en el ícono de la izquierda
+        $('#btn_calendario_cite').on('click', function() {
+            if (!$('#cite_fecha').prop('readonly')) {
+                $('#cite_fecha').datepicker('show');
+            }
+        });
+    }
+
+    if ($.fn.datepicker) {
+        $('#edit_cite_fecha').datepicker({
+            dateFormat: 'dd/mm/yy',
+            prevText: '<i class="fa fa-chevron-left"></i>',
+            nextText: '<i class="fa fa-chevron-right"></i>',
+            changeMonth: true,
+            changeYear: true,
+            dayNamesMin: ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá'],
+            monthNamesShort: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+            beforeShow: function(input, inst) {
+                // Fuerza el calendario a mostrarse por encima del Modal Bootstrap (z-index > 1050)
+                setTimeout(function() {
+                    inst.dpDiv.css({
+                        'z-index': 99999
+                    });
+                }, 0);
+            }
+        });
+
+        // Abrir calendario al hacer clic en el ícono
+        $(document).on('click', '#btn_calendario_edit_cite', function() {
+            $('#edit_cite_fecha').datepicker('show');
+        });
+    }
 
     // BUSCADOR INSTANTÁNEO EN EL LISTADO DE REQUERIMIENTOS
     $(document).on('keyup', '#buscador_items_cert', function() {
@@ -356,7 +417,7 @@
     btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> PROCESANDO...');
 
     $.ajax({
-        url: baseUrl + 'index.php/ejecucion/ccertificacion_poa/procesar_modificacion_o_anulacion_cpoa',
+        url: baseUrl + 'index.php/ejecucion/ccertificacion_poa/anular_certificacion_poa',
         type: 'POST',
         dataType: 'json',
         data: {

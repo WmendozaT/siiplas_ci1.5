@@ -121,6 +121,7 @@ base = $('[name="base"]').val();
         $(function () {
           $(".form4_mes").on("click", function(e) {
               const dist_id = $(this).attr('id');
+
               const $contenedor = $('#Notificacion_formN4');
               
               // Insertamos el loading con una estructura CSS limpia

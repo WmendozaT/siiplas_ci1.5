@@ -145,10 +145,10 @@ class Ccertificacion_poa extends CI_Controller {
                                     Fecha de Emisión CITE <span style="color: #dc2626;">*</span>
                                 </label>
                                 <div class="input-group input-group-sm">
-                                    <span class="input-group-addon" style="background-color: #f8fafc; border-color: #cbd5e1; color: #1e3a8a;">
+                                    <span class="input-group-addon" id="btn_calendario_cite" style="background-color: #f8fafc; border-color: #cbd5e1; color: #1e3a8a; cursor: pointer;" title="Abrir calendario">
                                         <i class="fa fa-calendar"></i>
                                     </span>
-                                    <input type="text" name="cite_fecha" id="cite_fecha" class="form-control datepicker" data-dateformat="dd/mm/yy" onKeyUp="this.value=formateafecha(this.value);" value="' . date('d/m/Y') . '" placeholder="dd/mm/aaaa" style="font-weight: 600; color: #0f172a; border-color: #cbd5e1;">
+                                    <input type="text" name="cite_fecha" id="cite_fecha" class="form-control datepicker" data-dateformat="dd/mm/yy" onKeyUp="this.value=formateafecha(this.value);" value="' . date('d/m/Y') . '" placeholder="dd/mm/aaaa" autocomplete="off" style="font-weight: 600; color: #0f172a; border-color: #cbd5e1;">
                                 </div>
                             </div>
 
@@ -819,7 +819,12 @@ class Ccertificacion_poa extends CI_Controller {
                                   <div class="col-xs-12 col-sm-5">
                                       <div class="form-group" style="margin-bottom: 12px;">
                                           <label style="font-size: 11px; font-weight: bold; color: #1e293b; text-transform: uppercase;">Fecha CITE <span style="color:red;">*</span></label>
-                                          <input type="text" id="edit_cite_fecha" class="form-control input-sm datepicker" data-dateformat="dd/mm/yy" value="' . $fecha_cite_actual . '" style="font-weight: bold;">
+                                          <div class="input-group input-group-sm">
+                                              <span class="input-group-addon" id="btn_calendario_edit_cite" style="background-color: #f8fafc; border-color: #cbd5e1; color: #1e3a8a; cursor: pointer;" title="Seleccionar fecha">
+                                                  <i class="fa fa-calendar"></i>
+                                              </span>
+                                              <input type="text" id="edit_cite_fecha" class="form-control datepicker" data-dateformat="dd/mm/yy" onKeyUp="this.value=formateafecha(this.value);" value="' . $fecha_cite_actual . '" placeholder="dd/mm/aaaa" autocomplete="off" style="font-weight: bold;">
+                                          </div>
                                       </div>
                                   </div>
                               </div>
@@ -1045,7 +1050,7 @@ class Ccertificacion_poa extends CI_Controller {
                       <a class="btn btn-primary btn-sm" target=_blank href="' . site_url('cert/form_items/' . intval($cert_edit[0]['prod_id'])) . '"  title="Registrar Nueva Certificación en esta Actividad" style="background-color: #1c7368; border-color: #1c7368; font-weight: bold;">
                           <i class="fa fa-plus-circle"></i> NUEVA CERTIFICACIÓN
                       </a>
-                      <a class="btn btn-info btn-sm" href="' . site_url('ejec/menu_cpoa') . '" title="Registrar Nueva Certificación en esta Actividad" style="background-color: #0285D4; border-color: #0285D4; font-weight: bold;">
+                      <a class="btn btn-info btn-sm" target=_blank href="' . site_url('mod/form5/' . intval($cert_edit[0]['proy_id'])) . '" title="Registrar Nueva Certificación en esta Actividad" style="background-color: #0285D4; border-color: #0285D4; font-weight: bold;">
                           <i class="fa fa-plus-circle"></i> REALIZAR MODIFICACION POA
                       </a>
                       <a class="btn btn-default btn-sm" href="' . site_url('ejec/menu_cpoa') . '" title="Volver al Menú Principal" style="font-weight: bold;">

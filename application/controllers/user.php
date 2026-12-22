@@ -15,6 +15,7 @@ class User extends CI_Controller{
         $this->load->model('programacion/model_componente');
         $this->load->model('ejecucion/model_certificacion');
         $this->load->model('mantenimiento/model_ptto_sigep');
+        $this->load->model('ejecucion/model_seguimientopoa');
         //$this->load->model('reportes/mreporte_operaciones/mrep_operaciones');
         $this->load->model('programacion/insumos/model_insumo'); /// gestion 2020
         //$this->load->model('model_control_menus');
@@ -370,7 +371,7 @@ class User extends CI_Controller{
             $data['cambiar_trimestre']=$this->dashboard->cambiar_trimestre();
             $data['Notificacion_poa']='';
             if($this->notificaciones==1){
-                $dia_cambios = 19;
+                $dia_cambios = 22;
                 $hoy = date("j");
                 if ($this->gestion>2025 & ($hoy == $dia_cambios)) {
                    if($this->dep_id==2){ //// Exclusivo para la Regional LA paz
@@ -406,7 +407,7 @@ class User extends CI_Controller{
             }
             
             $this->load->view('admin/dashboard',$data);
-            
+
         } else{
             $this->session->sess_destroy();
             redirect('/','refresh');
