@@ -594,21 +594,21 @@ class Model_objetivoregion extends CI_Model{
     //     return $query->result_array();
     // }
 
-    /*----- GET UNIDAD/ESTABLECIMIENTO EN OBJETIVO REGIONAL (GASTO CORRIENTE) -----*/
-    // public function get_unidad_pregional_programado($act_id){
-    //     $sql = ' select *
-    //           from objetivo_regional_programado orp
-    //           Inner Join objetivos_regionales as oreg On oreg.or_id=orp.or_id
-    //           Inner Join objetivo_programado_mensual as ogp On ogp.pog_id=oreg.pog_id
-    //           Inner Join objetivo_gestion as og On og.og_id=ogp.og_id
-    //           Inner Join _objetivos_estrategicos as oe On oe.obj_id=og.oe_id
-    //           Inner Join aperturaprogramatica as apg On apg.aper_id=og.aper_id
-    //           where orp.act_id='.$act_id.' and oreg.g_id='.$this->gestion.'
-    //           order by og.og_codigo,oreg.or_codigo asc';
+    /*----- GET UNIDAD/ESTABLECIMIENTO EN OBJETIVO REGIONAL (GASTO CORRIENTE) aun vigente en programacion poa inversion -----*/
+    public function get_unidad_pregional_programado($act_id){
+        $sql = ' select *
+              from objetivo_regional_programado orp
+              Inner Join objetivos_regionales as oreg On oreg.or_id=orp.or_id
+              Inner Join objetivo_programado_mensual as ogp On ogp.pog_id=oreg.pog_id
+              Inner Join objetivo_gestion as og On og.og_id=ogp.og_id
+              Inner Join _objetivos_estrategicos as oe On oe.obj_id=og.oe_id
+              Inner Join aperturaprogramatica as apg On apg.aper_id=og.aper_id
+              where orp.act_id='.$act_id.' and oreg.g_id='.$this->gestion.'
+              order by og.og_codigo,oreg.or_codigo asc';
 
-    //     $query = $this->db->query($sql);
-    //     return $query->result_array();
-    // }
+        $query = $this->db->query($sql);
+        return $query->result_array();
+    }
 
     /*----- GET VINCULO PROYECTO - OBJETIVO REGIONAL -----*/
     public function get_proyecto_oregional($proy_id,$por_id){
